@@ -1,0 +1,89 @@
+# Sondes Centreon et Nagios en bash
+
+**Sondes de supervision** écrites à la main par **Romain Joire**, expert Centreon certifié (Centreon Lead Expert) et expert Linux depuis 2009.
+
+Chaque sonde a sa fiche détaillée (raison d'être, options, exemples, intégration Centreon) sur **[www.supervision.joire.fr](https://www.supervision.joire.fr/)**.
+
+## Principes
+
+- **Bash uniquement** (PowerShell pour les rares sondes qui s'exécutent sur un hôte Windows) : une bibliothèque homogène, qui se relit et se corrige avec le même outillage.
+- **Format standard des plugins Nagios** : codes retour OK / WARNING / CRITICAL / UNKNOWN, une ligne de sortie lisible, des données de performance (perfdata) pour la métrologie. Elles tournent sous Centreon comme sous Nagios, Icinga ou Naemon.
+- **Peu de dépendances** : `curl`, `jq`, `awk` et les outils de base du système, rien à installer de plus dans la plupart des cas.
+- **Chaque sonde est autodocumentée** : en-tête avec description, usage, exemples et commande Centreon prête à l'emploi ; `-h` affiche l'aide.
+
+## Récupérer seulement ce qui vous sert
+
+Inutile de cloner toute la bibliothèque.
+
+Une seule sonde :
+
+```bash
+curl -fLO https://raw.githubusercontent.com/starmate75/sondes-centreon/main/NRPE/check_systeme/check_charge_moyenne.sh
+chmod +x check_charge_moyenne.sh
+./check_charge_moyenne.sh -h
+```
+
+Un seul domaine, par exemple les bases de données :
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/starmate75/sondes-centreon.git
+cd sondes-centreon
+git sparse-checkout set NRPE/check_bdd
+```
+
+## Organisation
+
+Le premier niveau est le mode d'exécution, le second le domaine supervisé.
+
+| Mode | Exécution |
+|---|---|
+| `NRPE/` | sur l'hôte supervisé (NRPE, agent Centreon CMA) ou depuis le poller pour les API REST |
+| `SNMP/` | depuis le poller, à distance, pour les équipements fermés (switches, imprimantes, baies) |
+| `Windows/` | sur un hôte Windows (NSClient++ ou agent CMA) |
+
+| Domaine | Sondes | Contenu |
+|---|---:|---|
+| `check_app` — Applicatifs | 19 | Files de messages, répartiteurs de charge, caches, licences. |
+| `check_bdd` — Bases de données | 19 | PostgreSQL, MariaDB, Oracle, SQL Server, MongoDB, Redis, Elasticsearch, et leurs réplications. |
+| `check_centreon` — Centreon | 17 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, pollers, prédictif. |
+| `check_cloud` — Cloud public | 8 | AWS, Azure, GCP : coûts, quotas, buckets publics, instances orphelines. |
+| `check_conteneur` — Conteneurs | 14 | Docker, Podman, registres, images et versions amont. |
+| `check_domotique` — Domotique | 8 | Philips Hue et Google Home. |
+| `check_environnement` — Environnement et open data | 30 | Météo-France, Vigicrues, Géorisques, qualité de l'air : l'open data public mis sous surveillance. |
+| `check_fichier` — Fichiers | 8 | Âge, présence, nombre, taille, dépôts git. |
+| `check_finance` — Finance | 2 | Cours et marché immobilier, sur les données ouvertes. |
+| `check_generique` — Sondes génériques | 7 | API REST, Prometheus, motifs de journaux, OID SNMP : une sonde pour tout le reste. |
+| `check_kubernetes` — Kubernetes | 20 | Nœuds, pods, etcd, certificats, ArgoCD, Velero, Longhorn. |
+| `check_materiel` — Matériel | 12 | IPMI, Redfish, RAID, onduleurs, GPU, imprimantes. |
+| `check_mediatheque` — Médiathèque | 3 | La chaîne *arr, Prowlarr et Android TV, supervisées de bout en bout. |
+| `check_messagerie` — Messagerie | 7 | SMTP/IMAP, file Postfix, SPF/DKIM/DMARC, listes noires, bout en bout. |
+| `check_nas` — NAS Synology | 10 | Cluster, conteneurs, tâches planifiées, exposition et tentatives de connexion. |
+| `check_paquets` — Paquets et mises à jour | 9 | APT, DNF, dépôts, phasage, versions attendues. |
+| `check_processus` — Processus et services | 7 | Processus, services systemd, cron, zombies. |
+| `check_reseau` — Réseau | 30 | Routage BGP/OSPF, VPN, DNS, NTP, Wi-Fi, qualité de liaison. |
+| `check_sauvegarde` — Sauvegardes | 8 | Borg, Restic, Bareos, Veeam, et la seule preuve qui compte : la restauration. |
+| `check_scale` — Scale Computing HC3 | 40 | Une gamme complète écrite sur l'API d'un hyperviseur hyperconvergé. |
+| `check_securite` — Sécurité | 24 | Conformité CIS, intégrité, bastion SSH, TLS, sudoers, vulnérabilités. |
+| `check_sewan` — Téléphonie Sewan | 48 | Une supervision complète bâtie sur l'API GraphQL d'un opérateur de téléphonie. |
+| `check_stockage` — Stockage | 20 | Disques, LVM, ZFS, Ceph, multipath, baies NetApp et Pure, projections de saturation. |
+| `check_systeme` — Système | 18 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, horloge. |
+| `check_telephonie` — Téléphonie | 2 | Asterisk et SIP. |
+| `check_transport` — Transports | 7 | Trains, bus GTFS temps réel, routes nationales, prix des carburants. |
+| `check_virtualisation` — Virtualisation | 10 | VMware, Proxmox, KVM, oVirt, Nutanix, OpenStack. |
+| `check_web` — Web | 11 | Apache, Nginx, PHP-FPM, certificats, domaines, URL. |
+
+## Utilisation
+
+Les sondes qui ont besoin d'identifiants les lisent dans un fichier de configuration à créer sur la machine qui les exécute ; le chemin et le modèle à remplir sont donnés dans leur en-tête et sur leur fiche.
+
+## Note
+
+Le code publié ici est une copie anonymisée de la bibliothèque de production : adresses, noms d'hôtes et comptes ont été remplacés par des valeurs d'exemple.
+
+## Auteur
+
+**Romain Joire** — [www.romain.joire.fr](https://www.romain.joire.fr/) · [LinkedIn](https://www.linkedin.com/in/romain-joire/) · [www.supervision.joire.fr](https://www.supervision.joire.fr/)
+
+## Licence
+
+[MIT](LICENSE) — réutilisation libre, à condition de conserver la mention « Copyright (c) Romain Joire » et le texte de la licence.

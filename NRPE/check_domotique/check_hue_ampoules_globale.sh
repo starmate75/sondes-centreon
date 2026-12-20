@@ -1,0 +1,114 @@
+#!/bin/bash
+# =============================================================================
+# Développé avec amour par Romain Joire
+# https://www.linkedin.com/in/romain-joire/
+# -----------------------------------------------------------------------------
+# Nom         : check_hue_ampoules_globale.sh
+# Description : Vérifie la joignabilité des ampoules Philips Hue
+# Date        : 2026-05-19
+# Version     : 2.2
+# Usage       : ./check_hue_ampoules_globale.sh -H <bridge_ip> -T <token> [-t <timeout>]
+# =============================================================================
+# EXEMPLES D'UTILISATION :
+#
+#   Vérification des ampoules Hue :
+#   ./check_hue_ampoules_globale.sh -H 10.172.120.225 -T <api_token>
+#
+#   Avec timeout personnalisé :
+#   ./check_hue_ampoules_globale.sh -H 10.172.120.225 -T <api_token> -t 15
+#
+#   --- Intégration Centreon (exécution locale depuis le poller) ---
+#   Commande Centreon :
+#   $USER1$/check_hue_ampoules_globale.sh -H $HOSTADDRESS$ -T $_HOSTTOKEN$
+#
+#   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
+#   Note : cette sonde interroge directement l'équipement via réseau.
+#   L'exécution via NRPE/CMA est possible mais rarement nécessaire.
+#   Dans /etc/nagios/nrpe.cfg sur l'hôte :
+#   command[check_hue_ampoules_globale]=/usr/lib/nagios/plugins/check_hue_ampoules_globale.sh -H $ARG1$ -T $ARG2$
+#   Commande Centreon :
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_hue_ampoules_globale -a $HOSTADDRESS$ $_HOSTTOKEN$
+#
+#   --- Intégration via CMA (Centreon Monitoring Agent) ---
+#   Note : cette sonde interroge directement l'équipement via réseau.
+#   L'exécution via NRPE/CMA est possible mais rarement nécessaire.
+#   Dans la configuration CMA de l'hôte, définir la commande :
+#   check_hue_ampoules_globale : /usr/lib/nagios/plugins/check_hue_ampoules_globale.sh -H $ARG1$ -T $ARG2$
+#   Commande Centreon :
+#   check_hue_ampoules_globale!$HOSTADDRESS$!$_HOSTTOKEN$
+#
+# =============================================================================
+# =============================================================================
+
+readonly STATE_OK=0
+readonly STATE_WARNING=1
+readonly STATE_CRITICAL=2
+readonly STATE_UNKNOWN=3
+
+# Valeurs par défaut
+HOST=""
+TOKEN=""
+TIMEOUT=10
+
+usage() {
+    echo "Usage: $(basename "$0") -H <bridge_ip> -T <token> [-t <timeout>]"
+    echo "  -H  Adresse IP du bridge Hue (obligatoire)"
+    echo "  -T  Token API Hue (obligatoire)"
+    echo "  -t  Timeout en secondes (défaut: ${TIMEOUT})"
+    echo "  -h  Aide"
+    exit $STATE_UNKNOWN
+}
+
+while getopts "H:T:t:h" opt; do
+    case $opt in
+        H) HOST="$OPTARG" ;;
+        T) TOKEN="$OPTARG" ;;
+        t) TIMEOUT="$OPTARG" ;;
+        h) usage ;;
+        *) echo "UNKNOWN - Option invalide"; exit $STATE_UNKNOWN ;;
+    esac
+done
+
+if [[ -z "${HOST}" || -z "${TOKEN}" ]]; then
+    echo "UNKNOWN - Les options -H (bridge IP) et -T (token) sont obligatoires"
+    usage
+fi
+
+REPONSE=$(curl -s --max-time "${TIMEOUT}" "http://${HOST}/api/${TOKEN}/lights" 2>/dev/null)
+CURL_EXIT=$?
+
+if [[ $CURL_EXIT -ne 0 ]]; then
+    echo "UNKNOWN - Impossible de joindre le bridge Hue - code curl: $CURL_EXIT"
+    exit $STATE_UNKNOWN
+fi
+
+if ! echo "$REPONSE" | jq empty 2>/dev/null; then
+    echo "UNKNOWN - Réponse invalide du bridge Hue (JSON malformé)"
+    exit $STATE_UNKNOWN
+fi
+
+if echo "$REPONSE" | jq -e '.[0].error' &>/dev/null; then
+    echo "UNKNOWN - Erreur API Hue : $(echo "$REPONSE" | jq -r '.[0].error.description')"
+    exit $STATE_UNKNOWN
+fi
+
+ko=()
+while read -r ligne; do
+    nom=$(echo "$ligne" | jq -r '.name')
+    etat=$(echo "$ligne" | jq -r '.state.reachable')
+    if [[ "$etat" != "true" ]]; then
+        ko+=("$nom")
+    fi
+done < <(echo "$REPONSE" | jq -c '.[]')
+
+total=$(echo "$REPONSE" | jq 'length')
+ko_count=${#ko[@]}
+ok_count=$((total - ko_count))
+
+if [[ $ko_count -eq 0 ]]; then
+    echo "OK - ${total} ampoules joignables | 'joignables'=${total};; 'hs'=0;1;2;;"
+    exit $STATE_OK
+else
+    echo "CRITICAL - ${ko_count} ampoule(s) HS : ${ko[*]} | 'joignables'=${ok_count};; 'hs'=${ko_count};1;2;;"
+    exit $STATE_CRITICAL
+fi

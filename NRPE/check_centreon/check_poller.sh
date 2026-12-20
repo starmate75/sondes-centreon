@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# =============================================================================
+# NOM         : check_poller.sh
+# DESCRIPTION : Vérifie la charge et la réactivité d'un poller Centreon distant
+# USAGE       : check_poller.sh -H <poller_host> [-u <user>] [-w <warn_checks>]
+#               [-c <crit_checks>] [-t <timeout>] [-h]
+# AUTEUR      : Romain Joire
+# SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
+# VERSION     : 1.0
+# DATE        : 2026-05-18
+# =============================================================================
+# EXEMPLES D'UTILISATION :
+#
+#   Vérification d'un poller distant :
+#   ./check_poller.sh -H 10.172.120.185
+#
+#   Avec utilisateur SSH et seuils personnalisés :
+#   ./check_poller.sh -H 10.172.120.185 -u centreon -w 300 -c 1000
+#
+#   --- Intégration Centreon (exécution locale depuis le poller) ---
+#   Commande Centreon :
+#   $USER1$/check_poller.sh -H $HOSTADDRESS$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#
+#   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
+#   Note : cette sonde interroge directement l'équipement via réseau.
+#   L'exécution via NRPE/CMA est possible mais rarement nécessaire.
+#   Dans /etc/nagios/nrpe.cfg sur l'hôte :
+#   command[check_poller]=/usr/lib/nagios/plugins/check_poller.sh -H $ARG1$ -w $ARG2$ -c $ARG3$
+#   Commande Centreon :
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_poller -a $HOSTADDRESS$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#
+#   --- Intégration via CMA (Centreon Monitoring Agent) ---
+#   Note : cette sonde interroge directement l'équipement via réseau.
+#   L'exécution via NRPE/CMA est possible mais rarement nécessaire.
+#   Dans la configuration CMA de l'hôte, définir la commande :
+#   check_poller : /usr/lib/nagios/plugins/check_poller.sh -H $ARG1$ -w $ARG2$ -c $ARG3$
+#   Commande Centreon :
+#   check_poller!$HOSTADDRESS$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#
+# =============================================================================
+# =============================================================================
+
+
+# Codes retour Nagios
+readonly OK=0
+readonly WARNING=1
+readonly CRITICAL=2
+readonly UNKNOWN=3
+readonly PROGNAME=$(basename "$0")
+readonly VERSION="1.0"
+
+WARN=500
+CRIT=2000
+TIMEOUT=15
+HOST=""
+SSH_USER="centreon"
+LATENCE_WARN=10
+LATENCE_CRIT=30
+
+usage() {
+    echo "Usage: ${PROGNAME} -H <poller_host> [-u <user>] [-w <warn_checks>]"
+    echo "       [-c <crit_checks>] [-W <warn_latence_s>] [-C <crit_latence_s>] [-t <timeout>] [-h]"
+    echo ""
+    echo "Options:"
+    echo "  -H  Hôte du poller (IP ou FQDN)"
+    echo "  -u  Utilisateur SSH (défaut: centreon)"
+    echo "  -w  Seuil WARNING checks en attente (défaut: ${WARN})"
+    echo "  -c  Seuil CRITICAL checks en attente (défaut: ${CRIT})"
+    echo "  -W  Seuil WARNING latence seconds (défaut: ${LATENCE_WARN})"
+    echo "  -C  Seuil CRITICAL latence seconds (défaut: ${LATENCE_CRIT})"
+    echo "  -t  Timeout en secondes (défaut: ${TIMEOUT})"
+    echo "  -h  Afficher cette aide"
+    exit $UNKNOWN
+}
+
+while getopts "H:u:w:c:W:C:t:h" opt; do
+    case "${opt}" in
+        H) HOST="${OPTARG}" ;;
+        u) SSH_USER="${OPTARG}" ;;
+        w) WARN="${OPTARG}" ;;
+        c) CRIT="${OPTARG}" ;;
+        W) LATENCE_WARN="${OPTARG}" ;;
+        C) LATENCE_CRIT="${OPTARG}" ;;
+        t) TIMEOUT="${OPTARG}" ;;
+        h) usage ;;
+        *) usage ;;
+    esac
+done
+
+if [[ -z "${HOST}" ]]; then
+    echo "UNKNOWN - Hôte poller manquant (-H)"
+    exit $UNKNOWN
+fi
+
+# Test de connectivité SSH et mesure de la latence
+ts_debut=$(date +%s%N)
+ssh_test=$(timeout "${TIMEOUT}" ssh -o ConnectTimeout=5 \
+    -o StrictHostKeyChecking=no \
+    -o BatchMode=yes \
+    "${SSH_USER}@${HOST}" "echo OK" 2>/dev/null) || {
+    echo "CRITICAL - Poller ${HOST} inaccessible via SSH | 'checks_attente'=0;${WARN};${CRIT} 'latence_s'=0;${LATENCE_WARN};${LATENCE_CRIT}"
+    exit $CRITICAL
+}
+ts_fin=$(date +%s%N)
+latence_ms=$(( (ts_fin - ts_debut) / 1000000 ))
+latence_s=$(( latence_ms / 1000 ))
+
+if [[ "${ssh_test}" != "OK" ]]; then
+    echo "CRITICAL - Poller ${HOST} : réponse SSH inattendue"
+    exit $CRITICAL
+fi
+
+# Vérification du service centengine sur le poller
+statut_engine=$(timeout "${TIMEOUT}" ssh -o ConnectTimeout=5 \
+    -o StrictHostKeyChecking=no \
+    -o BatchMode=yes \
+    "${SSH_USER}@${HOST}" "systemctl is-active centengine 2>/dev/null" 2>/dev/null) || statut_engine="inconnu"
+
+if [[ "${statut_engine}" != "active" ]]; then
+    echo "CRITICAL - Poller ${HOST} : centengine arrêté (${statut_engine}) | 'checks_attente'=0;${WARN};${CRIT} 'latence_s'=${latence_s};${LATENCE_WARN};${LATENCE_CRIT}"
+    exit $CRITICAL
+fi
+
+# Nombre de checks en attente (si status.dat accessible)
+checks_attente=0
+checks_output=$(timeout "${TIMEOUT}" ssh -o ConnectTimeout=5 \
+    -o StrictHostKeyChecking=no \
+    -o BatchMode=yes \
+    "${SSH_USER}@${HOST}" "
+    if [[ -r /var/lib/centreon-engine/status.dat ]]; then
+        grep -c 'current_state=' /var/lib/centreon-engine/status.dat 2>/dev/null || echo 0
+    else
+        echo 0
+    fi" 2>/dev/null) || checks_output=0
+
+checks_attente=${checks_output:-0}
+
+perfdata="'checks_attente'=${checks_attente};${WARN};${CRIT};0; 'latence_s'=${latence_s};${LATENCE_WARN};${LATENCE_CRIT};0;"
+
+if (( checks_attente >= CRIT )); then
+    echo "CRITICAL - Poller ${HOST} surchargé : ${checks_attente} checks en attente (latence SSH: ${latence_ms}ms) | ${perfdata}"
+    exit $CRITICAL
+elif (( checks_attente >= WARN )); then
+    echo "WARNING - Poller ${HOST} chargé : ${checks_attente} checks en attente | ${perfdata}"
+    exit $WARNING
+elif (( latence_s >= LATENCE_CRIT )); then
+    echo "CRITICAL - Poller ${HOST} : latence SSH critique ${latence_s}s | ${perfdata}"
+    exit $CRITICAL
+elif (( latence_s >= LATENCE_WARN )); then
+    echo "WARNING - Poller ${HOST} : latence SSH élevée ${latence_s}s | ${perfdata}"
+    exit $WARNING
+fi
+
+echo "OK - Poller ${HOST} opérationnel, ${checks_attente} checks, latence SSH: ${latence_ms}ms | ${perfdata}"
+exit $OK
