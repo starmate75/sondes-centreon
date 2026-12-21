@@ -8,9 +8,12 @@
 #               web et de toutes les ressources du même site qu'elle référence
 #               (CSS, JS, images, PDF...) à une référence approuvée.
 # Date        : 2026-10-09
-# Version     : 1.1
+# Version     : 1.2
+# MODIF 1.2   : approbation et vérification en parallèle (-p, 4 par défaut) :
+#               un site entier (450 pages) passait de 140 s à moins du délai
+#               de 60 s de Centreon
 # Usage       : ./check_integrite_site_web.sh -u <url> [-r <url>]... [-x <regex>]...
-#                 [-b <repertoire>] [-t <timeout>] [-A]
+#                 [-b <repertoire>] [-t <timeout>] [-p <paralleles>] [-A]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -28,9 +31,15 @@
 #        correspond sont exclues de la vérification.
 #   -r : ressource supplémentaire non référencée par la page.
 #
+#   Site statique entier (l'accueil lie toutes ses pages, 450 éléments) :
+#   ./check_integrite_site_web.sh -u https://exemple.fr/ -p 8
+#   -p : téléchargements simultanés (4 par défaut) ; rester
+#        sous la dizaine sur un hébergement mutualisé, qui sature au-delà.
+#
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
-#   Commande Centreon :
-#   $USER1$/check_integrite_site_web.sh -u '$_SERVICEURL$' -x '$_SERVICENORMALISATION$'
+#   Commande Centreon (le 3e argument, vide, garde -p à 4) :
+#   $USER1$/check_integrite_site_web.sh -u '$ARG1$' -x '$ARG2$' -p '$ARG3$'
+#   Arguments du service : !https://exemple.fr/!!8
 #
 #   En cas d'alerte, le contenu modifié est conservé dans <repertoire>/preuves/.
 # =============================================================================
@@ -48,22 +57,24 @@ exec > >(LC_ALL=C sed 's/[\xF0-\xF4][\x80-\xBF][\x80-\xBF][\x80-\xBF]//g')
 url_page=""
 repertoire_reference="/var/lib/centreon-engine/integrite_web"
 delai=15
+paralleles=4
 approuver=0
 ressources_supplementaires=()
 regex_normalisation=()
 readonly AGENT="Centreon-integrite-web/1.0"
 
 usage() {
-    echo "Usage: $(basename "$0") -u <url> [-r <url>]... [-x <regex>]... [-b <repertoire>] [-t <timeout>] [-A]"
+    echo "Usage: $(basename "$0") -u <url> [-r <url>]... [-x <regex>]... [-b <repertoire>] [-t <timeout>] [-p <paralleles>] [-A]"
 }
 
-while getopts ":u:r:x:b:t:Ah" opt; do
+while getopts ":u:r:x:b:t:p:Ah" opt; do
     case $opt in
         u) url_page="$OPTARG" ;;
         r) ressources_supplementaires+=("$OPTARG") ;;
         x) [[ -n "$OPTARG" ]] && regex_normalisation+=("$OPTARG") ;;
         b) repertoire_reference="$OPTARG" ;;
         t) delai="$OPTARG" ;;
+        p) [[ -n "$OPTARG" ]] && paralleles="$OPTARG" ;;
         A) approuver=1 ;;
         h) usage; exit $UNKNOWN ;;
         *) echo "UNKNOWN - Option invalide"; usage; exit $UNKNOWN ;;
@@ -71,6 +82,7 @@ while getopts ":u:r:x:b:t:Ah" opt; do
 done
 
 [[ -z "$url_page" ]] && { echo "UNKNOWN - URL manquante (-u)"; exit $UNKNOWN; }
+[[ "$paralleles" =~ ^[1-9][0-9]?$ ]] || { echo "UNKNOWN - -p attend un entier de 1 à 99"; exit $UNKNOWN; }
 [[ "$url_page" =~ ^(https?)://([^/]+) ]] || { echo "UNKNOWN - URL invalide : $url_page"; exit $UNKNOWN; }
 schema="${BASH_REMATCH[1]}"
 origine="${BASH_REMATCH[1]}://${BASH_REMATCH[2]}"
@@ -163,17 +175,48 @@ if (( approuver )); then
         echo "$(empreinte "$repertoire_travail/page" page) ${url_page}"
     } > "$fichier_temp"
 
-    nb=0
-    echecs=()
+    # Empreinte d'une ressource dans <dossier>/resultat : « E <empreinte> » ou « X <échec> »
+    approuver_element() {
+        local dossier="$1" url="$2" resultat
+        mkdir -p "$dossier"
+        resultat=$(telecharger "$url" "$dossier/ressource")
+        if [[ "${resultat%%|*}" == "200" ]]; then
+            echo "E $(empreinte "$dossier/ressource" ressource)" > "$dossier/resultat"
+        else
+            echo "X $(libelle "$url") (HTTP ${resultat%%|*})" > "$dossier/resultat"
+        fi
+        rm -f "$dossier/ressource"
+    }
+
+    # Même parallélisme et même attente par PID qu'en vérification (cf. plus bas)
+    retenues=()
+    taches=()
     for url in "${urls[@]}"; do
         est_variable "$url" && continue
-        resultat=$(telecharger "$url" "$repertoire_travail/ressource")
-        if [[ "${resultat%%|*}" != "200" ]]; then
-            echecs+=("$(libelle "$url") (HTTP ${resultat%%|*})")
-            continue
+        retenues+=("$url")
+        if (( ${#taches[@]} >= paralleles )); then
+            wait -n "${taches[@]}" 2>/dev/null || true
+            en_cours=()
+            for pid in "${taches[@]}"; do
+                kill -0 "$pid" 2>/dev/null && en_cours+=("$pid")
+            done
+            taches=("${en_cours[@]}")
         fi
-        echo "$(empreinte "$repertoire_travail/ressource" ressource) ${url}" >> "$fichier_temp"
-        nb=$((nb + 1))
+        approuver_element "$repertoire_travail/a${#retenues[@]}" "$url" &
+        taches+=("$!")
+    done
+    (( ${#taches[@]} > 0 )) && wait "${taches[@]}" 2>/dev/null
+
+    nb=0
+    echecs=()
+    for (( i = 1; i <= ${#retenues[@]}; i++ )); do
+        ligne=""
+        [[ -r "$repertoire_travail/a${i}/resultat" ]] && ligne=$(< "$repertoire_travail/a${i}/resultat")
+        case "$ligne" in
+            E\ *) echo "${ligne#E } ${retenues[i - 1]}" >> "$fichier_temp"; nb=$((nb + 1)) ;;
+            X\ *) echecs+=("${ligne#X }") ;;
+            *)    echecs+=("$(libelle "${retenues[i - 1]}") (non téléchargée)") ;;
+        esac
     done
 
     if (( ${#echecs[@]} > 0 )); then
@@ -199,31 +242,67 @@ nb_total=0
 alteres=()
 injoignables=()
 
+# Vérifie un élément ; écrit dans <dossier>/resultat : vide si conforme,
+# sinon « A <message> » (altéré) ou « I <message> » (injoignable)
+verifier_element() {
+    local dossier="$1" empreinte_attendue="$2" url="$3"
+    local type="ressource" nom resultat code cible empreinte_obtenue preuve
+    [[ "$url" == "$url_page" ]] && type="page"
+    nom=$(libelle "$url")
+    mkdir -p "$dossier"
+    resultat=$(telecharger "$url" "$dossier/contenu")
+    code="${resultat%%|*}"
+    cible="${resultat#*|}"
+    case "$code" in
+        200)
+            empreinte_obtenue=$(empreinte "$dossier/contenu" "$type")
+            if [[ "$empreinte_obtenue" != "$empreinte_attendue" ]]; then
+                echo "A ${nom} : contenu modifié (${empreinte_attendue:0:12} → ${empreinte_obtenue:0:12})" > "$dossier/resultat"
+                preuve="${repertoire_preuves}/$(printf '%s' "$nom" | tr -c 'A-Za-z0-9._-' '_')_${empreinte_obtenue:0:12}"
+                if mkdir -p "$repertoire_preuves" 2>/dev/null && ! ls "${preuve}"_* >/dev/null 2>&1; then
+                    cp "$dossier/contenu" "${preuve}_$(date +%Y%m%d_%H%M%S)" 2>/dev/null || true
+                fi
+            fi
+            ;;
+        3??)    echo "A ${nom} : redirigé (HTTP ${code}) vers ${cible:-?}" > "$dossier/resultat" ;;
+        4??)    echo "A ${nom} : disparu (HTTP ${code})" > "$dossier/resultat" ;;
+        *)      echo "I ${nom} : injoignable (HTTP ${code:-000})" > "$dossier/resultat" ;;
+    esac
+    rm -f "$dossier/contenu"
+}
+
+# Attente par PID seulement : un « wait » nu attendrait aussi la substitution
+# de processus du filtre d'emojis, qui ne se termine qu'avec le script
+taches=()
 while read -r empreinte_attendue url; do
     [[ -z "$empreinte_attendue" || "$empreinte_attendue" == \#* ]] && continue
     nb_total=$((nb_total + 1))
-    type="ressource"
-    [[ "$url" == "$url_page" ]] && type="page"
-    nom=$(libelle "$url")
-    resultat=$(telecharger "$url" "$repertoire_travail/contenu")
-    code="${resultat%%|*}"
-    cible="${resultat#*|}"
-
-    case "$code" in
-        200)
-            empreinte_obtenue=$(empreinte "$repertoire_travail/contenu" "$type")
-            [[ "$empreinte_obtenue" == "$empreinte_attendue" ]] && continue
-            alteres+=("${nom} : contenu modifié (${empreinte_attendue:0:12} → ${empreinte_obtenue:0:12})")
-            preuve="${repertoire_preuves}/$(printf '%s' "$nom" | tr -c 'A-Za-z0-9._-' '_')_${empreinte_obtenue:0:12}"
-            if mkdir -p "$repertoire_preuves" 2>/dev/null && ! ls "${preuve}"_* >/dev/null 2>&1; then
-                cp "$repertoire_travail/contenu" "${preuve}_$(date +%Y%m%d_%H%M%S)" 2>/dev/null || true
-            fi
-            ;;
-        3??)    alteres+=("${nom} : redirigé (HTTP ${code}) vers ${cible:-?}") ;;
-        4??)    alteres+=("${nom} : disparu (HTTP ${code})") ;;
-        *)      injoignables+=("${nom} : injoignable (HTTP ${code:-000})") ;;
-    esac
+    if (( ${#taches[@]} >= paralleles )); then
+        wait -n "${taches[@]}" 2>/dev/null || true
+        en_cours=()
+        for pid in "${taches[@]}"; do
+            kill -0 "$pid" 2>/dev/null && en_cours+=("$pid")
+        done
+        taches=("${en_cours[@]}")
+    fi
+    verifier_element "$repertoire_travail/e${nb_total}" "$empreinte_attendue" "$url" &
+    taches+=("$!")
 done < "$fichier_reference"
+(( ${#taches[@]} > 0 )) && wait "${taches[@]}" 2>/dev/null
+
+# Lecture dans l'ordre de la référence, pour un message stable d'un contrôle à l'autre
+for (( i = 1; i <= nb_total; i++ )); do
+    ligne=""
+    [[ -r "$repertoire_travail/e${i}/resultat" ]] && ligne=$(< "$repertoire_travail/e${i}/resultat")
+    case "$ligne" in
+        A\ *) alteres+=("${ligne#A }") ;;
+        I\ *) injoignables+=("${ligne#I }") ;;
+        "")
+            # Élément sans dossier : le sous-shell n'a pas tourné, on ne conclut pas
+            [[ -d "$repertoire_travail/e${i}" ]] || injoignables+=("élément ${i} : non vérifié")
+            ;;
+    esac
+done
 
 duree=$(awk -v d="$debut" -v f="$(date +%s.%N)" 'BEGIN { printf "%.2f", f - d }')
 nb_alteres=${#alteres[@]}
