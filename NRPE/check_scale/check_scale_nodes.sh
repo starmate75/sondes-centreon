@@ -16,7 +16,7 @@
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
-#   Vérification de l'état des noeuds :
+#   Vérification de l'état des nœuds :
 #   ./check_scale_nodes.sh -H 10.172.120.69
 #
 #   Avec timeout personnalisé :

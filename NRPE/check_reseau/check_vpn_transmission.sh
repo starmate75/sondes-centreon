@@ -23,7 +23,7 @@
 #        connectivité À TRAVERS le tunnel ; s'il échoue, le VPN est tombé.
 #     3. la sortie se fait-elle depuis le PAYS attendu ? Quand un seul serveur
 #        est configuré, en dur dans le fichier OpenVPN, aucun basculement
-#        legitime n'est possible : un autre pays signale que le trafic ne suit
+#        légitime n'est possible : un autre pays signale que le trafic ne suit
 #        plus le chemin prévu. CRITICAL.
 #     4. le client BitTorrent répond-il sur son port RPC ?
 #

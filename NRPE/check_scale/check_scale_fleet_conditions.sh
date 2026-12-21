@@ -33,7 +33,7 @@
 #   $USER1$/check_scale_fleet_conditions.sh
 # =============================================================================
 # NOTE SUR LES DONNÉES FLEET MANAGER :
-#   L'API renvoie {"items":[...],"meta":{total}} ; la sonde paginé sur total.
+#   L'API renvoie {"items":[...],"meta":{total}} ; la sonde pagine sur total.
 #   Le champ "value" est une CHAÎNE ("true"/"false"), pas un booléen. Le
 #   mapping de sévérité utilise severityLevel (INFO/NOTICE/WARNING/CRITICAL).
 # =============================================================================

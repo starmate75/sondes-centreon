@@ -38,7 +38,7 @@
 #   Sauvegarde quotidienne, alerte si rien de neuf depuis 26 h :
 #   ./check_fraicheur_sauvegarde.sh -d /home/centreon/sauv_mysql -p "*.sql.gz" -w 26 -c 50
 #
-#   Copie distante sur le NAS, via le collecteur (le repertoire est defini cote NAS) :
+#   Copie distante sur le NAS, via le collecteur (le répertoire est défini côté NAS) :
 #   ./check_fraicheur_sauvegarde.sh -N 10.172.120.198 -w 26 -c 50 -m 80
 #
 #   Avec taille minimale attendue de 50 Mo :

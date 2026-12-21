@@ -11,7 +11,7 @@
 #               bulletins ne sont pas exploitables par une sonde.
 #               Seuils par défaut par taxon (WARNING / CRITICAL), d'après
 #               les niveaux de risque allergique usuels :
-#                 aulne 30/100, bouleau 30/100, graminees 20/50,
+#                 aulne 30/100, bouleau 30/100, graminées 20/50,
 #                 armoise 10/30, olivier 50/200, ambroisie 5/20.
 #               -w et -c remplacent un ou plusieurs seuils
 #               (« graminees=15,bouleau=20 ») ; -T restreint aux taxons

@@ -32,9 +32,9 @@ afficher_aide() {
 Usage: $(basename "$0") [options]
 
   -m  Mode :
-        mode   mécanisme actif et réellement appliqué (défaut)
+        mode    mécanisme actif et réellement appliqué (défaut)
         profils profils chargés et profils en simple observation
-        refus  refus d'accès relevés sur les dernières heures
+        refus   refus d'accès relevés sur les dernières heures
   -H  Période analysée en heures (mode refus, défaut 24)
   -w  Seuil warning
   -c  Seuil critical
