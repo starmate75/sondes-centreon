@@ -4,15 +4,14 @@
 # https://www.linkedin.com/in/romain-joire/
 # -----------------------------------------------------------------------------
 # Nom         : check_affiches_releves.sh
-# Description : Fraîcheur des relevés qu'poste-admin pousse vers exemple.fr,
-#               lue sur sante.php du site : relevé des arrivages (minuteur horaire
-#               à HH:05 dans une plage d'heures) et relevé de la file des
-#               étiquettes DYMO (chaque minute). À exécuter sur la machine qui
-#               porte les minuteurs : éteinte, elle est DOWN et la sonde se tait ;
-#               allumée, un relevé absent est une panne. Le retard se mesure au
-#               dernier créneau prévu (ou au démarrage, rattrapé par Persistent=),
-#               pas à l'âge brut. WARNING aussi si une étiquette attend depuis
-#               trop longtemps (DYMO éteinte, rouleau vide).
+# Description : Fraîcheur des relevés que le NAS pousse vers exemple.fr,
+#               lue sur sante.php du site : relevé des arrivages (horaire, à HH:05
+#               dans une plage d'heures) et relevé de la file des étiquettes DYMO
+#               (chaque minute). Le retard se mesure au dernier créneau prévu, pas
+#               à l'âge brut. WARNING aussi si une étiquette attend depuis trop
+#               longtemps (DYMO éteinte, rouleau vide). Les relevés tournent depuis
+#               le 21/12/2026 dans le conteneur affiches-taches du NAS, toujours
+#               allumé (auparavant sur poste-admin, éteint la nuit).
 # Date        : 2026-12-06
 # Version     : 1.0
 # Usage       : ./check_affiches_releves.sh [-U <url>] [-P <h1-h2>] [-M <minute>]
