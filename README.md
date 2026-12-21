@@ -43,9 +43,9 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 
 | Domaine | Sondes | Contenu |
 |---|---:|---|
-| `check_app` — Applicatifs | 19 | Files de messages, répartiteurs de charge, caches, licences. |
+| `check_app` — Applicatifs | 20 | Files de messages, répartiteurs de charge, caches, licences. |
 | `check_bdd` — Bases de données | 19 | PostgreSQL, MariaDB, Oracle, SQL Server, MongoDB, Redis, Elasticsearch, et leurs réplications. |
-| `check_centreon` — Centreon | 17 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, pollers, prédictif. |
+| `check_centreon` — Centreon | 18 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, pollers, prédictif. |
 | `check_cloud` — Multi-cloud | 8 | Une même sonde chez AWS, Azure et GCP : coûts et budget, quotas, buckets publics, ressources orphelines. |
 | `check_conteneur` — Conteneurs | 14 | Docker, Podman, registres, images et versions amont. |
 | `check_domotique` — Domotique | 8 | Philips Hue et Google Home. |
@@ -56,21 +56,21 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_kubernetes` — Kubernetes | 20 | Nœuds, pods, etcd, certificats, ArgoCD, Velero, Longhorn. |
 | `check_materiel` — Matériel | 12 | IPMI, Redfish, RAID, onduleurs, GPU, imprimantes. |
 | `check_mediatheque` — Médiathèque | 3 | La chaîne *arr, Prowlarr et Android TV, supervisées de bout en bout. |
-| `check_messagerie` — Messagerie | 7 | SMTP/IMAP, file Postfix, SPF/DKIM/DMARC, listes noires, bout en bout. |
+| `check_messagerie` — Messagerie | 8 | SMTP/IMAP, file Postfix, SPF/DKIM/DMARC, listes noires, bout en bout. |
 | `check_nas` — NAS Synology | 10 | Cluster, conteneurs, tâches planifiées, exposition et tentatives de connexion. |
-| `check_paquets` — Paquets et mises à jour | 9 | APT, DNF, dépôts, phasage, versions attendues. |
-| `check_processus` — Processus et services | 7 | Processus, services systemd, cron, zombies. |
+| `check_paquets` — Paquets et mises à jour | 10 | APT, DNF, dépôts, phasage, versions attendues. |
+| `check_processus` — Processus et services | 9 | Processus, services systemd, cron, zombies. |
 | `check_reseau` — Réseau | 32 | Routage BGP/OSPF, VPN, DNS, NTP, Wi-Fi, qualité de liaison. |
 | `check_sauvegarde` — Sauvegardes | 8 | Borg, Restic, Bareos, Veeam, et la seule preuve qui compte : la restauration. |
 | `check_scale` — Scale Computing HC3 | 40 | Une gamme complète écrite sur l'API d'un hyperviseur hyperconvergé. |
-| `check_securite` — Sécurité | 26 | Conformité CIS, intégrité, bastion SSH, TLS, sudoers, vulnérabilités. |
+| `check_securite` — Sécurité | 28 | Conformité CIS, intégrité, bastion SSH, TLS, sudoers, vulnérabilités. |
 | `check_sewan` — Téléphonie Sewan | 48 | Une supervision complète bâtie sur l'API GraphQL d'un opérateur de téléphonie. |
 | `check_stockage` — Stockage | 21 | Disques, LVM, ZFS, Ceph, multipath, baies NetApp et Pure, projections de saturation. |
-| `check_systeme` — Système | 19 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, horloge. |
+| `check_systeme` — Système | 20 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, horloge. |
 | `check_telephonie` — Téléphonie | 2 | Asterisk et SIP. |
 | `check_transport` — Transports | 7 | Trains, bus GTFS temps réel, routes nationales, prix des carburants. |
 | `check_virtualisation` — Virtualisation | 10 | VMware, Proxmox, KVM, oVirt, Nutanix, OpenStack. |
-| `check_web` — Web | 11 | Apache, Nginx, PHP-FPM, certificats, domaines, URL. |
+| `check_web` — Web | 13 | Apache, Nginx, PHP-FPM, certificats, domaines, URL. |
 
 ## Utilisation
 

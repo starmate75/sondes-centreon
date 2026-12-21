@@ -192,5 +192,5 @@ if (( etat != OK )); then
     exit $etat
 fi
 
-echo "OK - SOA ${zone} : série ${serie_max} sur les ${nb_ns} serveurs faisant autorité${texte_delegation} | ${perfdata}"
+echo "OK - SOA ${zone} : série ${serie_max} sur ${nb_ns} serveur(s) faisant autorité${texte_delegation} | ${perfdata}"
 exit $OK
