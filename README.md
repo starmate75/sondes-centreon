@@ -44,7 +44,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | Domaine | Sondes | Contenu |
 |---|---:|---|
 | `check_app` — Applicatifs | 20 | Files de messages, répartiteurs de charge, caches, licences. |
-| `check_bdd` — Bases de données | 19 | PostgreSQL, MariaDB, Oracle, SQL Server, MongoDB, Redis, Elasticsearch, et leurs réplications. |
+| `check_bdd` — Bases de données | 52 | PostgreSQL, MariaDB, Oracle, SQL Server, MongoDB, Redis, Elasticsearch, et leurs réplications. |
 | `check_centreon` — Centreon | 18 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, pollers, prédictif. |
 | `check_cloud` — Multi-cloud | 8 | Une même sonde chez AWS, Azure et GCP : coûts et budget, quotas, buckets publics, ressources orphelines. |
 | `check_conteneur` — Conteneurs | 14 | Docker, Podman, registres, images et versions amont. |
