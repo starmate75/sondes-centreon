@@ -65,7 +65,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_scale` — Scale Computing HC3 | 40 | Une gamme complète écrite sur l'API d'un hyperviseur hyperconvergé. |
 | `check_securite` — Sécurité | 24 | Conformité CIS, intégrité, bastion SSH, TLS, sudoers, vulnérabilités. |
 | `check_sewan` — Téléphonie Sewan | 48 | Une supervision complète bâtie sur l'API GraphQL d'un opérateur de téléphonie. |
-| `check_stockage` — Stockage | 20 | Disques, LVM, ZFS, Ceph, multipath, baies NetApp et Pure, projections de saturation. |
+| `check_stockage` — Stockage | 21 | Disques, LVM, ZFS, Ceph, multipath, baies NetApp et Pure, projections de saturation. |
 | `check_systeme` — Système | 18 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, horloge. |
 | `check_telephonie` — Téléphonie | 2 | Asterisk et SIP. |
 | `check_transport` — Transports | 7 | Trains, bus GTFS temps réel, routes nationales, prix des carburants. |
