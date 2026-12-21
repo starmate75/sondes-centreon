@@ -135,7 +135,7 @@ if command -v adcli >/dev/null 2>&1; then
     sortie=$(timeout "$delai" adcli testjoin -D "$domaine" 2>&1)
     if [[ $? -ne 0 ]]; then
         approbation=0
-        problemes+=("approbation du compte machine rompue (adcli : $(tail -1 <<< "$sortie" | tr -d '!' | cut -c1-140))")
+        problemes+=("approbation du compte machine rompue ($(grep -m1 "^adcli:" <<< "$sortie" | sed "s/^adcli: //" | cut -c1-160))")
     fi
 elif command -v kinit >/dev/null 2>&1 && command -v klist >/dev/null 2>&1; then
     methode="kinit keytab"
