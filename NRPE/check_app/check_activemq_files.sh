@@ -1,0 +1,255 @@
+#!/bin/bash
+# =============================================================================
+# Développé avec amour par Romain Joire
+# https://www.linkedin.com/in/romain-joire/
+# -----------------------------------------------------------------------------
+# Nom         : check_activemq_files.sh
+# Description : Passe en revue les files d'un serveur ActiveMQ Classic par
+#               Jolokia : accumulation, absence de consommateur, messages en
+#               rebut, et limites du serveur
+# Date        : 2026-12-22
+# Version     : 1.0
+# Usage       : ./check_activemq_files.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
+#               [-c <n>] [-m <n>] [-M <n>] [-r <valeur>] [-x <valeur>]
+#               [-b <valeur>] [-C <valeur>] [-t <n>] [-h]
+# Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
+# =============================================================================
+# Les autres sondes ActiveMQ de la bibliothèque regardent les ports et la JVM.
+# Celle-ci lit les files elles-mêmes, et les trois limites (memoryUsage,
+# storeUsage, tempUsage) qui suspendent les producteurs une fois atteintes.
+#
+# Contrôles :
+#   - injoignable → CRITICAL
+#   - mémoire, stockage ou espace temporaire ≥ -m / -M % (défaut 70 / 90)
+#   - messages d'une file ≥ -w / -c (défaut 1000 / 10000) ; messages sans
+#     consommateur → WARNING
+#   - message dans une file de rebut (-r) → WARNING
+#
+# Fichier d'identifiants (-C, défaut /etc/centreon/activemq_credentials.conf) :
+# Compte de la console web :
+#   ACTIVEMQ_USER="..."
+#   ACTIVEMQ_PASS="..."
+# =============================================================================
+# EXEMPLES D'UTILISATION :
+#
+#   Test à la main :
+#   ./check_activemq_files.sh 192.0.2.10
+#
+#   --- Commande Centreon (exécution depuis le poller) ---
+#   $USER1$/check_activemq_files.sh $HOSTADDRESS$
+# =============================================================================
+
+readonly OK=0
+readonly WARNING=1
+readonly CRITICAL=2
+readonly UNKNOWN=3
+readonly SEP=$'\x1f'
+# Centreon coupe une sonde à 60 s : tout doit être lu avant
+readonly BUDGET=50
+
+hote=""
+port=8161
+https=0
+insecure=0
+messages_warning=1000
+messages_critical=10000
+limite_warning=70
+limite_critical=90
+rejets="^(ActiveMQ\.DLQ|DLQ\.)"
+exclusion=""
+chemin="/api/jolokia"
+fichier_creds="/etc/centreon/activemq_credentials.conf"
+delai=10
+creds_explicite=0
+
+afficher_aide() {
+    cat <<AIDE
+Usage: $(basename "$0") <ip> [options]
+
+  <ip>  Adresse du serveur ActiveMQ (premier argument)
+  -p  Port (défaut 8161)
+  -S  HTTPS
+  -k  Ne pas vérifier le certificat
+  -w  Messages dans une file avant WARNING (défaut 1000)
+  -c  Messages dans une file avant CRITICAL (défaut 10000)
+  -m  Occupation d'une limite (mémoire, stockage, temporaire) avant WARNING, en
+      % (défaut 70)
+  -M  Occupation d'une limite avant CRITICAL, en % (défaut 90)
+  -r  Expression régulière des files de rebut, où tout message alerte (défaut
+      ^(ActiveMQ\.DLQ|DLQ\.))
+  -x  Expression régulière des files à ignorer
+  -b  Chemin de Jolokia (défaut /api/jolokia)
+  -C  Fichier d'identifiants (défaut /etc/centreon/activemq_credentials.conf)
+  -t  Délai maximum par requête en secondes (défaut 10)
+AIDE
+}
+
+[[ "${1:-}" == "-h" ]] && { afficher_aide; exit $UNKNOWN; }
+if [[ -n "${1:-}" && "$1" != -* ]]; then
+    hote=$1
+    shift
+fi
+
+while getopts "p:Skw:c:m:M:r:x:b:C:t:h" opt; do
+    case $opt in
+        p) port="$OPTARG" ;;
+        S) https=1 ;;
+        k) insecure=1 ;;
+        w) messages_warning="$OPTARG" ;;
+        c) messages_critical="$OPTARG" ;;
+        m) limite_warning="$OPTARG" ;;
+        M) limite_critical="$OPTARG" ;;
+        r) rejets="$OPTARG" ;;
+        x) exclusion="$OPTARG" ;;
+        b) chemin="$OPTARG" ;;
+        C) fichier_creds="$OPTARG"; creds_explicite=1 ;;
+        t) delai="$OPTARG" ;;
+        h) afficher_aide; exit $UNKNOWN ;;
+        *) echo "UNKNOWN - Option invalide"; exit $UNKNOWN ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+[[ -z "$hote" ]] && { echo "UNKNOWN - Adresse manquante (premier argument)"; exit $UNKNOWN; }
+[[ $# -gt 0 ]] && { echo "UNKNOWN - Argument inattendu : $1 (l'adresse doit être le premier argument)"; exit $UNKNOWN; }
+for nombre in port messages_warning messages_critical limite_warning limite_critical delai; do
+    [[ "${!nombre}" =~ ^([0-9]+([.][0-9]+)?)?$ ]] || { echo "UNKNOWN - Valeur numérique attendue pour ${nombre} : ${!nombre}"; exit $UNKNOWN; }
+done
+for outil in curl jq; do
+    command -v "$outil" >/dev/null 2>&1 || { echo "UNKNOWN - ${outil} introuvable"; exit $UNKNOWN; }
+done
+
+if [[ -f "$fichier_creds" ]]; then
+    [[ -r "$fichier_creds" ]] || { echo "UNKNOWN - ${fichier_creds} illisible par $(id -un)"; exit $UNKNOWN; }
+    # shellcheck source=/dev/null
+    source "$fichier_creds"
+elif (( creds_explicite == 1 )); then
+    echo "UNKNOWN - Fichier d'identifiants introuvable : ${fichier_creds}"
+    exit $UNKNOWN
+fi
+for variable in ACTIVEMQ_USER ACTIVEMQ_PASS; do
+    [[ -n "${!variable:-}" ]] || { echo "UNKNOWN - ${variable} absent de ${fichier_creds}"; exit $UNKNOWN; }
+done
+
+schema="http"
+(( https == 1 )) && schema="https"
+base_url="${schema}://${hote}:${port}"
+prefixe="ActiveMQ files ${hote}"
+options_curl=()
+(( insecure == 1 )) && options_curl+=(-k)
+config_curl=$(mktemp) || { echo "UNKNOWN - mktemp impossible"; exit $UNKNOWN; }
+trap 'rm -f "$config_curl"' EXIT
+options_curl+=(--config "$config_curl")
+etat=$OK
+problemes=()
+perfdata=""
+
+# Ajoute un compte et son mot de passe à la configuration curl : le secret
+# n'apparaît jamais dans la liste des processus
+compte_curl() {
+    local texte="$1:$2"
+    texte=${texte//\\/\\\\}
+    printf 'user = "%s"\n' "${texte//\"/\\\"}" >> "$config_curl"
+}
+
+# Interroge une route et range le corps dans la variable nommée $2 ; code HTTP
+# dans code_http. Appelée hors sous-shell pour que ses exit terminent la sonde.
+# $3 : codes HTTP tolérés en plus de 200 ; ensuite : arguments curl
+appel() {
+    local contenu_appel retour_appel reste_appel=$((BUDGET - SECONDS))
+    (( reste_appel < 1 )) && { echo "UNKNOWN - ${prefixe} : ${BUDGET} s écoulées avant la fin des lectures"; exit $UNKNOWN; }
+    (( reste_appel > delai )) && reste_appel=$delai
+    contenu_appel=$(curl -s -S --max-time "$reste_appel" "${options_curl[@]}" -w '\n%{http_code}' "${@:4}" "${base_url}$1" 2>&1)
+    retour_appel=$?
+    if (( retour_appel != 0 )); then
+        echo "CRITICAL - ${prefixe} : injoignable ($(grep -m1 '^curl: (' <<< "$contenu_appel" | sed 's/^curl: ([0-9]*) //' | tr '|' '/' | cut -c1-140))"
+        exit $CRITICAL
+    fi
+    code_http=${contenu_appel##*$'\n'}
+    contenu_appel=${contenu_appel%$'\n'*}
+    if [[ "$code_http" == "200" || " ${3:-} " == *" ${code_http} "* ]]; then
+        printf -v "$2" '%s' "$contenu_appel"
+        return 0
+    fi
+    contenu_appel=$(head -c 150 <<< "$contenu_appel" | tr '\n|' ' /')
+    case $code_http in
+        401|403) echo "UNKNOWN - ${prefixe} : accès refusé (HTTP ${code_http} sur ${1%%\?*}), identifiants à vérifier"; exit $UNKNOWN ;;
+        3??|404) echo "UNKNOWN - ${prefixe} : HTTP ${code_http} sur ${1%%\?*}, port, chemin ou version à vérifier"; exit $UNKNOWN ;;
+        *) echo "CRITICAL - ${prefixe} : HTTP ${code_http} sur ${1%%\?*} (${contenu_appel})"; exit $CRITICAL ;;
+    esac
+}
+
+# Comme appel, mais exige une réponse JSON
+appel_json() {
+    appel "$@"
+    jq -e 'type' <<< "${!2}" >/dev/null 2>&1 && return 0
+    echo "UNKNOWN - ${prefixe} : réponse illisible sur ${1%%\?*} (JSON attendu)"
+    exit $UNKNOWN
+}
+
+# Mémorise un problème et élève l'état : CRITICAL l'emporte sur UNKNOWN,
+# qui l'emporte sur WARNING
+signaler() {
+    local -a rang=(0 1 3 2)
+    (( rang[$1] > rang[etat] )) && etat=$1
+    problemes+=("$2")
+}
+
+# Compare une valeur à ses seuils (vide = pas de seuil) et signale le dépassement
+comparer() {
+    case $(LC_ALL=C awk -v v="$1" -v w="$2" -v c="$3" 'BEGIN { print (c != "" && v + 0 >= c + 0) ? 2 : (w != "" && v + 0 >= w + 0) ? 1 : 0 }') in
+        2) signaler $CRITICAL "$4 (seuil $3)" ;;
+        1) signaler $WARNING "$4 (seuil $2)" ;;
+    esac
+}
+
+# Ajoute une métrique : nom, valeur, unité, seuil WARNING, seuil CRITICAL
+mesure() {
+    perfdata+="'$1'=$2${3:-};${4:-};${5:-};0 "
+}
+
+# Affiche l'état, les problèmes (dix au plus) ou le texte nominal, et les
+# métriques. Les caractères de 4 octets (emoji) sont retirés : la base Centreon
+# en utf8mb3 refuserait la sortie entière
+conclure() {
+    local -a noms=(OK WARNING CRITICAL UNKNOWN)
+    local texte="$1" total=${#problemes[@]}
+    if (( total > 0 )); then
+        texte=$(printf '%s / ' "${problemes[@]:0:10}")
+        texte=${texte% / }
+        (( total > 10 )) && texte+=" / et $((total - 10)) autre(s)"
+    fi
+    texte=$(tr '\n|' ' /' <<< "$texte" | LC_ALL=C sed 's/[\xF0-\xF4][\x80-\xBF][\x80-\xBF][\x80-\xBF]//g; s/ *$//')
+    echo "${noms[$etat]} - ${prefixe} : ${texte}${perfdata:+ | ${perfdata% }}"
+    exit "$etat"
+}
+
+compte_curl "$ACTIVEMQ_USER" "$ACTIVEMQ_PASS"
+# Seule origine admise par la configuration livrée de Jolokia (allow-origin)
+options_curl+=(-H 'Origin: http://localhost' -H 'Content-Type: application/json')
+
+appel_json "${chemin}/" reponse "" -d '[
+    {"type":"read","mbean":"org.apache.activemq:type=Broker,brokerName=*","attribute":["BrokerVersion","MemoryPercentUsage","StorePercentUsage","TempPercentUsage","CurrentConnectionsCount","Slave"],"config":{"ignoreErrors":true}},
+    {"type":"read","mbean":"org.apache.activemq:type=Broker,brokerName=*,destinationType=Queue,destinationName=*","attribute":["Name","QueueSize","ConsumerCount"],"config":{"ignoreErrors":true}}]'
+jq -e '.[0].status == 200' <<< "$reponse" >/dev/null 2>&1 || { echo "UNKNOWN - ${prefixe} : objet du serveur illisible par Jolokia ($(jq -r '(if type == "array" then .[0] else . end).error // "sans détail"' <<< "$reponse" | cut -c1-120))"; exit $UNKNOWN; }
+IFS="$SEP" read -r version memoire stockage temporaire connexions < <(jq -r '.[0].value | to_entries[0].value | [.BrokerVersion // "?", .MemoryPercentUsage // 0, .StorePercentUsage // 0, .TempPercentUsage // 0, .CurrentConnectionsCount // 0] | map(tostring) | join("\u001f")' <<< "$reponse")
+comparer "$memoire" "$limite_warning" "$limite_critical" "mémoire à ${memoire} % de memoryUsage"
+comparer "$stockage" "$limite_warning" "$limite_critical" "stockage à ${stockage} % de storeUsage"
+comparer "$temporaire" "$limite_warning" "$limite_critical" "espace temporaire à ${temporaire} % de tempUsage"
+files=0; messages=0
+while IFS="$SEP" read -r nom nombre consommateurs; do
+    [[ -z "$nom" ]] && continue
+    [[ -n "$exclusion" && "$nom" =~ $exclusion ]] && continue
+    files=$((files + 1)); messages=$((messages + nombre))
+    (( nombre == 0 )) && continue
+    if [[ -n "$rejets" && "$nom" =~ $rejets ]]; then signaler $WARNING "file de rebut ${nom} : ${nombre} message(s)"; continue; fi
+    (( consommateurs == 0 )) && signaler $WARNING "file ${nom} : ${nombre} message(s) et aucun consommateur"
+    comparer "$nombre" "$messages_warning" "$messages_critical" "file ${nom} : ${nombre} message(s) en attente"
+done < <(jq -r '.[1].value // {} | .[]? | [.Name, .QueueSize // 0, .ConsumerCount // 0] | map(tostring) | join("\u001f")' <<< "$reponse")
+mesure memoire "$memoire" % "$limite_warning" "$limite_critical"
+mesure stockage "$stockage" % "$limite_warning" "$limite_critical"
+mesure temporaire "$temporaire" % "$limite_warning" "$limite_critical"
+mesure files "$files"
+mesure messages "$messages"
+mesure connexions "$connexions"
+conclure "version ${version}, ${files} file(s), ${messages} message(s) en attente, stockage à ${stockage} %"
