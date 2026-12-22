@@ -48,14 +48,14 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_centreon` — Centreon | 18 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, pollers, prédictif. |
 | `check_cloud` — Multi-cloud | 8 | Une même sonde chez AWS, Azure et GCP : coûts et budget, quotas, buckets publics, ressources orphelines. |
 | `check_collaboration` — check_collaboration | 10 |  |
-| `check_conteneur` — Registres et versions | 14 | Registres d'images et retard des conteneurs sur leur version amont, tous moteurs. |
+| `check_conteneur` — Registres et versions | 39 | Registres d'images et retard des conteneurs sur leur version amont, tous moteurs. |
 | `check_devops` — DevOps | 38 | Les autres outils de l'usine logicielle. |
 | `check_domotique` — Domotique | 8 | Philips Hue et Google Home. |
 | `check_environnement` — Environnement et open data | 30 | Météo-France, Vigicrues, Géorisques, qualité de l'air : l'open data public mis sous surveillance. |
 | `check_fichier` — Fichiers | 8 | Âge, présence, nombre, taille, dépôts git. |
 | `check_finance` — Finance | 2 | Cours et marché immobilier, sur les données ouvertes. |
 | `check_generique` — Sondes génériques | 7 | API REST, Prometheus, motifs de journaux, OID SNMP : une sonde pour tout le reste. |
-| `check_kubernetes` — Kubernetes | 20 | Nœuds, pods, etcd, certificats, ArgoCD, Velero, Longhorn. |
+| `check_kubernetes` — Kubernetes | 66 | Nœuds, API, etcd, certificats, versions, capacité et état interne. |
 | `check_kvm` — QEMU/KVM | 30 | Hôte KVM, démons libvirt, domaines, stockage, réseaux, QEMU et images qcow2. |
 | `check_materiel` — Matériel | 12 | IPMI, Redfish, RAID, onduleurs, GPU, imprimantes. |
 | `check_mediatheque` — Médiathèque | 3 | La chaîne *arr, Prowlarr et Android TV, supervisées de bout en bout. |
