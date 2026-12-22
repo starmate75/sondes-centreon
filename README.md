@@ -54,6 +54,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_finance` — Finance | 2 | Cours et marché immobilier, sur les données ouvertes. |
 | `check_generique` — Sondes génériques | 7 | API REST, Prometheus, motifs de journaux, OID SNMP : une sonde pour tout le reste. |
 | `check_kubernetes` — Kubernetes | 20 | Nœuds, pods, etcd, certificats, ArgoCD, Velero, Longhorn. |
+| `check_kvm` — QEMU/KVM | 30 | Hôte KVM, démons libvirt, domaines, stockage, réseaux, QEMU et images qcow2. |
 | `check_materiel` — Matériel | 12 | IPMI, Redfish, RAID, onduleurs, GPU, imprimantes. |
 | `check_mediatheque` — Médiathèque | 3 | La chaîne *arr, Prowlarr et Android TV, supervisées de bout en bout. |
 | `check_messagerie` — Messagerie | 8 | SMTP/IMAP, file Postfix, SPF/DKIM/DMARC, listes noires, bout en bout. |
@@ -69,7 +70,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_systeme` — Système | 20 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, horloge. |
 | `check_telephonie` — Téléphonie | 2 | Asterisk et SIP. |
 | `check_transport` — Transports | 7 | Trains, bus GTFS temps réel, routes nationales, prix des carburants. |
-| `check_virtualisation` — Virtualisation | 10 | Les autres hyperviseurs. |
+| `check_virtualisation` — Virtualisation | 9 | Les autres hyperviseurs. |
 | `check_web` — Web | 13 | Apache, Nginx, PHP-FPM, certificats, domaines, URL. |
 
 ## Utilisation

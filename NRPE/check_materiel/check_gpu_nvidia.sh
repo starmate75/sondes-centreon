@@ -6,8 +6,8 @@
 #               [-W <warn_mem%>] [-C <crit_mem%>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -43,7 +43,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 
 # Valeurs par défaut
 WARN_TEMP=80
@@ -107,6 +107,16 @@ mem_total=$(echo "${gpu_data}" | cut -d',' -f3 | tr -d ' ')
 temperature=$(echo "${gpu_data}" | cut -d',' -f4 | tr -d ' ')
 power_draw=$(echo "${gpu_data}" | cut -d',' -f5 | tr -d ' ')
 gpu_name=$(echo "${gpu_data}" | cut -d',' -f6 | sed 's/^ //')
+
+# Les pilotes récents renvoient des décimales (« 55.78 »), que (( )) refuse : la
+# comparaison échouait et la sonde restait OK quelle que soit la température
+temperature="${temperature%%.*}"
+mem_used="${mem_used%%.*}"
+mem_total="${mem_total%%.*}"
+if [[ ! "${temperature}" =~ ^[0-9]+$ ]]; then
+    echo "UNKNOWN - GPU ${GPU_INDEX} (${gpu_name}) : température illisible (« ${temperature} »)"
+    exit $UNKNOWN
+fi
 
 # Calcul du pourcentage mémoire
 mem_pct=0
