@@ -17,8 +17,7 @@
 # copies, ou qu'il en manque dix au milieu. À l'inverse, un ménage en panne
 # finit par remplir le disque.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou un compte qui lit les
-# sauvegardes
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - sauvegarde la plus ancienne plus récente que -j jours (défaut 30) →

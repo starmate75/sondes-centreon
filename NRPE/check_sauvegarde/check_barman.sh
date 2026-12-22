@@ -18,7 +18,7 @@
 # passe. La sonde ajoute donc ses propres seuils, et le nombre de sauvegardes
 # réellement utilisables.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou le compte barman
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - vérification de Barman en échec → CRITICAL, avec son nom (connexion,

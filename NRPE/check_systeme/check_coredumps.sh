@@ -18,8 +18,7 @@
 # d'une bibliothèque incompatible après une mise à jour, ou d'une mémoire
 # défectueuse.
 #
-# Droits : root, donc sudo dans la commande NRPE ; sinon seuls les plantages du
-# compte sont visibles
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - plantages sur la période ≥ -w / -c (défaut 1 / 10), avec le programme et

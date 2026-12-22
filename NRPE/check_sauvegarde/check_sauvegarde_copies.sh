@@ -18,8 +18,7 @@
 # reçu la dernière sauvegarde, et que les tailles concordent. Côté distant, une
 # clé SSH et la commande find suffisent.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou un compte qui lit toutes
-# les copies
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - moins de -n emplacements à jour (défaut 2) → CRITICAL

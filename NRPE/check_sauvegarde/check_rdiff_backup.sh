@@ -17,8 +17,7 @@
 # dépôt, ce retour en arrière dure des heures et recommence chaque nuit. Aucun
 # appel à rdiff-backup : la sonde lit les fichiers du dépôt.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou un compte qui lit le
-# dépôt
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - dernière session plus vieille que -w / -c heures (défaut 26 / 50)

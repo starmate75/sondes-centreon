@@ -17,8 +17,7 @@
 # besoin. La sonde ne décompresse rien sur le disque. C'est long sur de gros
 # volumes : une exécution par jour, avec -t adapté.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou un compte qui lit les
-# archives
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - archive illisible ou tronquée → CRITICAL

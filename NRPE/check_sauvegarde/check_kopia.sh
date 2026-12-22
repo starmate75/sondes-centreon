@@ -16,8 +16,7 @@
 # Si cette machine disparaît, les sauvegardes continuent, mais rien n'est plus
 # jamais effacé et le dépôt grossit sans fin.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou le compte propriétaire de
-# la configuration Kopia
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - instantané le plus récent d'une source plus vieux que -w / -c heures

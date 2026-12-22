@@ -17,8 +17,7 @@
 # minimal de fichiers. La comparaison porte sur la taille ; les sommes de
 # contrôle, selon le fournisseur, obligeraient à tout relire.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou le compte dont la
-# configuration rclone contient la destination
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - fichiers manquants ou de taille différente ≥ -w / -c (défaut 1 / 100)

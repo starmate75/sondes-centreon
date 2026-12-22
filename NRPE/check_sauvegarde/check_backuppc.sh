@@ -17,7 +17,7 @@
 # dans la même colonne que les autres, et une machine peut en rester là des
 # semaines. La sonde lit directement les fichiers du serveur, version 3 ou 4.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou le compte backuppc
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - dernière sauvegarde (complète ou incrémentale) plus vieille que -w / -c

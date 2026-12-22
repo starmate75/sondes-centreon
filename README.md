@@ -58,7 +58,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_finance` — Finance | 2 | Cours et marché immobilier, sur les données ouvertes. |
 | `check_generique` — Sondes génériques | 7 | API REST, Prometheus, motifs de journaux, OID SNMP : une sonde pour tout le reste. |
 | `check_kubernetes` — Kubernetes | 66 | Nœuds, API, etcd, certificats, versions, capacité et état interne. |
-| `check_kvm` — QEMU/KVM | 30 | Hôte KVM, démons libvirt, domaines, stockage, réseaux, QEMU et images qcow2. |
+| `check_kvm` — QEMU/KVM | 36 | Hôte KVM, démons libvirt, domaines, stockage, réseaux, Open vSwitch, QEMU et images qcow2. |
 | `check_materiel` — Matériel | 21 | IPMI, Redfish, RAID, mémoire ECC, PCI Express, onduleurs, GPU, Raspberry Pi, imprimantes. |
 | `check_mediatheque` — Médiathèque | 3 | La chaîne *arr, Prowlarr et Android TV, supervisées de bout en bout. |
 | `check_messagerie` — Messagerie | 17 | SMTP et IMAP de bout en bout, SPF/DKIM/DMARC, listes noires, Rspamd, Zimbra. |
@@ -76,7 +76,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_systeme` — Système | 39 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, plantages, démarrage, journaux. |
 | `check_telephonie` — Téléphonie | 3 | Asterisk, SIP et STUN/TURN. |
 | `check_transport` — Transports | 8 | Trains, bus GTFS temps réel, routes nationales, prix des carburants. |
-| `check_virtualisation` — Virtualisation | 9 | Les autres hyperviseurs. |
+| `check_virtualisation` — Virtualisation | 25 | Les autres hyperviseurs. |
 | `check_web` — Sites web | 26 | Certificats, domaines, URL, plan du site, WebSocket et intégrité. |
 
 ## Utilisation

@@ -16,7 +16,7 @@
 # prochain démarrage ; Linux n'affiche qu'un éclair à l'écran, que personne ne
 # regarde.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou un compte du groupe video
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - sous-tension en ce moment → CRITICAL ; déjà survenue depuis le démarrage

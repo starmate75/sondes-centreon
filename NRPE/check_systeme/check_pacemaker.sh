@@ -16,8 +16,7 @@
 # fonctionne très bien, jusqu'à la panne de l'autre. Une ressource déplacée à
 # la main garde aussi une contrainte qui l'empêchera de revenir.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou appartenance au groupe
-# haclient
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - pas de quorum, nœud hors ligne ou à l'état incertain → CRITICAL

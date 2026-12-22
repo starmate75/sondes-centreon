@@ -16,8 +16,7 @@
 # journal de 40 Go que l'application écrit toujours. L'espace ne reviendra
 # qu'au redémarrage du programme, ou en vidant /proc/<pid>/fd/<n>.
 #
-# Droits : root, donc sudo dans la commande NRPE ; sinon seuls les processus du
-# compte sont examinés
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - espace retenu ≥ -w / -c Go (défaut 1 / 10), avec le programme en cause

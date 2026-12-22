@@ -17,7 +17,7 @@
 # quoi aucune sauvegarde ne passe plus. Lecture seule de la base, sans mot de
 # passe d'administration.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou le compte du service
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - dernière sauvegarde terminée plus vieille que -w / -c heures (défaut 26 /

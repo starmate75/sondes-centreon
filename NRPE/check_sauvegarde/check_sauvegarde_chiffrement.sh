@@ -18,8 +18,7 @@
 # premiers octets ; un gzip, un tar ou un export SQL aussi, ce qui permet de
 # conclure dans les deux cas. Un disque LUKS se vérifie avec check_luks.sh.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou un compte qui lit les
-# sauvegardes
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - fichier en clair (gzip, zstd, xz, tar, zip, SQL, SQLite…) → CRITICAL,

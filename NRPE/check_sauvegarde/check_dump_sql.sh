@@ -21,8 +21,7 @@
 # Compressions reconnues : gzip, bzip2, xz, zstd. L'export est relu en entier :
 # prévoir -t sur les gros volumes.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou un compte qui lit les
-# exports
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - dernier export plus vieux que -w / -c heures (défaut 26 / 50), ou aucun →

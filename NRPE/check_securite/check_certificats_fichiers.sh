@@ -18,8 +18,7 @@
 # connu. Les autorités installées par le système (liens de /etc/ssl/certs,
 # ca-bundle) sont ignorées. Pour un seul service réseau : check_certificat.sh.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou un compte qui lit les
-# certificats
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - certificat expirant dans moins de -w / -c jours (défaut 30 / 10), ou

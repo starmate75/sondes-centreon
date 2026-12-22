@@ -18,7 +18,7 @@
 # wal-verify integrity » compare ce qui est stocké à ce que le serveur a
 # produit.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou le compte postgres
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - dernière sauvegarde plus vieille que -w / -c heures (défaut 26 / 50), ou

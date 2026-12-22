@@ -17,8 +17,7 @@
 # fait avec la médiane : une seule sauvegarde anormale ne fausse pas la
 # référence.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou un compte qui lit les
-# sauvegardes
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - baisse ≥ -w / -c % par rapport à la médiane des -n précédentes (défaut 30

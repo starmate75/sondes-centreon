@@ -16,7 +16,7 @@
 # avec sa dernière sauvegarde. La sonde écarte ceux qui n'ont plus été vus
 # depuis -A jours, en donnant leur nombre, et juge les autres.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou le compte urbackup
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - dernière sauvegarde de fichiers plus vieille que -w / -c heures (défaut

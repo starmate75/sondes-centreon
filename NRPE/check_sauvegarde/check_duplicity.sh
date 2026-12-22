@@ -18,8 +18,7 @@
 # cinquante jours, et tout ce qui a suivi est perdu. D'où le seuil sur la
 # longueur.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou le compte qui lance les
-# sauvegardes
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - dernière sauvegarde plus vieille que -w / -c heures (défaut 26 / 50)

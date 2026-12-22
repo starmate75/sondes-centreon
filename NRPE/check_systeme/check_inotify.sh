@@ -16,8 +16,7 @@
 # Kubelet, Syncthing, les éditeurs de code et les conteneurs systemd les
 # épuisent, et la limite vaut pour tout un compte.
 #
-# Droits : root, donc sudo dans la commande NRPE ; sinon seuls les processus du
-# compte sont comptés
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - instances ou surveillances d'un compte ≥ -w / -c % de sa limite (défaut

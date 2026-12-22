@@ -18,8 +18,7 @@
 # toute fin, prouve qu'elle est complète. Et une incrémentale dont le point de
 # départ ne correspond à aucune autre ne se restaurera pas.
 #
-# Droits : root, donc sudo dans la commande NRPE ; ou un compte qui lit les
-# sauvegardes
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - dernière sauvegarde achevée plus vieille que -w / -c heures (défaut 26 /

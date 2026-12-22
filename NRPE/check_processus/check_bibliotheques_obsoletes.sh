@@ -21,8 +21,7 @@
 # check_reboot_requis.sh couvre le noyau ; celle-ci dit quoi redémarrer sans
 # arrêter la machine.
 #
-# Droits : root, donc sudo dans la commande NRPE ; sinon seuls les processus du
-# compte sont examinés
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - services dont un processus utilise une bibliothèque ou un exécutable

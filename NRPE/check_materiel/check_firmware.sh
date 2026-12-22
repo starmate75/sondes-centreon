@@ -16,8 +16,7 @@
 # correctifs ; la sonde lit le catalogue local, sans rien télécharger ni
 # installer.
 #
-# Droits : root, donc sudo dans la commande NRPE ; sinon certains composants ne
-# sont pas lus
+# Droits : root, donc sudo dans la commande NRPE
 #
 # Contrôles :
 #   - mise à jour urgente (criticité haute ou critique) → CRITICAL ; autre mise
