@@ -12,8 +12,8 @@
 #               [-Warning <jours>] [-Critical <jours>] [-Exclure <regex>]
 #               [-AvecSansCle] [-IgnorerExpires]
 # AUTEUR      : Développé avec amour par Romain Joire
-# VERSION     : 1.0
-# DATE        : 2026-12-21
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # Un magasin Personnel garde tous les certificats jamais installés : après
 # chaque renouvellement, l'ancien reste à côté du nouveau et expire à son
@@ -59,10 +59,10 @@ param(
 Set-StrictMode -Version 2.0
 [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
 
-$OK       = 0
-$WARNING  = 1
-$CRITICAL = 2
-$UNKNOWN  = 3
+$ETAT_OK       = 0
+$ETAT_WARNING  = 1
+$ETAT_CRITICAL = 2
+$ETAT_INCONNU  = 3
 
 # Ecrit la sortie au format Nagios puis termine avec le code correspondant
 function Write-Sortie {
@@ -87,7 +87,7 @@ $certificats = @()
 foreach ($m in $Magasins) {
     $chemin = "Cert:\LocalMachine\$m"
     if (-not (Test-Path -LiteralPath $chemin)) {
-        Write-Sortie -Code $UNKNOWN -Ligne "UNKNOWN - Magasin introuvable : $chemin"
+        Write-Sortie -Code $ETAT_INCONNU -Ligne "UNKNOWN - Magasin introuvable : $chemin"
     }
     $certificats += @(Get-ChildItem -LiteralPath $chemin | Where-Object { $_ -is [System.Security.Cryptography.X509Certificates.X509Certificate2] })
 }
@@ -99,7 +99,7 @@ $retenus = @($certificats | Group-Object -Property { $_.Subject + '|' + $_.Issue
     ForEach-Object { $_.Group | Sort-Object -Property NotAfter -Descending | Select-Object -First 1 })
 
 $maintenant = Get-Date
-$code = $OK
+$code = $ETAT_OK
 $alertes = @()
 $detail = @()
 $joursMin = $null
@@ -108,18 +108,18 @@ foreach ($c in ($retenus | Sort-Object -Property NotAfter)) {
     $ligne = '{0} : expire le {1:dd/MM/yyyy} ({2} j), emis par {3}, empreinte {4}' -f (Get-NomCourt $c), $c.NotAfter, $jours, ($c.Issuer -replace '^.*?CN=([^,]+).*$', '$1'), $c.Thumbprint
     if ($jours -lt 0) {
         if ($IgnorerExpires) { continue }
-        $code = $CRITICAL
+        $code = $ETAT_CRITICAL
         $alertes += ('{0} expire depuis {1} j' -f (Get-NomCourt $c), -$jours)
         $detail += $ligne
         continue
     }
     if ($null -eq $joursMin -or $jours -lt $joursMin) { $joursMin = $jours }
     if ($jours -lt $Critical) {
-        $code = $CRITICAL
+        $code = $ETAT_CRITICAL
         $alertes += ('{0} dans {1} j' -f (Get-NomCourt $c), $jours)
         $detail += $ligne
     } elseif ($jours -lt $Warning) {
-        if ($code -lt $WARNING) { $code = $WARNING }
+        if ($code -lt $ETAT_WARNING) { $code = $ETAT_WARNING }
         $alertes += ('{0} dans {1} j' -f (Get-NomCourt $c), $jours)
         $detail += $ligne
     }
@@ -129,10 +129,10 @@ if ($null -eq $joursMin) { $joursMin = 0 }
 $perfdata = "'certificats'=$($retenus.Count);;;0 'expiration_min'=${joursMin}d;$Warning;$Critical 'en_alerte'=$($alertes.Count);;;0"
 
 if ($retenus.Count -eq 0) {
-    Write-Sortie -Code $OK -Ligne "OK - Aucun certificat avec cle privee dans $($Magasins -join ', ')" -Perfdata $perfdata
+    Write-Sortie -Code $ETAT_OK -Ligne "OK - Aucun certificat avec cle privee dans $($Magasins -join ', ')" -Perfdata $perfdata
 }
-if ($code -ne $OK) {
+if ($code -ne $ETAT_OK) {
     $etiquette = @{ 1 = 'WARNING'; 2 = 'CRITICAL' }[$code]
     Write-Sortie -Code $code -Ligne ('{0} - Certificats : {1}' -f $etiquette, ($alertes -join ', ')) -Perfdata $perfdata -Detail $detail
 }
-Write-Sortie -Code $OK -Ligne "OK - $($retenus.Count) certificat(s) en service dans $($Magasins -join ', '), premiere expiration dans $joursMin j" -Perfdata $perfdata
+Write-Sortie -Code $ETAT_OK -Ligne "OK - $($retenus.Count) certificat(s) en service dans $($Magasins -join ', '), premiere expiration dans $joursMin j" -Perfdata $perfdata

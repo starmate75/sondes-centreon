@@ -6,8 +6,8 @@
 # Nom         : check_sante_docker.sh
 # Description : Vérifie l'état de santé (healthcheck) d'une liste de conteneurs Docker ; avec -a, un
 #               conteneur arrêté volontairement (docker stop) est considéré comme normal
-# Date        : 2026-10-21
-# Version     : 2.1
+# Date        : 2026-12-22
+# Version     : 2.2
 # Usage       : ./check_sante_docker.sh -n <cont1,cont2,...> [-a]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -85,7 +85,7 @@ CONTENEURS_ARRETES=()
 
 for conteneur in "${CONTENEURS[@]}"; do
     conteneur="${conteneur// /}"
-    STATUS=$(docker inspect --format '{{.State.Status}}' "$conteneur" 2>/dev/null)
+    STATUS=$(timeout 15 docker inspect --format '{{.State.Status}}' "$conteneur" 2>/dev/null)
     if [[ -z "$STATUS" ]]; then
         CONTENEURS_KO+=("$conteneur (introuvable)")
         continue
@@ -94,7 +94,7 @@ for conteneur in "${CONTENEURS[@]}"; do
     # Avec une politique unless-stopped ou always, Docker relance de lui-même un conteneur qui
     # plante : un conteneur « exited » sous l'une d'elles a donc été arrêté par un docker stop
     if [[ "$STATUS" == "exited" && $arret_tolere -eq 1 ]]; then
-        POLITIQUE=$(docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$conteneur" 2>/dev/null)
+        POLITIQUE=$(timeout 15 docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$conteneur" 2>/dev/null)
         if [[ "$POLITIQUE" == "unless-stopped" || "$POLITIQUE" == "always" ]]; then
             CONTENEURS_ARRETES+=("$conteneur")
             continue
@@ -106,7 +106,7 @@ for conteneur in "${CONTENEURS[@]}"; do
         continue
     fi
 
-    HEALTH=$(docker inspect --format '{{.State.Health.Status}}' "$conteneur" 2>/dev/null)
+    HEALTH=$(timeout 15 docker inspect --format '{{.State.Health.Status}}' "$conteneur" 2>/dev/null)
     if [[ -n "$HEALTH" && "$HEALTH" != "healthy" ]]; then
         CONTENEURS_KO+=("$conteneur (health: $HEALTH)")
     else
@@ -117,8 +117,8 @@ done
 TOTAL=${#CONTENEURS[@]}
 NB_OK=${#CONTENEURS_OK[@]}
 NB_KO=${#CONTENEURS_KO[@]}
-KO_LIST=$(IFS=", "; echo "${CONTENEURS_KO[*]:-}")
-ARRETES_LIST=$(IFS=", "; echo "${CONTENEURS_ARRETES[*]:-}")
+KO_LIST=$(printf '%s, ' "${CONTENEURS_KO[@]}" | sed 's/, $//')
+ARRETES_LIST=$(printf '%s, ' "${CONTENEURS_ARRETES[@]}" | sed 's/, $//')
 PERFDATA="containers_ok=$NB_OK;$TOTAL;$TOTAL;0;$TOTAL"
 
 if [[ "$NB_KO" -eq 0 && ${#CONTENEURS_ARRETES[@]} -gt 0 ]]; then

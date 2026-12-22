@@ -8,7 +8,7 @@
 #               le journal des démons libvirt et dans le journal QEMU de
 #               chaque domaine (/var/log/libvirt/qemu/<domaine>.log)
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_journal.sh [-U <uri>] [-w <nb>] [-c <nb>] [-x <regex>]
 #               [-X <regex>] [-m <minutes>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -126,19 +126,26 @@ delta() {
 }
 
 # Démons libvirt présents sur l'hôte
+timeout 10 systemctl show -p Version >/dev/null 2>&1 || { echo "UNKNOWN - ${prefixe} : systemd ne répond pas"; exit $UNKNOWN; }
 unites=()
 for u in libvirtd virtqemud virtlogd virtlockd virtnetworkd virtstoraged virtnodedevd virtsecretd virtproxyd; do
-    systemctl cat "$u.service" >/dev/null 2>&1 && unites+=(-u "$u.service")
+    timeout 10 systemctl cat "$u.service" >/dev/null 2>&1 && unites+=(-u "$u.service")
 done
 
 depuis=${ancien[_horodatage]:-$(( maintenant - minutes * 60 ))}
 erreurs=()
+if (( ${#unites[@]} == 0 )) && [[ ! -d /var/log/libvirt/qemu ]]; then
+    echo "UNKNOWN - ${prefixe} : ni démon libvirt ni journaux QEMU sur cet hôte"; exit $UNKNOWN
+fi
 if (( ${#unites[@]} > 0 )); then
+    # Sans le droit de lire le journal système, journalctl rend une liste vide et non une erreur
+    [[ -n "$(timeout 10 journalctl -q -n 1 --no-pager _PID=1 2>/dev/null)" ]] || { echo "UNKNOWN - ${prefixe} : journal système illisible par $(id -un) (groupe systemd-journal requis)"; exit $UNKNOWN; }
+    journal=$(LC_ALL=C timeout 20 journalctl -q --no-pager -o cat -p err --since "@${depuis}" --until "@${maintenant}" "${unites[@]}" 2>/dev/null) || { echo "UNKNOWN - ${prefixe} : lecture du journal en échec"; exit $UNKNOWN; }
     while IFS= read -r ligne; do
         [[ -z "$ligne" ]] && continue
         [[ -n "$bruit" && "$ligne" =~ $bruit ]] && continue
         erreurs+=("$ligne")
-    done < <(LC_ALL=C journalctl -q --no-pager -o cat -p err --since "@${depuis}" --until "@${maintenant}" "${unites[@]}" 2>/dev/null)
+    done <<< "$journal"
 fi
 
 # Journaux QEMU : lignes ajoutées depuis la taille notée au contrôle précédent,

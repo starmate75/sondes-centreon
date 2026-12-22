@@ -5,7 +5,7 @@
 # -----------------------------------------------------------------------------
 # check_predictif_base_postgresql - Prédiction taille base PostgreSQL
 # Nom     : check_predictif_taille_bdd_postgres.sh
-# Version : 2.2 - Correction codes retour Nagios (seuils renommés)
+# Version : 2.3 - Correction codes retour Nagios (seuils renommés)
 # =============================================
 # Pour PostgreSQL :
 # Méthode recommandée : créer le fichier ~/.pgpass pour l'utilisateur centreon-engine
@@ -65,7 +65,7 @@ while getopts ":D:u:f:w:c:d:h:" opt; do
     esac
 done
 
-[[ -z "$DB_NAME" || -z "$USER" ]] && { echo "CRITICAL - Paramètres -D et -u obligatoires"; exit $CRITICAL; }
+[[ -z "$DB_NAME" || -z "$USER" ]] && { echo "UNKNOWN - Paramètres -D et -u obligatoires"; exit $UNKNOWN; }
 
 CACHE_FILE="${CACHE_DIR}/predictif_postgres_${DB_NAME}.dat"
 mkdir -p "$CACHE_DIR"
@@ -76,10 +76,10 @@ if [[ -n "$PASSFILE" && -f "$PASSFILE" ]]; then
     export PGPASSFILE="$PASSFILE"
 fi
 
-SIZE_KB=$(psql -U "$USER" -d "$DB_NAME" -t -c "
+SIZE_KB=$(timeout 30 psql -U "$USER" -d "$DB_NAME" -t -c "
     SELECT pg_database_size('$DB_NAME') / 1024;" 2>/dev/null | tr -d ' ')
 
-[[ -z "$SIZE_KB" || "$SIZE_KB" == "NULL" ]] && { echo "CRITICAL - Impossible de récupérer la taille de la base $DB_NAME"; exit $CRITICAL; }
+[[ -z "$SIZE_KB" || "$SIZE_KB" == "NULL" ]] && { echo "UNKNOWN - Impossible de récupérer la taille de la base $DB_NAME"; exit $UNKNOWN; }
 
 # ====================== CALCUL PRÉDICTIF ======================
 

@@ -5,8 +5,8 @@
 # USAGE       : check_disque_inodes.sh [-m <mounts>] [-w <warn>] [-c <crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -155,12 +155,12 @@ fi
 case "${statut_global}" in
     "${CRITICAL}")
         message="CRITICAL - Inodes critiques:${msg_critique}"
-        [[ -n "${msg_warning}" ]] && message="${message} | Warning:${msg_warning}"
-        [[ -n "${msg_ok}" ]]      && message="${message} | OK:${msg_ok}"
+        [[ -n "${msg_warning}" ]] && message="${message} / Warning:${msg_warning}"
+        [[ -n "${msg_ok}" ]]      && message="${message} / OK:${msg_ok}"
         ;;
     "${WARNING}")
         message="WARNING - Inodes en warning:${msg_warning}"
-        [[ -n "${msg_ok}" ]]      && message="${message} | OK:${msg_ok}"
+        [[ -n "${msg_ok}" ]]      && message="${message} / OK:${msg_ok}"
         ;;
     *)
         message="OK - Inodes dans les seuils:${msg_ok}"

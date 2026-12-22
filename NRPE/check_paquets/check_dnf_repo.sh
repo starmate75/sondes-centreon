@@ -5,8 +5,8 @@
 # USAGE       : check_dnf_repo.sh [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXIT CODES  : 0=OK, 1=WARNING, 2=CRITICAL, 3=UNKNOWN
 # EXEMPLES    :
@@ -47,7 +47,7 @@ readonly CRITICAL=2
 readonly UNKNOWN=3
 
 # --- Valeurs par défaut ---
-TIMEOUT=120
+TIMEOUT=50
 
 # --- Gestion des options ---
 usage() {
@@ -94,7 +94,7 @@ fi
 # --- Comptage des dépôts OK ---
 # La sortie de 'dnf repolist' contient un en-tête et une ligne par dépôt activé
 # On filtre les lignes qui ressemblent à des entrées de dépôt (commencent par un id)
-repos_ok=$(echo "${sortie_repos}" | grep -v '^Repo\|^$\|^Last\|^repo id' | grep -c '.' 2>/dev/null || echo "0")
+repos_ok=$(echo "${sortie_repos}" | grep -v '^Repo\|^$\|^Last\|^repo id' | grep -c '.')
 
 if [[ "${repos_ok}" -eq 0 ]]; then
     echo "WARNING - Aucun dépôt activé trouvé | 'repos_ok'=0 'repos_ko'=0"
@@ -131,7 +131,7 @@ perfdata="'repos_ok'=${repos_ok} 'repos_ko'=${repos_ko}"
 
 # --- Évaluation du résultat ---
 if [[ "${repos_ko}" -gt 0 ]]; then
-    liste_ko=$(IFS=', '; echo "${repos_ko_liste[*]}")
+    liste_ko=$(printf '%s, ' "${repos_ko_liste[@]}" | sed 's/, $//')
     echo "CRITICAL - ${repos_ko} dépôt(s) inaccessible(s) : ${liste_ko} | ${perfdata}"
     exit "${CRITICAL}"
 else

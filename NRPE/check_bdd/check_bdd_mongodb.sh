@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_bdd_mongodb.sh
 # Description : Vérifie la disponibilité et le temps de réponse de MongoDB
-# Date        : 2026-05-13
-# Version     : 2.1
+# Date        : 2026-12-22
+# Version     : 2.2
 # Usage       : ./check_bdd_mongodb.sh -H <host> -p <port> -u <user> -P <pass>
 #               [-t <timeout>] [-w <warn>] [-c <crit>]
 # =============================================================================
@@ -116,14 +116,15 @@ fi
 
 # ── Mesure du temps de réponse avec timeout configurable ──────────────────
 START=$(date +%s%N)
-cmd_stderr=$(timeout "$db_timeout" "$MONGO_CMD" \
-    --host "$db_host" --port "$db_port" \
-    --username "$db_user" --password "$db_pass" \
-    --eval "db.runCommand({ping: 1})" 2>&1 >/dev/null)
+# L'authentification est faite par le script, qui lit le mot de passe dans son
+# environnement : en argument, il se lirait dans la liste des processus
+cmd_stderr=$(MONGO_UTILISATEUR="$db_user" MONGO_MOT_DE_PASSE="$db_pass" timeout "$db_timeout" "$MONGO_CMD" \
+    --quiet --host "$db_host" --port "$db_port" admin \
+    --eval 'db.auth(process.env.MONGO_UTILISATEUR, process.env.MONGO_MOT_DE_PASSE); db.runCommand({ping: 1})' 2>&1 >/dev/null)
 MONGO_EXIT=$?
 END=$(date +%s%N)
 
-RESPONSE_TIME=$(echo "scale=3; ($END - $START) / 1000000000" | bc)
+RESPONSE_TIME=$(LC_ALL=C awk -v d="$((END - START))" 'BEGIN { printf "%.3f", d / 1e9 }')
 PERFDATA="'response_time'=${RESPONSE_TIME}s;${warn_time};${crit_time};0"
 
 # ── Analyse du résultat ────────────────────────────────────────────────────
@@ -140,10 +141,10 @@ elif [[ $MONGO_EXIT -ne 0 ]]; then
     fi
 fi
 
-if (( $(echo "$RESPONSE_TIME > $crit_time" | bc -l) )); then
+if LC_ALL=C awk -v a="$RESPONSE_TIME" -v b="$crit_time" 'BEGIN { exit !(a + 0 > b + 0) }'; then
     echo "CRITICAL - MongoDB répond mais trop lentement: ${RESPONSE_TIME}s | $PERFDATA"
     exit $CRITICAL
-elif (( $(echo "$RESPONSE_TIME > $warn_time" | bc -l) )); then
+elif LC_ALL=C awk -v a="$RESPONSE_TIME" -v b="$warn_time" 'BEGIN { exit !(a + 0 > b + 0) }'; then
     echo "WARNING - MongoDB répond lentement: ${RESPONSE_TIME}s | $PERFDATA"
     exit $WARNING
 else

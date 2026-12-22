@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_centreon_updates.sh
 # Description : Vérifie les mises à jour disponibles pour les paquets Centreon (DNF sur EL, APT sur Debian)
-# Date        : 2026-10-21
-# Version     : 2.2
+# Date        : 2026-12-22
+# Version     : 2.3
 # Usage       : ./check_centreon_updates.sh
 # Codes retour: 0=OK 1=WARNING (MAJ disponibles) 3=UNKNOWN (gestionnaire de paquets indisponible)
 # =============================================================================
@@ -27,11 +27,16 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 
+if [[ "${1:-}" == "-h" ]]; then
+    echo "Usage: $(basename "$0")"
+    exit $UNKNOWN
+fi
+
 if command -v dnf &>/dev/null; then
     # Cache système (-C) : avec metadata_expire=0, un appel en ligne interroge
     # tous les dépôts et dépasse le timeout moteur au démarrage.
     # check-update : 0 = rien, 100 = mises à jour disponibles, autre = échec
-    liste=$(dnf -C -q check-update 'centreon*' 2>/dev/null)
+    liste=$(timeout 40 dnf -C -q check-update 'centreon*' 2>/dev/null)
     code=$?
     if [[ ${code} -ne 0 && ${code} -ne 100 ]]; then
         echo "UNKNOWN - Échec de l'appel dnf check-update"
@@ -39,8 +44,8 @@ if command -v dnf &>/dev/null; then
     fi
     mises_a_jour=$(awk '$1 ~ /\.(x86_64|noarch)$/ {sub(/\.(x86_64|noarch)$/, "", $1); print $1}' <<< "${liste}")
 elif command -v apt-get &>/dev/null; then
-    apt-get update -qq 2>/dev/null || true
-    simulation=$(apt-get -s upgrade 2>/dev/null) || {
+    timeout 30 apt-get update -qq 2>/dev/null || true
+    simulation=$(timeout 20 apt-get -s upgrade 2>/dev/null) || {
         echo "UNKNOWN - Échec de l'appel apt-get -s upgrade"
         exit $UNKNOWN
     }

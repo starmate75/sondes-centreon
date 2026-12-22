@@ -7,8 +7,8 @@
 # Description : Mesure l'occupation des plages DHCP sur le serveur lui-même
 #               (ISC dhcpd ou Kea) : baux actifs rapportés à la taille de la
 #               plage, une plage saturée empêchant tout nouveau poste de sortir
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_dhcp_pool.sh [-m <occupation|service>] [-f <baux>]
 #               [-C <config>] [-p <plage>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -66,9 +66,9 @@ done
 if [[ "$mode" == "service" ]]; then
     command -v systemctl >/dev/null 2>&1 || { echo "UNKNOWN - systemctl introuvable"; exit $UNKNOWN; }
     for unite in isc-dhcp-server dhcpd kea-dhcp4-server; do
-        etat=$(systemctl is-active "$unite" 2>/dev/null)
+        etat=$(timeout 10 systemctl is-active "$unite" 2>/dev/null)
         [[ "$etat" == "active" ]] && { echo "OK - ${libelle} : ${unite} actif | 'actif'=1;;;0;1"; exit $OK; }
-        systemctl list-unit-files 2>/dev/null | grep -q "^${unite}" && trouve="$unite"
+        timeout 10 systemctl list-unit-files 2>/dev/null | grep -q "^${unite}" && trouve="$unite"
     done
     [[ -z "${trouve:-}" ]] && { echo "UNKNOWN - ${libelle} : aucun serveur DHCP installé"; exit $UNKNOWN; }
     echo "CRITICAL - ${libelle} : ${trouve} arrêté | 'actif'=0;;;0;1"

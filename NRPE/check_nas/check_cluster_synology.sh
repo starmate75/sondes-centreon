@@ -8,8 +8,8 @@
 #               [-r <reseau_attendu>] [-w <warn_ports_ko>] [-c <crit_ports_ko>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-07-27
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -104,7 +104,7 @@ done
 [[ -z "${NAS}" ]] && { echo "UNKNOWN - Hôte manquant (-N)"; exit $UNKNOWN; }
 
 interroger() {
-    ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
+    timeout 15 ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
         -p "${PORT_SSH}" "${USER_SSH}@${NAS}" "$1" 2>/dev/null
 }
 

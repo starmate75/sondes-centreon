@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # =============================================================================
 # NOM         : check_disque_smart.sh
-# DESCRIPTION : Vérifie la santé SMART d'un disque (santé globale, secteurs
-#               réaffectés, secteurs en attente, température)
+# DESCRIPTION : Vérifie la santé SMART d'un disque ATA, SAS ou NVMe (santé
+#               globale, secteurs réaffectés et en attente, erreurs de média,
+#               usure, température)
 # USAGE       : check_disque_smart.sh -d <device> [-w <warn_temp>] [-c <crit_temp>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.1
-# DATE        : 2026-05-19
+# VERSION     : 1.2
+# DATE        : 2026-12-22
 # =============================================================================
 # CONFIGURATION SUDO (requis pour l'utilisateur nagios/centreon-monitoring-agent) :
 #
@@ -98,96 +99,108 @@ if [[ ! -b "${DEVICE}" ]]; then
     exit "${UNKNOWN}"
 fi
 
-# --- Déterminer si sudo est nécessaire pour smartctl ---
-SMARTCTL_CMD="smartctl"
-if ! smartctl -H "${DEVICE}" &>/dev/null 2>&1; then
-    if sudo -n smartctl -H "${DEVICE}" &>/dev/null 2>&1; then
-        SMARTCTL_CMD="sudo smartctl"
-    fi
-fi
-
-# --- Vérification de la santé globale ---
-health_output=$(timeout "${TIMEOUT}" ${SMARTCTL_CMD} -H "${DEVICE}" 2>&1)
+# --- Lecture SMART ---
+# Bits 0 et 1 du code retour : le disque n'a pas pu être ouvert, on repasse par
+# sudo. Les autres bits décrivent l'état du disque et n'empêchent pas la lecture :
+# les prendre pour un refus ferait perdre justement les disques en panne
+smart_output=$(timeout "${TIMEOUT}" smartctl -H -A "${DEVICE}" 2>&1)
 smart_rc=$?
+if (( smart_rc & 3 )) && [[ "${EUID}" -ne 0 ]]; then
+    smart_output=$(timeout "${TIMEOUT}" sudo -n smartctl -H -A "${DEVICE}" 2>&1)
+    smart_rc=$?
+fi
 
-if echo "${health_output}" | grep -qi "permission denied\|operation not permitted"; then
-    echo "UNKNOWN - Droits insuffisants pour accéder à ${DEVICE}"
-    echo "UNKNOWN - Configurer sudo : voir bloc CONFIGURATION SUDO dans ce script"
+if [[ "${smart_rc}" -eq 124 ]]; then
+    echo "UNKNOWN - ${DEVICE} : smartctl sans réponse en ${TIMEOUT}s"
+    exit "${UNKNOWN}"
+fi
+if grep -qiE "permission denied|operation not permitted|password is required|not allowed|interactive authentication" <<< "${smart_output}"; then
+    echo "UNKNOWN - Droits insuffisants pour accéder à ${DEVICE} : voir CONFIGURATION SUDO dans la sonde"
     exit "${UNKNOWN}"
 fi
 
-if [[ "${smart_rc}" -eq 127 ]]; then
-    echo "UNKNOWN - Commande smartctl introuvable"
-    exit "${UNKNOWN}"
-fi
-
-# Extraction du résultat de santé (PASSED ou FAILED)
-health_status=$(echo "${health_output}" | grep -i "overall-health\|SMART overall-health" | awk -F': ' '{print $NF}' | tr -d ' \r')
+# ATA et NVMe : « overall-health … result: PASSED » ; SAS : « SMART Health Status: OK »
+health_status=$(sed -nE 's/^SMART (overall-health.*result|Health Status): *(.*[^ \r]).*$/\2/p' <<< "${smart_output}" | head -1)
 if [[ -z "${health_status}" ]]; then
-    health_status="UNKNOWN"
+    echo "UNKNOWN - ${DEVICE} : état SMART illisible ($(grep -vE '^(smartctl|Copyright|=|$)' <<< "${smart_output}" | head -1 | tr '|' '/' | cut -c1-120))"
+    exit "${UNKNOWN}"
 fi
 
-# --- Récupération des attributs SMART ---
-attribs_output=$(timeout "${TIMEOUT}" ${SMARTCTL_CMD} -A "${DEVICE}" 2>&1)
+# Valeur brute d'un attribut ATA (10e colonne), vide si le disque ne le publie pas
+attribut_ata() {
+    awk -v nom="$1" '$2 == nom && $10 ~ /^[0-9]+/ { print $10 + 0; exit }' <<< "${smart_output}"
+}
 
-# Extraction des valeurs clés
-# Reallocated_Sector_Ct (ID 5)
-reallocated=$(echo "${attribs_output}" | awk '/Reallocated_Sector_Ct/ {print $10}')
-# Current_Pending_Sector (ID 197)
-pending=$(echo "${attribs_output}" | awk '/Current_Pending_Sector/ {print $10}')
-# Temperature_Celsius (ID 194) - valeur brute (dernière colonne)
-temperature=$(echo "${attribs_output}" | awk '/Temperature_Celsius/ {print $10}')
+# Nombre d'une ligne « Libellé: 1,234 » (SAS et NVMe)
+valeur_libelle() {
+    sed -nE "s/^$1: *([0-9][0-9, ]*).*/\\1/p" <<< "${smart_output}" | head -1 | tr -d ', '
+}
 
-# Valeurs par défaut si non trouvées
-reallocated="${reallocated:-0}"
-pending="${pending:-0}"
-temperature="${temperature:-0}"
-
-# Nettoyage des valeurs (supprimer espaces éventuels)
-reallocated=$(echo "${reallocated}" | tr -d ' ')
-pending=$(echo "${pending}" | tr -d ' ')
-temperature=$(echo "${temperature}" | tr -d ' ')
-
-# Vérification que les valeurs sont numériques
-if ! [[ "${reallocated}" =~ ^[0-9]+$ ]]; then reallocated=0; fi
-if ! [[ "${pending}" =~ ^[0-9]+$ ]]; then pending=0; fi
-if ! [[ "${temperature}" =~ ^[0-9]+$ ]]; then temperature=0; fi
+reallocated=$(attribut_ata Reallocated_Sector_Ct)
+[[ -z "${reallocated}" ]] && reallocated=$(valeur_libelle "Elements in grown defect list")
+pending=$(attribut_ata Current_Pending_Sector)
+erreurs_media=$(valeur_libelle "Media and Data Integrity Errors")
+usure=$(valeur_libelle "Percentage Used")
+temperature=$(attribut_ata Temperature_Celsius)
+[[ -z "${temperature}" ]] && temperature=$(attribut_ata Airflow_Temperature_Cel)
+[[ -z "${temperature}" ]] && temperature=$(valeur_libelle "Current Drive Temperature")
+[[ -z "${temperature}" ]] && temperature=$(valeur_libelle "Temperature")
+[[ "${temperature}" =~ ^[0-9]+$ ]] || temperature=""
 
 # --- Perfdata ---
-perfdata="'temperature'=${temperature};${WARN};${CRIT} 'reallocated'=${reallocated} 'pending'=${pending}"
+perfdata="'reallocated'=${reallocated:-0} 'pending'=${pending:-0}"
+[[ -n "${temperature}" ]] && perfdata="'temperature'=${temperature};${WARN};${CRIT} ${perfdata}"
+[[ -n "${erreurs_media}" ]] && perfdata="${perfdata} 'erreurs_media'=${erreurs_media}"
+[[ -n "${usure}" ]] && perfdata="${perfdata} 'usure'=${usure}%;90;;0"
 
 # --- Évaluation du statut ---
 statut="${OK}"
 messages=""
 
-# Santé globale FAILED = CRITICAL immédiat
-if echo "${health_status}" | grep -qi "FAILED"; then
-    messages="${messages} SMART health: FAILED!"
+# Tout autre verdict que PASSED (ATA, NVMe) ou OK (SAS) annonce une panne
+if [[ "${health_status}" != "PASSED" && "${health_status}" != "OK" ]]; then
+    messages="${messages} SMART health: ${health_status%!}!"
     statut="${CRITICAL}"
 fi
 
 # Secteurs réaffectés
-if [[ "${reallocated}" -gt 0 ]]; then
+if [[ "${reallocated:-0}" -gt 0 ]]; then
     messages="${messages} Secteurs réaffectés: ${reallocated}!"
     statut="${CRITICAL}"
 fi
 
+# Erreurs de média NVMe : données perdues ou illisibles
+if [[ "${erreurs_media:-0}" -gt 0 ]]; then
+    messages="${messages} Erreurs de média: ${erreurs_media}!"
+    statut="${CRITICAL}"
+fi
+
 # Secteurs en attente de remappage
-if [[ "${pending}" -gt 0 ]]; then
+if [[ "${pending:-0}" -gt 0 ]]; then
     messages="${messages} Secteurs en attente: ${pending}!"
     statut="${CRITICAL}"
 fi
 
+# Usure NVMe : 100 % = endurance garantie consommée
+if [[ "${usure:-0}" -ge 90 ]]; then
+    messages="${messages} Usure: ${usure}%"
+    [[ "${statut}" -lt "${WARNING}" ]] && statut="${WARNING}"
+fi
+
 # Température
-if [[ "${temperature}" -ge "${CRIT}" ]]; then
+if [[ -n "${temperature}" && "${temperature}" -ge "${CRIT}" ]]; then
     messages="${messages} Température: ${temperature}°C!"
     [[ "${statut}" -lt "${CRITICAL}" ]] && statut="${CRITICAL}"
-elif [[ "${temperature}" -ge "${WARN}" ]]; then
+elif [[ -n "${temperature}" && "${temperature}" -ge "${WARN}" ]]; then
     messages="${messages} Température: ${temperature}°C"
     [[ "${statut}" -lt "${WARNING}" ]] && statut="${WARNING}"
 fi
 
-info_base="${DEVICE}: health=${health_status}, temp=${temperature}°C, réaffectés=${reallocated}, en attente=${pending}"
+texte_temperature="non publiée"
+[[ -n "${temperature}" ]] && texte_temperature="${temperature}°C"
+info_base="${DEVICE}: health=${health_status}, temp=${texte_temperature}, réaffectés=${reallocated:-0}, en attente=${pending:-0}"
+[[ -n "${erreurs_media}" ]] && info_base="${info_base}, erreurs de média=${erreurs_media}"
+[[ -n "${usure}" ]] && info_base="${info_base}, usure=${usure}%"
 
 case "${statut}" in
     "${CRITICAL}")

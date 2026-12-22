@@ -5,8 +5,8 @@
 # USAGE       : check_azure_cli.sh [-g <resource_group>] [-n <vm_name>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # CONFIGURATION : Service Principal Azure
 #
@@ -59,7 +59,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 readonly CREDENTIALS_FILE="/etc/centreon/azure_credentials.conf"
 
 TIMEOUT=30
@@ -103,16 +103,22 @@ if [[ -z "${AZURE_TENANT_ID:-}" ]] || [[ -z "${AZURE_CLIENT_ID:-}" ]] || \
     exit $UNKNOWN
 fi
 
+if ! command -v jq &>/dev/null; then
+    echo "UNKNOWN - Commande 'jq' introuvable"
+    exit $UNKNOWN
+fi
+
 if ! command -v az &>/dev/null; then
     echo "UNKNOWN - Commande 'az' introuvable (paquet azure-cli requis)"
     exit $UNKNOWN
 fi
 
 # Authentification Service Principal
+# « @fichier » : az lit le secret dans le tube au lieu de l'exposer dans la liste des processus
 timeout "${TIMEOUT}" az login --service-principal \
     --tenant "${AZURE_TENANT_ID}" \
     --username "${AZURE_CLIENT_ID}" \
-    --password "${AZURE_CLIENT_SECRET}" \
+    --password @<(printf '%s' "${AZURE_CLIENT_SECRET}") \
     --output none 2>/dev/null || {
     echo "CRITICAL - Authentification Azure échouée (Service Principal)"
     exit $CRITICAL
@@ -163,19 +169,22 @@ vms_data=$(timeout "${TIMEOUT}" az "${vm_list_args[@]}" 2>/dev/null) || {
     exit $CRITICAL
 }
 
-vms_running=0
-vms_deallocated=0
-
-if command -v jq &>/dev/null && [[ -n "${vms_data}" ]]; then
-    vms_running=$(echo "${vms_data}" | jq -r '[.[] | select(.powerState == "VM running")] | length' 2>/dev/null) || vms_running=0
-    vms_deallocated=$(echo "${vms_data}" | jq -r '[.[] | select(.powerState == "VM deallocated")] | length' 2>/dev/null) || vms_deallocated=0
+if ! jq -e 'type == "array"' <<< "${vms_data}" &>/dev/null; then
+    echo "UNKNOWN - Réponse inattendue de 'az vm list'"
+    exit $UNKNOWN
 fi
+vms_running=$(jq -r '[.[] | select(.powerState == "VM running")] | length' <<< "${vms_data}")
+vms_deallocated=$(jq -r '[.[] | select(.powerState == "VM deallocated")] | length' <<< "${vms_data}")
 
 # Disques non attachés
 disques_libres=$(timeout "${TIMEOUT}" az disk list \
     ${RESOURCE_GROUP:+--resource-group "${RESOURCE_GROUP}"} \
     --query "[?diskState=='Unattached'] | length(@)" \
-    --output tsv 2>/dev/null) || disques_libres=0
+    --output tsv 2>/dev/null)
+if ! [[ "${disques_libres}" =~ ^[0-9]+$ ]]; then
+    echo "UNKNOWN - Disques Azure illisibles (droit Microsoft.Compute/disks/read manquant ?)"
+    exit $UNKNOWN
+fi
 
 perfdata="'vms_running'=${vms_running} 'vms_deallocated'=${vms_deallocated} 'disques_non_attaches'=${disques_libres:-0}"
 

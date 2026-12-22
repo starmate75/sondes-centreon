@@ -7,8 +7,8 @@
 # Description : Contrôle le sous-système d'audit : démon actif, règles chargées,
 #               événements perdus faute de tampon et anomalies relevées sur la
 #               période
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_auditd.sh [-m <service|regles|perdus|anomalies>]
 #               [-n <nb_regles>] [-H <heures>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -71,7 +71,7 @@ case "$mode" in
             exit $OK
         fi
         # auditd absent n'est pas la même chose qu'auditd en panne
-        if ! systemctl list-unit-files 2>/dev/null | grep -q '^auditd'; then
+        if ! timeout 10 systemctl list-unit-files 2>/dev/null | grep -q '^auditd'; then
             echo "UNKNOWN - ${libelle} : auditd n'est pas installé sur ce système"
             exit $UNKNOWN
         fi
@@ -129,14 +129,20 @@ case "$mode" in
         [[ -z "$seuil_warning"  ]] && seuil_warning=1
         [[ -z "$seuil_critical" ]] && seuil_critical=20
         command -v ausearch >/dev/null 2>&1 || { echo "UNKNOWN - ausearch introuvable (paquet auditd)"; exit $UNKNOWN; }
-        sortie=$(timeout "$delai" sudo -n ausearch -m ANOM_ABEND,ANOM_PROMISCUOUS,ANOM_LOGIN_FAILURES \
-                 --start "$(date -d "${heures} hours ago" '+%m/%d/%Y %H:%M:%S')" 2>&1)
+        # Date et heure en deux arguments, au format de la locale transmise à ausearch
+        debut=$(date -d "${heures} hours ago" +%s)
+        sortie=$(LC_ALL=C timeout "$delai" sudo -n ausearch -m ANOM_ABEND,ANOM_PROMISCUOUS,ANOM_LOGIN_FAILURES \
+                 --start "$(LC_ALL=C date -d "@${debut}" +%x)" "$(date -d "@${debut}" +%H:%M:%S)" 2>&1)
+        code=$?
         if echo "$sortie" | grep -qiE 'sudo:|permission denied'; then
             echo "UNKNOWN - ${libelle} : droits root nécessaires pour ausearch"
             exit $UNKNOWN
         fi
         if echo "$sortie" | grep -qi '<no matches>'; then
             nombre=0
+        elif [[ $code -ne 0 ]]; then
+            echo "UNKNOWN - ${libelle} : ausearch a échoué ($(echo "$sortie" | head -1 | cut -c1-120))"
+            exit $UNKNOWN
         else
             nombre=$(echo "$sortie" | grep -c '^type=')
         fi

@@ -8,8 +8,8 @@
 #               [-w <warn_h>] [-c <crit_h>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.1
-# DATE        : 2026-07-27
+# VERSION     : 1.2
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -91,7 +91,7 @@ done
 
 [[ -z "${NAS}" ]] && { echo "UNKNOWN - Hôte manquant (-N)"; exit $UNKNOWN; }
 
-ETAT=$(ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
+ETAT=$(timeout 45 ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
     -p "${PORT_SSH}" "${USER_SSH}@${NAS}" crons 2>/dev/null)
 
 [[ -z "${ETAT}" ]] && { echo "UNKNOWN - Collecteur injoignable sur ${NAS} (clé SSH verrouillée absente ?)"; exit $UNKNOWN; }

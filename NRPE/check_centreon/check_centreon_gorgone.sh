@@ -7,8 +7,8 @@
 # Description : Surveille le démon Gorgone : service actif, modules chargés,
 #               communication avec les pollers distants et erreurs répétées
 #               dans son journal
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_centreon_gorgone.sh -m <service|modules|pollers|erreurs>
 #               [-n <nb_modules>] [-H <heures>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -75,7 +75,7 @@ case "$mode" in
             exit $CRITICAL
         fi
         # Le timestamp monotonic se compte depuis le démarrage machine, pas depuis maintenant
-        depuis=$(systemctl show gorgoned -p ActiveEnterTimestamp --value 2>/dev/null)
+        depuis=$(timeout 10 systemctl show gorgoned -p ActiveEnterTimestamp --value 2>/dev/null)
         horodatage=$(date -d "$depuis" +%s 2>/dev/null)
         minutes=0
         [[ -n "$horodatage" ]] && minutes=$(( ($(date +%s) - horodatage) / 60 ))

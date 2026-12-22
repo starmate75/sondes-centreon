@@ -5,8 +5,8 @@
 # USAGE       : check_varnish.sh [-w <warn_pct>] [-c <crit_pct>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXIT CODES  : 0=OK, 1=WARNING, 2=CRITICAL, 3=UNKNOWN
 # NOTE        : Les seuils de hit ratio sont inversés :
@@ -117,6 +117,11 @@ cache_miss=$(awk        '/^MAIN\.cache_miss[[:space:]]/        {print $2; exit}'
 # Backend unhealthy
 backend_unhealthy=$(awk '/^MAIN\.backend_unhealthy[[:space:]]/ {print $2; exit}' <<< "${sortie_varnish}")
 
+if [[ -z "${cache_hit}" || -z "${cache_miss}" ]]; then
+    echo "UNKNOWN - Compteurs MAIN.cache_hit et MAIN.cache_miss absents de varnishstat"
+    exit "${UNKNOWN}"
+fi
+
 # Valeurs par défaut si non trouvées
 cache_hit="${cache_hit:-0}"
 cache_miss="${cache_miss:-0}"
@@ -127,28 +132,42 @@ cache_hit=$(echo "${cache_hit}" | tr -d ' ')
 cache_miss=$(echo "${cache_miss}" | tr -d ' ')
 backend_unhealthy=$(echo "${backend_unhealthy}" | tr -d ' ')
 
+# MAIN.backend_unhealthy cumule depuis le démarrage les connexions refusées parce que
+# le backend est hors service : seul ce qui s'ajoute entre deux contrôles est une panne.
+# Compteur en baisse = varnishd redémarré, sa valeur entière est alors récente
+fichier_etat="/var/tmp/check_varnish_$(id -u).etat"
+refus_precedents=""
+[[ -r "${fichier_etat}" ]] && read -r refus_precedents < "${fichier_etat}"
+if ! [[ "${refus_precedents}" =~ ^[0-9]+$ ]]; then
+    refus_recents=0
+elif (( backend_unhealthy >= refus_precedents )); then
+    refus_recents=$(( backend_unhealthy - refus_precedents ))
+else
+    refus_recents="${backend_unhealthy}"
+fi
+echo "${backend_unhealthy}" 2>/dev/null > "${fichier_etat}" || {
+    echo "UNKNOWN - Écriture impossible dans ${fichier_etat}"
+    exit "${UNKNOWN}"
+}
+
 # --- Calcul du hit ratio ---
 total_requetes=$(( cache_hit + cache_miss ))
 
 if [[ "${total_requetes}" -eq 0 ]]; then
-    hit_ratio=0
+    hit_ratio=100
     msg_hit="Aucune requête enregistrée (compteurs à zéro)"
 else
     # Calcul en pourcentage entier
-    if command -v bc &>/dev/null; then
-        hit_ratio=$(echo "scale=0; ${cache_hit} * 100 / ${total_requetes}" | bc 2>/dev/null)
-    else
-        hit_ratio=$(( cache_hit * 100 / total_requetes ))
-    fi
+    hit_ratio=$(( cache_hit * 100 / total_requetes ))
     msg_hit="Hit ratio: ${hit_ratio}%"
 fi
 
 # --- Perfdata ---
-perfdata="'hit_ratio'=${hit_ratio}%;${seuil_warning};${seuil_critical};0;100 'cache_hit'=${cache_hit} 'cache_miss'=${cache_miss} 'backend_ko'=${backend_unhealthy}"
+perfdata="'hit_ratio'=${hit_ratio}%;${seuil_warning};${seuil_critical};0;100 'cache_hit'=${cache_hit} 'cache_miss'=${cache_miss} 'refus_backend'=${refus_recents};;1;0"
 
 # --- Vérification : backend unhealthy ---
-if [[ "${backend_unhealthy}" -gt 0 ]]; then
-    echo "CRITICAL - ${backend_unhealthy} backend(s) défaillant(s) ! ${msg_hit} (Hit: ${cache_hit}, Miss: ${cache_miss}) | ${perfdata}"
+if [[ "${refus_recents}" -gt 0 ]]; then
+    echo "CRITICAL - ${refus_recents} requête(s) refusée(s) depuis le dernier contrôle, backend déclaré défaillant ! ${msg_hit} (Hit: ${cache_hit}, Miss: ${cache_miss}) | ${perfdata}"
     exit "${CRITICAL}"
 fi
 
@@ -160,6 +179,6 @@ elif [[ "${hit_ratio}" -lt "${seuil_warning}" ]]; then
     echo "WARNING - ${msg_hit} faible (< ${seuil_warning}%) — Hit: ${cache_hit}, Miss: ${cache_miss} | ${perfdata}"
     exit "${WARNING}"
 else
-    echo "OK - ${msg_hit} — Hit: ${cache_hit}, Miss: ${cache_miss}, Backends KO: ${backend_unhealthy} | ${perfdata}"
+    echo "OK - ${msg_hit} — Hit: ${cache_hit}, Miss: ${cache_miss}, aucun refus de backend | ${perfdata}"
     exit "${OK}"
 fi

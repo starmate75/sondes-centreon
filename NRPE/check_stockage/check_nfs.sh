@@ -5,8 +5,8 @@
 # USAGE       : check_nfs.sh [-m <mount_point>] [-w <latency_ms>] [-c <latency_ms>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -73,36 +73,20 @@ done
 # Mesure de la latence d'accès à un point de montage (en millisecondes)
 mesurer_latence_ms() {
     local point="$1"
-    local debut fin duree_ns
+    local debut fin code
 
-    # Utiliser bash $EPOCHREALTIME si disponible (bash 5+), sinon date +%s%N
-    local format_ns=0
-    if [[ -n "${BASH_VERSINFO[0]}" ]] && [[ "${BASH_VERSINFO[0]}" -ge 5 ]]; then
-        debut=$(awk "BEGIN{printf \"%.6f\", ${EPOCHREALTIME}}" 2>/dev/null || date +%s%N)
-        timeout "${TIMEOUT}" stat "${point}" &>/dev/null
-        local code=$?
-        fin=$(awk "BEGIN{printf \"%.6f\", ${EPOCHREALTIME}}" 2>/dev/null || date +%s%N)
-    else
-        format_ns=1
-        debut=$(date +%s%N)
-        timeout "${TIMEOUT}" stat "${point}" &>/dev/null
-        local code=$?
-        fin=$(date +%s%N)
-    fi
+    # date et non EPOCHREALTIME, dont le séparateur décimal suit la langue du système
+    debut=$(date +%s%N)
+    timeout "${TIMEOUT}" stat "${point}" &>/dev/null
+    code=$?
+    fin=$(date +%s%N)
 
     if [[ ${code} -ne 0 ]]; then
         echo "-1"
         return
     fi
 
-    # Calculer la durée en ms via awk (gère flottants EPOCHREALTIME et entiers nanosec)
-    local duree_ms
-    if [[ "${format_ns}" -eq 1 ]]; then
-        duree_ms=$(awk "BEGIN{printf \"%.2f\", (${fin} - ${debut}) / 1000000}" 2>/dev/null || echo "0")
-    else
-        duree_ms=$(awk "BEGIN{printf \"%.2f\", (${fin} - ${debut}) * 1000}" 2>/dev/null || echo "0")
-    fi
-    echo "${duree_ms}"
+    LC_ALL=C awk -v ns="$((fin - debut))" 'BEGIN { printf "%.2f\n", ns / 1000000 }'
 }
 
 # Récupérer la liste des mounts NFS
@@ -166,7 +150,7 @@ for point in "${mounts_nfs[@]}"; do
 done
 
 # Construction du message de sortie
-message_joint=$(IFS=", "; echo "${messages[*]}")
+message_joint=$(printf '%s, ' "${messages[@]}" | sed 's/, $//')
 perfdata="latency_ms=${latence_max};${WARN_MS};${CRIT_MS} mounts_ok=${mounts_ok} mounts_ko=${mounts_ko}"
 
 case "${etat_global}" in

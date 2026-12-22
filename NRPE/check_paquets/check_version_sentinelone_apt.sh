@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_version_sentinelone_apt.sh
 # Description : Vérifie la présence de l'agent SentinelOne et affiche sa version
-# Date        : 2026-06-10
-# Version     : 2.0
+# Date        : 2026-12-22
+# Version     : 2.1
 # Usage       : ./check_version_sentinelone_apt.sh
 # Codes retour: 0=OK 2=CRITICAL (agent absent) 3=UNKNOWN (dpkg indisponible)
 # =============================================================================
@@ -38,6 +38,11 @@ readonly OK=0
 readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
+
+if [[ "${1:-}" == "-h" ]]; then
+    echo "Usage: $(basename "$0")"
+    exit $UNKNOWN
+fi
 
 # dpkg indisponible (système non Debian/Ubuntu) → UNKNOWN
 if ! command -v dpkg >/dev/null 2>&1; then

@@ -8,8 +8,8 @@
 #               PostgreSQL (physique ou logique), l'état de réservation des
 #               WAL (wal_status : extended, unreserved, lost) et la taille
 #               totale de pg_wal
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_postgres_slots_retention.sh <hote> [-p <port>]
 #               [-d <base>] [-C <credentials>] [-w <Mo>] [-c <Mo>]
 #               [-t <timeout>] [-h]
@@ -123,6 +123,7 @@ requete() {
 
 # Sort en CRITICAL avec la première ligne d'erreur de psql
 echec_connexion() {
+    [[ -z "$1" ]] && set -- "aucune réponse dans le délai imparti"
     echo "CRITICAL - PostgreSQL ${hote}:${port} : $(head -1 <<< "$1" | sed -E 's/^(psql: )?(error: )?//' | cut -c1-150)"
     exit $CRITICAL
 }
@@ -147,6 +148,7 @@ SELECT s.slot_name, s.slot_type, CASE WHEN s.active THEN 'actif' ELSE 'inactif' 
  ORDER BY 5 DESC"
 resultat=$(requete "$base" "$sql") || echec_connexion "$resultat"
 taille_wal=$(requete "$base" "SELECT (sum(size) / 1048576)::bigint FROM pg_ls_waldir()") || echec_connexion "$taille_wal"
+[[ "$taille_wal" =~ ^[0-9]+$ ]] || { echo "UNKNOWN - PostgreSQL ${hote}:${port} : taille des WAL illisible"; exit $UNKNOWN; }
 
 etat=$OK
 problemes=()

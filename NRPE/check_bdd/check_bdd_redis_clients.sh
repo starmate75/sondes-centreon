@@ -7,8 +7,8 @@
 #                                           [-W <warn_hitratio%>] [-C <crit_hitratio%>]
 #                                           [-t <timeout>]
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # Métriques surveillées :
 #   connected_clients, blocked_clients, keyspace_hits, keyspace_misses, hit_ratio
@@ -100,17 +100,14 @@ while getopts "H:p:P:w:c:W:C:t:h" opt; do
 done
 
 if ! command -v redis-cli &>/dev/null; then
-    echo "CRITICAL - redis-cli n'est pas installé ou non disponible dans le PATH"
-    exit $CRITICAL
+    echo "UNKNOWN - redis-cli n'est pas installé ou non disponible dans le PATH"
+    exit $UNKNOWN
 fi
 
-if [[ -n "${REDIS_PASSWORD}" ]]; then
-    cmd_redis="redis-cli -h ${HOST} -p ${PORT} -a ${REDIS_PASSWORD} --no-auth-warning"
-else
-    cmd_redis="redis-cli -h ${HOST} -p ${PORT}"
-fi
+# Par l'environnement : en argument, le mot de passe se lirait dans la liste des processus
+[[ -n "${REDIS_PASSWORD}" ]] && export REDISCLI_AUTH="${REDIS_PASSWORD}"
 
-info_redis=$(timeout "${TIMEOUT}" ${cmd_redis} INFO 2>/dev/null) || true
+info_redis=$(timeout "${TIMEOUT}" redis-cli -h "${HOST}" -p "${PORT}" INFO 2>/dev/null) || true
 
 if [[ -z "${info_redis}" ]]; then
     echo "CRITICAL - Impossible de se connecter à Redis ${HOST}:${PORT}"
@@ -120,6 +117,11 @@ fi
 if echo "${info_redis}" | grep -qi "NOAUTH\|WRONGPASS\|ERR.*auth"; then
     echo "CRITICAL - Échec d'authentification Redis ${HOST}:${PORT}"
     exit $CRITICAL
+fi
+
+if ! grep -q '^connected_clients:' <<< "${info_redis}"; then
+    echo "UNKNOWN - Redis ${HOST}:${PORT} : réponse INFO inattendue ($(head -1 <<< "${info_redis}" | tr -d '\r' | cut -c1-80))"
+    exit $UNKNOWN
 fi
 
 connected_clients=$(echo "${info_redis}" | grep '^connected_clients:'  | tr -d '\r' | cut -d':' -f2)

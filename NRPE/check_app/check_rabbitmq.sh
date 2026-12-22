@@ -6,8 +6,8 @@
 #               [-q <queue>] [-w <warn_messages>] [-c <crit_messages>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # CONFIGURATION : Credentials optionnels via fichier
 #
@@ -60,7 +60,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 readonly CREDENTIALS_FILE="/etc/centreon/rabbitmq_credentials.conf"
 
 # Valeurs par défaut
@@ -124,29 +124,39 @@ fi
 
 BASE_URL="http://${HOST}:${PORT}/api"
 
-# Vérification de l'aperçu global
-overview=$(timeout "${TIMEOUT}" curl -s -u "${USER}:${PASSWORD}" \
-    "${BASE_URL}/overview" 2>/dev/null) || {
-    echo "CRITICAL - Impossible de joindre l'API RabbitMQ (${HOST}:${PORT})"
-    exit $CRITICAL
+# Appelle une ressource de l'API et range le JSON dans la variable nommée $2.
+# Un refus (401) est aussi du JSON : seul le code HTTP dit si la réponse compte
+appeler_api() {
+    local reponse code
+    reponse=$(printf 'user = "%s:%s"\n' "${USER//\"/\\\"}" "${PASSWORD//\"/\\\"}" \
+        | curl -s --max-time "${TIMEOUT}" --config - -w '\n%{http_code}' "${BASE_URL}$1" 2>/dev/null)
+    code=$(tail -1 <<< "${reponse}")
+    reponse=$(sed '$d' <<< "${reponse}")
+    case "${code}" in
+        200) ;;
+        000|"") echo "CRITICAL - Impossible de joindre l'API RabbitMQ (${HOST}:${PORT})"; exit $CRITICAL ;;
+        401|403) echo "UNKNOWN - API RabbitMQ (${HOST}:${PORT}) : accès refusé (HTTP ${code}), identifiants ou droits « monitoring » à vérifier"; exit $UNKNOWN ;;
+        404) echo "CRITICAL - Introuvable sur ${HOST} : $1"; exit $CRITICAL ;;
+        *) echo "CRITICAL - API RabbitMQ (${HOST}:${PORT}) : HTTP ${code} sur $1"; exit $CRITICAL ;;
+    esac
+    if ! jq -e "$3" <<< "${reponse}" &>/dev/null; then
+        echo "UNKNOWN - Réponse inattendue de l'API RabbitMQ (${HOST}:${PORT}) sur $1"
+        exit $UNKNOWN
+    fi
+    printf -v "$2" '%s' "${reponse}"
 }
 
-if ! echo "${overview}" | jq . &>/dev/null; then
-    echo "CRITICAL - Réponse API RabbitMQ invalide (authentification échouée ?)"
+# Alarmes mémoire et disque (prioritaires)
+appeler_api "/nodes" noeuds 'type == "array" and length > 0'
+mem_node_alarm=$(jq -r 'any(.[]; .mem_alarm == true)' <<< "${noeuds}")
+disk_node_alarm=$(jq -r 'any(.[]; .disk_free_alarm == true)' <<< "${noeuds}")
+memory_mb=$(jq -r '([.[].mem_used // 0] | add) / 1048576 | floor' <<< "${noeuds}")
+noeuds_arretes=$(jq -r '[.[] | select(.running == false) | .name] | join(", ")' <<< "${noeuds}")
+
+if [[ -n "${noeuds_arretes}" ]]; then
+    echo "CRITICAL - Nœud(s) RabbitMQ arrêté(s) : ${noeuds_arretes} | 'memory_mb'=${memory_mb}"
     exit $CRITICAL
 fi
-
-# Alarmes mémoire et disque (prioritaires)
-memory_alarm=$(echo "${overview}" | jq -r '.object_totals // {} | .object_totals' 2>/dev/null) || memory_alarm=""
-mem_node_alarm=$(timeout "${TIMEOUT}" curl -s -u "${USER}:${PASSWORD}" \
-    "${BASE_URL}/nodes" 2>/dev/null | jq -r '[.[] | .mem_alarm] | any' 2>/dev/null) || mem_node_alarm="false"
-disk_node_alarm=$(timeout "${TIMEOUT}" curl -s -u "${USER}:${PASSWORD}" \
-    "${BASE_URL}/nodes" 2>/dev/null | jq -r '[.[] | .disk_free_alarm] | any' 2>/dev/null) || disk_node_alarm="false"
-
-# Mémoire totale nœud principal
-memory_mb=$(timeout "${TIMEOUT}" curl -s -u "${USER}:${PASSWORD}" \
-    "${BASE_URL}/nodes" 2>/dev/null | jq -r '[.[].mem_used] | add // 0' 2>/dev/null) || memory_mb=0
-memory_mb=$(( memory_mb / 1024 / 1024 ))
 
 if [[ "${mem_node_alarm}" == "true" ]]; then
     echo "CRITICAL - Alarme mémoire RabbitMQ active ! Mémoire: ${memory_mb}MB | 'messages_queue'=0;${WARN};${CRIT} 'consumers'=0 'memory_mb'=${memory_mb}"
@@ -160,17 +170,8 @@ fi
 
 # Surveillance d'une queue spécifique
 if [[ -n "${QUEUE}" ]]; then
-    # Encode l'URL du vhost par défaut
-    queue_data=$(timeout "${TIMEOUT}" curl -s -u "${USER}:${PASSWORD}" \
-        "${BASE_URL}/queues/%2F/${QUEUE}" 2>/dev/null) || {
-        echo "CRITICAL - Impossible de récupérer les données de la queue '${QUEUE}'"
-        exit $CRITICAL
-    }
-
-    if echo "${queue_data}" | grep -q '"error"'; then
-        echo "CRITICAL - Queue '${QUEUE}' introuvable sur ${HOST}"
-        exit $CRITICAL
-    fi
+    # « / », le vhost par défaut, s'écrit %2F dans l'URL
+    appeler_api "/queues/%2F/$(jq -rn --arg q "${QUEUE}" '$q | @uri')" queue_data 'has("name")'
 
     messages=$(echo "${queue_data}" | jq -r '.messages // 0')
     consumers=$(echo "${queue_data}" | jq -r '.consumers // 0')
@@ -189,11 +190,7 @@ if [[ -n "${QUEUE}" ]]; then
 fi
 
 # Surveillance globale (toutes les queues)
-queues_data=$(timeout "${TIMEOUT}" curl -s -u "${USER}:${PASSWORD}" \
-    "${BASE_URL}/queues" 2>/dev/null) || {
-    echo "CRITICAL - Impossible de lister les queues RabbitMQ"
-    exit $CRITICAL
-}
+appeler_api "/queues" queues_data 'type == "array"'
 
 total_messages=$(echo "${queues_data}" | jq -r '[.[].messages // 0] | add // 0')
 total_consumers=$(echo "${queues_data}" | jq -r '[.[].consumers // 0] | add // 0')

@@ -5,8 +5,8 @@
 # USAGE       : check_sudoers.sh [-i] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.3
-# DATE        : 2026-10-02
+# VERSION     : 1.4
+# DATE        : 2026-12-22
 # =============================================================================
 # sudo-rs (défaut d'Ubuntu depuis 25.10) et sudo classique (sudo.ws) sont tous
 # deux pris en charge. Le droit d'exécuter visudo est testé à part (sudo -n -l)
@@ -18,11 +18,12 @@
 #
 #   Ajouter dans /etc/sudoers.d/monitoring-plugins-custom :
 #   %monitoring ALL=(root) NOPASSWD: /usr/sbin/visudo -c
+#   %monitoring ALL=(root) NOPASSWD: /usr/bin/find /etc/sudoers /etc/sudoers.d -type f -exec /usr/bin/sha256sum {} +
 #
 #   sudo chmod 440 /etc/sudoers.d/monitoring-plugins-custom
 #
-#   Sans ce droit, la sonde vérifie uniquement le hash SHA256 du fichier sudoers
-#   (détecte les modifications) mais ne valide pas la syntaxe.
+#   Sans le premier droit, la syntaxe n'est pas validée. Le second est
+#   indispensable : sans lui, le contenu est illisible et la sonde sort en UNKNOWN.
 # =============================================================================
 # INITIALISATION :
 #   Premier lancement : le hash de référence est créé automatiquement et la
@@ -103,15 +104,6 @@ if [[ ! -f "${SUDOERS}" ]]; then
     exit "${CRITICAL}"
 fi
 
-# Vérifier si le fichier sudoers est lisible
-# Note : /etc/sudoers est lisible par root uniquement, on passe directement à visudo
-# qui lui dispose des droits nécessaires via sudo
-if [[ ! -r "${SUDOERS}" ]]; then
-    # Non lisible directement : on continuera avec sudo visudo -c uniquement
-    # Le hash sera calculé via sudo sha256sum plus bas
-    : # on continue, la vérification visudo gère les droits
-fi
-
 # Vérification des droits sur le répertoire de cache
 if [[ ! -d "${CACHE_DIR}" ]]; then
     mkdir -p "${CACHE_DIR}" 2>/dev/null || {
@@ -164,37 +156,28 @@ else
     avertissement=" (visudo introuvable, syntaxe non vérifiée)"
 fi
 
-# Calcul du hash combiné de /etc/sudoers et /etc/sudoers.d/
-calculer_hash() {
-    local hash_global=""
-
-    # Hash de /etc/sudoers (avec sudo si nécessaire)
-    if [[ -r "${SUDOERS}" ]]; then
-        hash_global=$(sha256sum "${SUDOERS}" 2>/dev/null)
+# Empreinte de chaque fichier de /etc/sudoers et /etc/sudoers.d/, triée par nom
+# en locale C : l'ordre, donc le hash, serait sinon différent entre NRPE et un shell.
+# La commande est figée : c'est elle, mot pour mot, que la règle sudo autorise
+lister_empreintes() {
+    local commande=(/usr/bin/find "${SUDOERS}" "${SUDOERS_D}" -type f -exec /usr/bin/sha256sum "{}" +)
+    if [[ "${EUID}" -eq 0 ]]; then
+        timeout "${TIMEOUT}" "${commande[@]}" 2>/dev/null | LC_ALL=C sort -k2
     else
-        hash_global=$(sudo -n sha256sum "${SUDOERS}" 2>/dev/null)
+        timeout "${TIMEOUT}" sudo -n "${commande[@]}" 2>/dev/null | LC_ALL=C sort -k2
     fi
-
-    # Hash de tous les fichiers dans /etc/sudoers.d/ (triés pour cohérence)
-    if [[ -d "${SUDOERS_D}" ]]; then
-        while IFS= read -r -d '' fichier; do
-            if [[ -r "${fichier}" ]]; then
-                hash_global="${hash_global}$(sha256sum "${fichier}" 2>/dev/null)"
-            else
-                hash_global="${hash_global}$(sudo -n sha256sum "${fichier}" 2>/dev/null)"
-            fi
-        done < <(find "${SUDOERS_D}" -maxdepth 1 -type f -print0 | sort -z)
-    fi
-
-    echo "${hash_global}" | sha256sum | awk '{print $1}'
 }
 
-hash_actuel=$(timeout "${TIMEOUT}" bash -c "$(declare -f calculer_hash); SUDOERS='${SUDOERS}'; SUDOERS_D='${SUDOERS_D}'; calculer_hash" 2>/dev/null)
+empreintes=$(lister_empreintes)
 
-if [[ -z "${hash_actuel}" ]]; then
-    echo "UNKNOWN - Impossible de calculer le hash de référence"
+# Sans l'empreinte de /etc/sudoers, le hash combiné serait celui d'une chaîne
+# vide : toujours identique, donc toujours « conforme »
+if ! grep -qE "^[0-9a-f]{64} +${SUDOERS}$" <<< "${empreintes}"; then
+    echo "UNKNOWN - Contenu de ${SUDOERS} illisible : droit sudo manquant (voir CONFIGURATION SUDO dans la sonde)"
     exit "${UNKNOWN}"
 fi
+
+hash_actuel=$(sha256sum <<< "${empreintes}" | awk '{print $1}')
 
 # Mode réinitialisation
 if [[ "${REINIT}" -eq 1 ]]; then

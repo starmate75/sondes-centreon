@@ -10,7 +10,7 @@
 #               file d'attente des workers, clients connectés, démon resté
 #               sur un binaire remplacé par une mise à jour
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_demons.sh [-U <uri>] [-w <ms>] [-c <ms>]
 #               [-W <clients_pct>] [-C <clients_pct>] [-t <délai>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -101,18 +101,19 @@ signaler() {
 
 prefixe="libvirt $(uname -n)"
 command -v systemctl >/dev/null 2>&1 || { echo "UNKNOWN - ${prefixe} : systemd requis"; exit $UNKNOWN; }
+timeout 10 systemctl show -p Version >/dev/null 2>&1 || { echo "UNKNOWN - ${prefixe} : systemd ne répond pas"; exit $UNKNOWN; }
 
 # Vrai si le démon tourne ou peut être lancé à la demande par l'un de ses sockets
 disponible() {
     local u
-    systemctl is-active --quiet "$1.service" && return 0
+    timeout 10 systemctl is-active --quiet "$1.service" && return 0
     for u in "$1.socket" "$1-ro.socket" "$1-admin.socket"; do
-        systemctl is-active --quiet "$u" 2>/dev/null && return 0
+        timeout 10 systemctl is-active --quiet "$u" 2>/dev/null && return 0
     done
     return 1
 }
 
-if systemctl is-enabled --quiet libvirtd.service 2>/dev/null || systemctl is-active --quiet libvirtd.service || systemctl is-active --quiet libvirtd.socket 2>/dev/null; then
+if timeout 10 systemctl is-enabled --quiet libvirtd.service 2>/dev/null || timeout 10 systemctl is-active --quiet libvirtd.service || timeout 10 systemctl is-active --quiet libvirtd.socket 2>/dev/null; then
     mode="monolithique"; demon="libvirtd"
 else
     mode="modulaire"; demon="virtqemud"
@@ -125,7 +126,7 @@ if grep -qE '^[[:space:]]*lock_manager[[:space:]]*=[[:space:]]*"lockd"' /etc/lib
 fi
 if [[ "$mode" == "modulaire" ]]; then
     for d in virtnetworkd virtstoraged virtnodedevd virtsecretd; do
-        systemctl cat "$d.service" >/dev/null 2>&1 || continue
+        timeout 10 systemctl cat "$d.service" >/dev/null 2>&1 || continue
         disponible "$d" || signaler $WARNING "${d} ni actif ni activable"
     done
 fi
@@ -174,7 +175,7 @@ if (( EUID == 0 )); then
         fi
     fi
     for d in "$demon" virtlogd virtlockd virtnetworkd virtstoraged; do
-        pid=$(systemctl show -p MainPID --value "$d.service" 2>/dev/null)
+        pid=$(timeout 10 systemctl show -p MainPID --value "$d.service" 2>/dev/null)
         [[ "$pid" =~ ^[1-9][0-9]*$ ]] || continue
         cible=$(readlink "/proc/${pid}/exe" 2>/dev/null)
         [[ "$cible" == *" (deleted)" ]] && signaler $WARNING "${d} tourne sur un binaire remplacé (${cible% (deleted)}) : redémarrer le démon pour appliquer la mise à jour"

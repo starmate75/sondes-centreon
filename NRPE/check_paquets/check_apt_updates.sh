@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_apt_updates.sh
 # Description : Vérifie les mises à jour APT disponibles, distingue les MAJ sécurité
-# Date        : 2026-05-27
-# Version     : 2.0
+# Date        : 2026-12-22
+# Version     : 2.1
 # Usage       : ./check_apt_updates.sh
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
@@ -37,6 +37,11 @@ readonly OK=0
 readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
+
+if [[ "${1:-}" == "-h" ]]; then
+    echo "Usage: $(basename "$0")"
+    exit $UNKNOWN
+fi
 
 if ! command -v apt-get &>/dev/null; then
     echo "UNKNOWN - apt-get introuvable dans le PATH"

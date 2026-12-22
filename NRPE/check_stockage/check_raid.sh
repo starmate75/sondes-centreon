@@ -5,8 +5,8 @@
 # USAGE       : check_raid.sh [-d <device>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -75,77 +75,74 @@ disques_ok=0
 disques_ko=0
 messages_critiques=()
 messages_warnings=()
+messages_inconnus=()
+
+# Exécute un outil RAID, puis le retente par sudo s'il ne rend rien
+lire() {
+    local sortie
+    sortie=$(LC_ALL=C timeout "${TIMEOUT}" "$@" 2>/dev/null)
+    [[ -z "${sortie}" && "${EUID}" -ne 0 ]] && sortie=$(LC_ALL=C timeout "${TIMEOUT}" sudo -n "$@" 2>/dev/null)
+    echo "${sortie}"
+}
 
 # ---------------------------------------------------------
 # Vérification mdadm (Linux Software RAID)
 # ---------------------------------------------------------
 check_mdadm() {
-    # Vérifier si mdadm est disponible
-    if ! command -v mdadm &>/dev/null; then
-        return
-    fi
-
-    # Vérifier si /proc/mdstat existe
-    if [[ ! -f /proc/mdstat ]]; then
-        return
-    fi
-
     # Lire /proc/mdstat pour détecter les arrays
     local arrays=()
     if [[ "${DEVICE}" == "auto" ]]; then
-        # Détection automatique via /proc/mdstat
+        [[ -r /proc/mdstat ]] || return
         while IFS= read -r ligne; do
-            if [[ "${ligne}" =~ ^(md[0-9]+) ]]; then
-                arrays+=("/dev/${BASH_REMATCH[1]}")
-            fi
+            [[ "${ligne}" =~ ^(md[^[:space:]]+)[[:space:]]*: ]] && arrays+=("/dev/${BASH_REMATCH[1]}")
         done < /proc/mdstat
     else
         arrays=("${DEVICE}")
     fi
 
-    if [[ ${#arrays[@]} -eq 0 ]]; then
-        return
-    fi
+    [[ ${#arrays[@]} -eq 0 ]] && return
 
     for array in "${arrays[@]}"; do
-        # Récupérer le détail de l'array
-        local detail
-        detail=$(timeout "${TIMEOUT}" mdadm --detail "${array}" 2>/dev/null)
-        if [[ $? -ne 0 ]]; then
-            messages_critiques+=("Impossible de lire les détails de ${array}")
-            ((arrays_ko++))
-            continue
+        # État par mdadm (root requis), sinon par sysfs, lisible par tous
+        local detail statut actifs defaillants dossier degrade
+        detail=$(lire mdadm --detail "${array}")
+        if [[ -n "${detail}" ]]; then
+            statut=$(awk -F' : ' 'tolower($1) ~ /^ *state$/ {print $2; exit}' <<< "${detail}" | tr -d ' ')
+            actifs=$(awk -F' : ' 'tolower($1) ~ /active devices/ {print $2; exit}' <<< "${detail}" | tr -d ' ')
+            defaillants=$(awk -F' : ' 'tolower($1) ~ /failed devices/ {print $2; exit}' <<< "${detail}" | tr -d ' ')
+        else
+            dossier="/sys/block/$(basename "$(readlink -f "${array}")")/md"
+            if [[ ! -r "${dossier}/array_state" ]]; then
+                messages_inconnus+=("${array} illisible (mdadm absent ou droits root manquants)")
+                continue
+            fi
+            statut=$(< "${dossier}/array_state")
+            degrade=$(cat "${dossier}/degraded" 2>/dev/null)
+            [[ "${degrade:-0}" -gt 0 ]] && statut="${statut},degraded"
+            actifs=$(cat "${dossier}"/dev-*/state 2>/dev/null | grep -c in_sync)
+            defaillants=$(cat "${dossier}"/dev-*/state 2>/dev/null | grep -c faulty)
         fi
-
-        # Extraire le statut
-        local statut
-        statut=$(awk -F': ' 'tolower($0) ~ /state :/ {print $2; exit}' <<< "${detail}" | tr -d ' ')
-
-        # Compter les disques actifs/défaillants
-        local actifs
-        actifs=$(awk -F': ' 'tolower($0) ~ /active devices/ {print $2; exit}' <<< "${detail}" | tr -d ' ')
-        local defaillants
-        defaillants=$(awk -F': ' 'tolower($0) ~ /failed devices/ {print $2; exit}' <<< "${detail}" | tr -d ' ')
 
         disques_ok=$((disques_ok + ${actifs:-0}))
         disques_ko=$((disques_ko + ${defaillants:-0}))
+        [[ "${defaillants:-0}" -gt 0 ]] && messages_critiques+=("${array} : ${defaillants} disque(s) défaillant(s)")
 
-        # Évaluer le statut
-        case "${statut}" in
-            clean|active)
-                ((arrays_ok++))
-                ;;
-            degraded|clean,degraded|active,degraded)
+        # L'état cumule des mots : « clean, degraded, recovering », « active, checking »
+        case ",${statut}," in
+            *,degraded,*)
                 messages_critiques+=("Array ${array} est DÉGRADÉ (statut: ${statut})")
-                ((arrays_ko++))
+                arrays_ko=$((arrays_ko + 1))
                 ;;
-            inactive|failed)
+            *,FAILED,*|*,failed,*|*,inactive,*|*,broken,*|*,clear,*|*,Notstarted,*)
                 messages_critiques+=("Array ${array} est EN PANNE (statut: ${statut})")
-                ((arrays_ko++))
+                arrays_ko=$((arrays_ko + 1))
+                ;;
+            *,clean,*|*,active,*|*,active-idle,*|*,write-pending,*|*,read-auto,*|*,readonly,*)
+                arrays_ok=$((arrays_ok + 1))
                 ;;
             *)
                 messages_warnings+=("Array ${array} statut inconnu : ${statut}")
-                ((arrays_ok++))
+                arrays_ok=$((arrays_ok + 1))
                 ;;
         esac
     done
@@ -170,52 +167,40 @@ check_megaraid() {
         return
     fi
 
-    # Récupérer l'état des virtual drives
-    local sortie_vd=""
-    if [[ "${outil}" == "storcli" ]] || [[ "${outil}" == "storcli64" ]]; then
-        sortie_vd=$(timeout "${TIMEOUT}" "${outil}" /call/vall show 2>/dev/null || true)
+    # storcli termine ses tableaux par une légende (« Dgrd=Degraded », « UBad=… ») :
+    # seules les lignes de données, repérées par leur identifiant, sont comptées.
+    # Volumes : « 0/0 RAID1 Optl … », disques : « 252:0 8 Onln … »
+    local etats_vd etats_pd sortie
+    if [[ "${outil}" == storcli* ]]; then
+        sortie=$(lire "${outil}" /call/vall show)
+        etats_vd=$(awk '$1 ~ /^[0-9]+\/[0-9]+$/ { print $3 }' <<< "${sortie}")
+        etats_pd=$(lire "${outil}" /call/eall/sall show | awk '/^ *[0-9]*:[0-9]+ / { print $3 }')
     else
-        sortie_vd=$(timeout "${TIMEOUT}" "${outil}" -LDInfo -Lall -aAll -NoLog 2>/dev/null || true)
+        sortie=$(lire "${outil}" -LDInfo -Lall -aAll -NoLog)
+        etats_vd=$(sed -nE 's/^State *: *([A-Za-z ]*[A-Za-z]).*/\1/p' <<< "${sortie}")
+        etats_pd=$(lire "${outil}" -PDList -aAll -NoLog | sed -nE 's/^Firmware state: *([^,]*).*/\1/p')
     fi
 
-    if [[ -z "${sortie_vd}" ]]; then
+    if [[ -z "${etats_vd}" ]]; then
+        messages_inconnus+=("MegaRAID : aucun volume lu par ${outil} (droits root manquants ?)")
         return
     fi
 
-    # Analyser les états
-    local nb_optimal
-    nb_optimal=$(echo "${sortie_vd}" | grep -c -iE "Optl|Optimal" || true)
-    local nb_degrade
-    nb_degrade=$(echo "${sortie_vd}" | grep -c -iE "Dgrd|Degraded" || true)
-    local nb_offline
-    nb_offline=$(echo "${sortie_vd}" | grep -c -iE "Offln|Offline|Failed" || true)
+    local etat
+    while IFS= read -r etat; do
+        case "${etat}" in
+            Optl|Optimal) arrays_ok=$((arrays_ok + 1)) ;;
+            *) arrays_ko=$((arrays_ko + 1)); messages_critiques+=("MegaRAID : volume en état ${etat}") ;;
+        esac
+    done <<< "${etats_vd}"
 
-    arrays_ok=$((arrays_ok + nb_optimal))
-    arrays_ko=$((arrays_ko + nb_degrade + nb_offline))
-
-    if [[ ${nb_degrade} -gt 0 ]]; then
-        messages_critiques+=("MegaRAID : ${nb_degrade} volume(s) dégradé(s)")
-    fi
-    if [[ ${nb_offline} -gt 0 ]]; then
-        messages_critiques+=("MegaRAID : ${nb_offline} volume(s) hors ligne")
-    fi
-
-    # Compter les disques physiques
-    local sortie_pd=""
-    if [[ "${outil}" == "storcli" ]] || [[ "${outil}" == "storcli64" ]]; then
-        sortie_pd=$(timeout "${TIMEOUT}" "${outil}" /call/eall/sall show 2>/dev/null || true)
-    else
-        sortie_pd=$(timeout "${TIMEOUT}" "${outil}" -PDList -aAll -NoLog 2>/dev/null || true)
-    fi
-
-    if [[ -n "${sortie_pd}" ]]; then
-        local pd_ok
-        pd_ok=$(echo "${sortie_pd}" | grep -c -iE "Online|Onln|UBad|GHS" || true)
-        local pd_ko
-        pd_ko=$(echo "${sortie_pd}" | grep -c -iE "Failed|Flds|Msng" || true)
-        disques_ok=$((disques_ok + pd_ok))
-        disques_ko=$((disques_ko + pd_ko))
-    fi
+    while IFS= read -r etat; do
+        [[ -z "${etat}" ]] && continue
+        case "${etat}" in
+            Onln|GHS|DHS|UGood|JBOD|Online|Hotspare|JBOD*|"Unconfigured(good)") disques_ok=$((disques_ok + 1)) ;;
+            *) disques_ko=$((disques_ko + 1)); messages_critiques+=("MegaRAID : disque en état ${etat}") ;;
+        esac
+    done <<< "${etats_pd}"
 }
 
 # ---------------------------------------------------------
@@ -234,55 +219,34 @@ check_hp_smartarray() {
     fi
 
     # Lister les contrôleurs
-    local ctrl_list
-    ctrl_list=$(timeout "${TIMEOUT}" "${outil}" ctrl all show 2>/dev/null || true)
+    local ctrl_list slots=()
+    ctrl_list=$(lire "${outil}" ctrl all show)
+    while IFS= read -r ligne; do
+        [[ "${ligne}" =~ Slot[[:space:]]+([0-9]+) ]] && slots+=("${BASH_REMATCH[1]}")
+    done <<< "${ctrl_list}"
 
-    if [[ -z "${ctrl_list}" ]]; then
+    if [[ ${#slots[@]} -eq 0 ]]; then
+        messages_inconnus+=("HP SmartArray : aucun contrôleur lu par ${outil} (droits root manquants ?)")
         return
     fi
 
-    # Extraire les slots des contrôleurs
-    local slots=()
-    while IFS= read -r ligne; do
-        if [[ "${ligne}" =~ Slot[[:space:]]+([0-9]+) ]]; then
-            slots+=("${BASH_REMATCH[1]}")
-        fi
-    done <<< "${ctrl_list}"
-
+    # Seules les lignes « logicaldrive … » et « physicaldrive … » décrivent un objet ;
+    # l'état y est un champ entier : « (136.7 GB, RAID 1, OK) », « (…, OK, active spare) »
+    local slot ligne objets
     for slot in "${slots[@]}"; do
-        # Vérifier les logical drives
-        local ld_info
-        ld_info=$(timeout "${TIMEOUT}" "${outil}" ctrl slot="${slot}" ld all show 2>/dev/null || true)
-
-        if [[ -n "${ld_info}" ]]; then
-            local nb_ok
-            nb_ok=$(echo "${ld_info}" | grep -c -iE "OK|Ready" || true)
-            local nb_ko
-            nb_ko=$(echo "${ld_info}" | grep -c -iE "Failed|Recovering|Interim Recovery" || true)
-            arrays_ok=$((arrays_ok + nb_ok))
-            arrays_ko=$((arrays_ko + nb_ko))
-
-            if [[ ${nb_ko} -gt 0 ]]; then
-                messages_critiques+=("HP SmartArray slot ${slot} : ${nb_ko} volume(s) en erreur")
-            fi
-        fi
-
-        # Vérifier les physical drives
-        local pd_info
-        pd_info=$(timeout "${TIMEOUT}" "${outil}" ctrl slot="${slot}" pd all show 2>/dev/null || true)
-
-        if [[ -n "${pd_info}" ]]; then
-            local pd_ok
-            pd_ok=$(echo "${pd_info}" | grep -c -iE "OK" || true)
-            local pd_ko
-            pd_ko=$(echo "${pd_info}" | grep -c -iE "Failed|Predictive Failure" || true)
-            disques_ok=$((disques_ok + pd_ok))
-            disques_ko=$((disques_ko + pd_ko))
-
-            if [[ ${pd_ko} -gt 0 ]]; then
-                messages_critiques+=("HP SmartArray slot ${slot} : ${pd_ko} disque(s) physique(s) en erreur")
-            fi
-        fi
+        objets=$(lire "${outil}" "ctrl" "slot=${slot}" ld all show; lire "${outil}" "ctrl" "slot=${slot}" pd all show)
+        while IFS= read -r ligne; do
+            case "${ligne}" in
+                logicaldrive*", OK)"*|logicaldrive*", OK,"*) arrays_ok=$((arrays_ok + 1)) ;;
+                logicaldrive*)
+                    arrays_ko=$((arrays_ko + 1))
+                    messages_critiques+=("HP SmartArray slot ${slot} : ${ligne}") ;;
+                physicaldrive*", OK)"*|physicaldrive*", OK,"*) disques_ok=$((disques_ok + 1)) ;;
+                physicaldrive*)
+                    disques_ko=$((disques_ko + 1))
+                    messages_critiques+=("HP SmartArray slot ${slot} : ${ligne}") ;;
+            esac
+        done < <(sed 's/^[[:space:]]*//' <<< "${objets}")
     done
 }
 
@@ -292,6 +256,12 @@ check_hp_smartarray() {
 check_mdadm
 check_megaraid
 check_hp_smartarray
+
+# Un RAID présent mais illisible n'est pas un RAID absent
+if [[ ${arrays_ko} -eq 0 && ${disques_ko} -eq 0 && ${#messages_inconnus[@]} -gt 0 ]]; then
+    echo "UNKNOWN - $(printf '%s, ' "${messages_inconnus[@]}" | sed 's/, $//')"
+    exit "${UNKNOWN}"
+fi
 
 # Aucun contrôleur RAID détecté
 if [[ ${arrays_ok} -eq 0 && ${arrays_ko} -eq 0 ]]; then
@@ -303,11 +273,11 @@ fi
 perfdata="disques_ok=${disques_ok} disques_ko=${disques_ko} arrays_ok=${arrays_ok} arrays_ko=${arrays_ko}"
 
 if [[ ${arrays_ko} -gt 0 ]] || [[ ${disques_ko} -gt 0 ]]; then
-    message_details=$(IFS=", "; echo "${messages_critiques[*]}")
+    message_details=$(printf '%s, ' "${messages_critiques[@]}" | sed 's/, $//')
     echo "CRITICAL - RAID dégradé : ${message_details} | ${perfdata}"
     exit "${CRITICAL}"
 elif [[ ${#messages_warnings[@]} -gt 0 ]]; then
-    message_details=$(IFS=", "; echo "${messages_warnings[*]}")
+    message_details=$(printf '%s, ' "${messages_warnings[@]}" | sed 's/, $//')
     echo "WARNING - ${message_details} | ${perfdata}"
     exit "${WARNING}"
 else

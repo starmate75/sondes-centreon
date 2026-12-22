@@ -9,7 +9,7 @@
 #               virtualisation imbriquée, vhost-net, source d'horloge et
 #               vulnérabilités du processeur exploitables depuis un invité
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_kvm_hote.sh [-n on|off] [-v] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
@@ -96,7 +96,7 @@ fi
 if [[ -n "$module" ]]; then
     if [[ ! -d "/sys/module/${module}" ]]; then
         motif=""
-        message_noyau=$(journalctl -k -b --no-pager -q 2>/dev/null | grep -m1 -iE 'kvm.*(disabled by bios|not enabled|support.*disabled)' || true)
+        message_noyau=$(timeout 15 journalctl -k -b --no-pager -q 2>/dev/null | grep -m1 -iE 'kvm.*(disabled by bios|not enabled|support.*disabled)' || true)
         [[ -n "$message_noyau" ]] && motif=" : ${message_noyau##*kernel: }"
         signaler $CRITICAL "module ${module} non chargé${motif}"
     fi

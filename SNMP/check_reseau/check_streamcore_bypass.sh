@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_streamcore_bypass.sh
 # Description : Vérifie via SNMP qu'un équipement Streamcore n'est pas en mode bypass
-# Date        : 2026-05-12
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_streamcore_bypass.sh <ip> [communauté]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -46,6 +46,11 @@ readonly OK=0
 readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
+
+if [[ "${1:-}" == "-h" ]]; then
+    echo "Usage: $(basename "$0") <ip> [communauté]"
+    exit $UNKNOWN
+fi
 IP="${1:-}"
 COMMUNITY="${2:-public}"
 
@@ -55,6 +60,11 @@ VALUE=$(snmpget -v2c -c "$COMMUNITY" "$IP" SNMPv2-MIB::sysDescr.0 2>/dev/null) |
     echo "CRITICAL - impossible d'interroger $IP | 'statut'=2;1;2;0;2"
     exit $CRITICAL
 }
+
+if [[ -z "$VALUE" ]]; then
+    echo "UNKNOWN - $IP : description SNMP vide"
+    exit $UNKNOWN
+fi
 
 if echo "$VALUE" | grep -iq "bypass"; then
     echo "CRITICAL - Bypass détecté : $VALUE | 'statut'=2;1;2;0;2"

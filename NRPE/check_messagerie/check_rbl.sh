@@ -7,8 +7,8 @@
 # Description : Vérifie qu'une adresse IP publique n'est pas inscrite sur les
 #               listes noires anti-spam. Une inscription bloque silencieusement
 #               tous les courriels sortants du domaine
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_rbl.sh -i <adresse_ip> [-r <listes>] [-w <warn>]
 #               [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -70,6 +70,7 @@ IFS='.' read -r a b c d <<< "$adresse"
 inverse="${d}.${c}.${b}.${a}"
 
 inscrites=""
+muettes=""
 interrogees=0
 erreurs=0
 
@@ -79,22 +80,29 @@ for liste in "${tableau[@]}"; do
     [[ -z "$liste" ]] && continue
     interrogees=$((interrogees + 1))
 
+    # Seul un verdict du DNS compte : NXDOMAIN (absente) ou une adresse (inscrite).
+    # Réseau coupé, SERVFAIL ou REFUSED ne disent rien de l'inscription
     if command -v dig >/dev/null 2>&1; then
-        reponse=$(timeout "$delai" dig +short +time=2 +tries=1 "${inverse}.${liste}" A 2>/dev/null)
-        code=$?
+        reponse=$(timeout "$delai" dig +noall +comments +answer +time=2 +tries=1 "${inverse}.${liste}" A 2>/dev/null)
+        verdict=$(sed -nE 's/^;; ->>HEADER<<-.*status: ([A-Z]+),.*/\1/p' <<< "$reponse" | head -1)
+        adresses=$(awk '$4 == "A" { print $5 }' <<< "$reponse")
     else
-        reponse=$(timeout "$delai" host -t A "${inverse}.${liste}" 2>/dev/null | grep 'has address' | awk '{print $NF}')
-        code=$?
+        reponse=$(LC_ALL=C timeout "$delai" host -W 2 -t A "${inverse}.${liste}" 2>&1)
+        verdict="ECHEC"
+        grep -q 'NXDOMAIN' <<< "$reponse" && verdict="NXDOMAIN"
+        grep -qE 'has address|has no A record' <<< "$reponse" && verdict="NOERROR"
+        adresses=$(awk '/has address/ { print $NF }' <<< "$reponse")
     fi
 
-    if [[ $code -eq 124 ]]; then
+    # 127.255.255.x : la liste refuse de répondre à ce résolveur, ce n'est pas une inscription
+    if [[ "$verdict" != "NXDOMAIN" && "$verdict" != "NOERROR" ]] || grep -qE '^127\.255\.255\.' <<< "$adresses"; then
         erreurs=$((erreurs + 1))
+        muettes+="${liste} "
         continue
     fi
     # Une réponse en 127.0.0.x signale une inscription ; l'absence de réponse est saine
-    if echo "$reponse" | grep -qE '^127\.'; then
-        code_retour=$(echo "$reponse" | head -1)
-        inscrites+="${liste}(${code_retour}) "
+    if grep -qE '^127\.' <<< "$adresses"; then
+        inscrites+="${liste}($(head -1 <<< "$adresses")) "
     fi
 done
 
@@ -102,7 +110,7 @@ nombre=$(echo "$inscrites" | wc -w)
 perfdata="'inscriptions'=${nombre};${seuil_warning};${seuil_critical};0 'listes_interrogees'=${interrogees};;;0 'listes_injoignables'=${erreurs};;;0"
 
 if [[ "$erreurs" -eq "$interrogees" ]]; then
-    echo "UNKNOWN - ${libelle} : aucune liste n'a répondu (résolveur bloqué ?)"
+    echo "UNKNOWN - ${libelle} : aucune liste n'a répondu (réseau coupé ou résolveur refusé)"
     exit $UNKNOWN
 fi
 if [[ "$nombre" -ge "$seuil_critical" ]]; then
@@ -112,5 +120,7 @@ elif [[ "$nombre" -ge "$seuil_warning" ]]; then
     echo "WARNING - ${libelle} : inscrite sur ${nombre} liste(s) — $(echo "$inscrites" | cut -c1-150)| ${perfdata}"
     exit $WARNING
 fi
-echo "OK - ${libelle} : absente des ${interrogees} liste(s) interrogée(s) | ${perfdata}"
+complement=""
+[[ "$erreurs" -gt 0 ]] && complement=" (sans réponse : ${muettes% })"
+echo "OK - ${libelle} : absente des $((interrogees - erreurs)) liste(s) ayant répondu sur ${interrogees}${complement} | ${perfdata}"
 exit $OK

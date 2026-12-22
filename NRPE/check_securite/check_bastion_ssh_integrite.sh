@@ -8,8 +8,8 @@
 #               clés autorisées et leurs options de restriction, destinations de
 #               rebond autorisées, directives sshd durcies, empreintes et droits
 #               des clés d'hôte.
-# Date        : 2026-07-31
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bastion_ssh_integrite.sh -H <hote> [-p <permitopen>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
@@ -202,12 +202,12 @@ nb_avertissements=${#avertissements[@]}
 perfdata="'anomalies'=${nb_anomalies};;1;0; 'avertissements'=${nb_avertissements};1;;0; 'cles_autorisees'=${nb_cles};;${nb_cles_max};0;"
 
 if [[ ${nb_anomalies} -gt 0 ]]; then
-    echo "CRITICAL - Intégrité du bastion compromise (${nb_anomalies}) : $(IFS='; '; echo "${anomalies[*]}") | ${perfdata}"
+    echo "CRITICAL - Intégrité du bastion compromise (${nb_anomalies}) : $(printf '%s / ' "${anomalies[@]}" | sed 's, / $,,') | ${perfdata}"
     exit $CRITICAL
 fi
 
 if [[ ${nb_avertissements} -gt 0 ]]; then
-    echo "WARNING - Configuration du bastion à revoir (${nb_avertissements}) : $(IFS='; '; echo "${avertissements[*]}") | ${perfdata}"
+    echo "WARNING - Configuration du bastion à revoir (${nb_avertissements}) : $(printf '%s / ' "${avertissements[@]}" | sed 's, / $,,') | ${perfdata}"
     exit $WARNING
 fi
 

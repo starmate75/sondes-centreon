@@ -5,8 +5,8 @@
 # USAGE       : check_cles_ssh.sh -u <user> [-r] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.1
-# DATE        : 2026-05-19
+# VERSION     : 1.2
+# DATE        : 2026-12-22
 # =============================================================================
 # CONFIGURATION (droits sur le répertoire de cache) :
 #
@@ -16,6 +16,13 @@
 #   sudo chmod 750 /var/cache/centreon
 #
 #   Cette configuration est nécessaire pour TOUTES les sondes utilisant le cache.
+# =============================================================================
+# CONFIGURATION SUDO (le répertoire ~/.ssh d'un autre utilisateur est fermé) :
+#
+#   Ajouter dans /etc/sudoers.d/monitoring-plugins-custom :
+#   %monitoring ALL=(root) NOPASSWD: /usr/bin/cat /home/<user>/.ssh/authorized_keys
+#
+#   Sans ce droit, la sonde sort en UNKNOWN.
 # =============================================================================
 # INITIALISATION :
 #   Premier lancement : la référence est créée automatiquement et la sonde
@@ -108,8 +115,26 @@ fi
 fichier_cles="${home_user}/.ssh/authorized_keys"
 fichier_hash="${CACHE_DIR}/ssh_keys_${USER_CIBLE}.hash"
 
+# Lecture du fichier, par sudo si le répertoire est fermé. Un répertoire
+# intraversable fait échouer « -f » comme si le fichier était absent
+contenu=""
+fichier_absent=0
+if [[ -r "${fichier_cles}" ]]; then
+    contenu=$(timeout "${TIMEOUT}" cat "${fichier_cles}" 2>/dev/null; echo "code=$?")
+elif [[ -x "${home_user}" && ! -e "${home_user}/.ssh" ]] || [[ -x "${home_user}/.ssh" && ! -e "${fichier_cles}" ]]; then
+    fichier_absent=1
+else
+    contenu=$(timeout "${TIMEOUT}" sudo -n /usr/bin/cat "${fichier_cles}" 2>/dev/null; echo "code=$?")
+fi
+
+if [[ "${fichier_absent}" -eq 0 && "${contenu##*code=}" != "0" ]]; then
+    echo "UNKNOWN - ${fichier_cles} illisible ou absent : droit sudo à vérifier (voir CONFIGURATION SUDO dans la sonde)"
+    exit "${UNKNOWN}"
+fi
+contenu="${contenu%code=*}"
+
 # Vérification que le fichier authorized_keys existe
-if [[ ! -f "${fichier_cles}" ]]; then
+if [[ "${fichier_absent}" -eq 1 ]]; then
     echo "OK - Aucun fichier authorized_keys pour l'utilisateur '${USER_CIBLE}' (${fichier_cles} absent) | 'statut'=0;1;2;0;2"
     exit "${OK}"
 fi
@@ -130,13 +155,13 @@ if [[ ! -w "${CACHE_DIR}" ]]; then
 fi
 
 # Calcul du hash actuel
-hash_actuel=$(timeout "${TIMEOUT}" sha256sum "${fichier_cles}" 2>/dev/null | awk '{print $1}')
+hash_actuel=$(printf '%s' "${contenu}" | sha256sum | awk '{print $1}')
 if [[ -z "${hash_actuel}" ]]; then
     echo "UNKNOWN - Impossible de calculer le hash SHA256 de ${fichier_cles}"
     exit "${UNKNOWN}"
 fi
 
-nb_cles=$(grep -vc '^\s*#\|^\s*$' "${fichier_cles}" 2>/dev/null || echo "0")
+nb_cles=$(grep -vcE '^[[:space:]]*(#|$)' <<< "${contenu}")
 
 # Mode réinitialisation
 if [[ "${RESET}" -eq 1 ]]; then

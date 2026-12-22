@@ -8,8 +8,8 @@
 #               service actif, stockage persistant, rétention effective en
 #               jours, messages perdus par limitation de débit (rate-limit)
 #               ou non transmis à syslog, et fichiers journaux corrompus
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_journald.sh [-w <jours>] [-c <jours>] [-p <minutes>]
 #               [-s <supprimés_warn>] [-S <supprimés_crit>] [-y <syslog_warn>]
 #               [-V] [-l <libelle>] [-t <timeout>] [-h]
@@ -104,7 +104,7 @@ done
 command -v journalctl >/dev/null 2>&1 || { echo "UNKNOWN - journalctl introuvable"; exit $UNKNOWN; }
 [[ "$periode" =~ ^[0-9]+$ ]] || { echo "UNKNOWN - Fenêtre invalide (-p) : ${periode}"; exit $UNKNOWN; }
 
-if [[ "$(systemctl is-active systemd-journald 2>/dev/null)" != "active" ]]; then
+if [[ "$(timeout 10 systemctl is-active systemd-journald 2>/dev/null)" != "active" ]]; then
     echo "CRITICAL - ${libelle} : systemd-journald inactif"
     exit $CRITICAL
 fi

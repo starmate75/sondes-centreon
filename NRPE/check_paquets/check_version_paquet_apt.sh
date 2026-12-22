@@ -4,7 +4,7 @@
 # https://www.linkedin.com/in/romain-joire/
 # Nom         : check_version_paquet_apt.sh
 # Description : Check Centreon - Version d'un paquet APT
-# Version     : 1.1
+# Version     : 1.2
 # Usage       : ./check_version_paquet_apt.sh <nom_du_paquet>
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -40,6 +40,11 @@ readonly OK=0
 readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
+
+if [[ "${1:-}" == "-h" ]]; then
+    echo "Usage: $(basename "$0") <nom_du_paquet>"
+    exit $UNKNOWN
+fi
 if [[ -z "$1" ]]; then
     echo "UNKNOWN - Aucun paquet spécifié"
     exit $UNKNOWN

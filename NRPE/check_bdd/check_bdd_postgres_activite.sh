@@ -8,8 +8,8 @@
 #               contrôles : taux de succès du cache, interblocages, conflits
 #               de réplication, annulations de transactions, fichiers
 #               temporaires et débit de transactions
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_postgres_activite.sh <hote> [-p <port>] [-d <base>]
 #               [-C <credentials>] [-w <%>] [-c <%>] [-l <blocs>]
 #               [-x <interblocages>] [-X <interblocages>] [-T <Mo/min>]
@@ -138,6 +138,7 @@ requete() {
 
 # Sort en CRITICAL avec la première ligne d'erreur de psql
 echec_connexion() {
+    [[ -z "$1" ]] && set -- "aucune réponse dans le délai imparti"
     echo "CRITICAL - PostgreSQL ${hote}:${port} : $(head -1 <<< "$1" | sed -E 's/^(psql: )?(error: )?//' | cut -c1-150)"
     exit $CRITICAL
 }
@@ -164,6 +165,7 @@ sql="SELECT extract(epoch FROM now())::bigint, sum(blks_hit)::bigint, sum(blks_r
             sum(conflicts)::bigint, sum(temp_bytes)::bigint, sum(xact_commit)::bigint, sum(xact_rollback)::bigint
        FROM pg_stat_database"
 resultat=$(requete "$base" "$sql") || echec_connexion "$resultat"
+[[ -n "$resultat" ]] || { echo "UNKNOWN - PostgreSQL ${hote}:${port} : réponse vide"; exit $UNKNOWN; }
 IFS="$SEP" read -r maintenant hits lectures interblocages conflits temp commits annulations <<< "$resultat"
 
 nom_hote=$(tr -c 'A-Za-z0-9._-' '_' <<< "$hote")

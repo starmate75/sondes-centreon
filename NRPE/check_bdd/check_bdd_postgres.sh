@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_bdd_postgres.sh
 # Description : Vérifie la disponibilité et le temps de réponse de PostgreSQL (connexion directe)
-# Date        : 2026-05-13
-# Version     : 2.1
+# Date        : 2026-12-22
+# Version     : 2.2
 # Usage       : ./check_bdd_postgres.sh -H <host> -p <port> -u <user> -P <pass> -d <db>
 #               [-t <timeout>] [-w <warn>] [-c <crit>]
 # =============================================================================
@@ -122,7 +122,7 @@ cmd_stderr=$(PGPASSWORD="$db_pass" PGCONNECT_TIMEOUT="$db_timeout" \
 PSQL_EXIT=$?
 END=$(date +%s%N)
 
-RESPONSE_TIME=$(echo "scale=3; ($END - $START) / 1000000000" | bc)
+RESPONSE_TIME=$(LC_ALL=C awk -v d="$((END - START))" 'BEGIN { printf "%.3f", d / 1e9 }')
 PERFDATA="'response_time'=${RESPONSE_TIME}s;${warn_time};${crit_time};0"
 
 # ── Analyse du résultat ────────────────────────────────────────────────────
@@ -139,10 +139,10 @@ elif [[ $PSQL_EXIT -ne 0 ]]; then
     fi
 fi
 
-if (( $(echo "$RESPONSE_TIME > $crit_time" | bc -l) )); then
+if LC_ALL=C awk -v a="$RESPONSE_TIME" -v b="$crit_time" 'BEGIN { exit !(a + 0 > b + 0) }'; then
     echo "CRITICAL - PostgreSQL répond mais trop lentement: ${RESPONSE_TIME}s | $PERFDATA"
     exit $CRITICAL
-elif (( $(echo "$RESPONSE_TIME > $warn_time" | bc -l) )); then
+elif LC_ALL=C awk -v a="$RESPONSE_TIME" -v b="$warn_time" 'BEGIN { exit !(a + 0 > b + 0) }'; then
     echo "WARNING - PostgreSQL répond lentement: ${RESPONSE_TIME}s | $PERFDATA"
     exit $WARNING
 else

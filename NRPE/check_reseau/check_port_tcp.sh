@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_port_tcp.sh
 # Description : Vérifie l'accessibilité TCP d'un port sur un hôte
-# Date        : 2026-05-13
-# Version     : 2.0
+# Date        : 2026-12-22
+# Version     : 2.1
 # Usage       : ./check_port_tcp.sh -H <host> -p <port> [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -85,7 +85,7 @@ if ! command -v nc > /dev/null 2>&1; then
 fi
 
 # ── Test de connectivité TCP ───────────────────────────────────────────────
-nc -z -w "$timeout" "$host" "$port" > /dev/null 2>&1
+timeout "$((timeout + 2))" nc -z -w "$timeout" "$host" "$port" > /dev/null 2>&1
 NC_EXIT=$?
 
 if [[ "$NC_EXIT" -eq 0 ]]; then

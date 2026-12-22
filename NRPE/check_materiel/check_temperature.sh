@@ -8,8 +8,8 @@
 # USAGE       : check_temperature.sh [-w <warn>] [-c <crit>] [-t <timeout>] [-s <filtre>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.4
-# DATE        : 2026-05-19
+# VERSION     : 1.5
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -102,7 +102,7 @@ if command -v sensors &>/dev/null; then
 
     # Tentative avec sensors -j + jq (JSON structuré avec contexte chip)
     if command -v jq &>/dev/null; then
-        sensors_json=$(timeout "${TIMEOUT}" sensors -j 2>/dev/null)
+        sensors_json=$(LC_ALL=C.UTF-8 timeout "${TIMEOUT}" sensors -j 2>/dev/null)
         json_rc=$?
 
         if [[ "${json_rc}" -eq 0 && -n "${sensors_json}" ]]; then
@@ -162,7 +162,7 @@ if command -v sensors &>/dev/null; then
 
     # Fallback texte : parsing sensors avec contexte chip
     if [[ "${#noms_sondes[@]}" -eq 0 ]]; then
-        sensors_text=$(timeout "${TIMEOUT}" sensors 2>/dev/null)
+        sensors_text=$(LC_ALL=C.UTF-8 timeout "${TIMEOUT}" sensors 2>/dev/null)
         if [[ $? -eq 0 && -n "${sensors_text}" ]]; then
             chip_courant=""
             while IFS= read -r ligne; do
@@ -266,12 +266,12 @@ nb_sondes="${#noms_sondes[@]}"
 case "${statut}" in
     "${CRITICAL}")
         message="CRITICAL - Températures critiques :${msg_critique}"
-        [[ -n "${msg_warning}" ]] && message="${message} | Warning :${msg_warning}"
-        [[ -n "${msg_ok}" ]]      && message="${message} | OK :${msg_ok}"
+        [[ -n "${msg_warning}" ]] && message="${message} / Warning :${msg_warning}"
+        [[ -n "${msg_ok}" ]]      && message="${message} / OK :${msg_ok}"
         ;;
     "${WARNING}")
         message="WARNING - Températures en warning :${msg_warning}"
-        [[ -n "${msg_ok}" ]]      && message="${message} | OK :${msg_ok}"
+        [[ -n "${msg_ok}" ]]      && message="${message} / OK :${msg_ok}"
         ;;
     *)
         message="OK - ${nb_sondes} sonde(s) :${msg_ok}"

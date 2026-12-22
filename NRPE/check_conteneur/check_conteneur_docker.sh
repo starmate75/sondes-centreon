@@ -6,8 +6,8 @@
 # Nom         : check_conteneur_docker.sh
 # Description : Vérifie l'état d'exécution d'une liste de conteneurs Docker ; avec -a, un conteneur
 #               arrêté volontairement (docker stop) est considéré comme normal
-# Date        : 2026-10-21
-# Version     : 2.1
+# Date        : 2026-12-22
+# Version     : 2.2
 # Usage       : ./check_conteneur_docker.sh -n <cont1,cont2,...> [-a]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -63,8 +63,8 @@ afficher_aide() {
 # always, Docker relance de lui-même un conteneur qui plante, sauf s'il a été arrêté à la main
 est_arret_volontaire() {
     local etat politique
-    etat=$(docker inspect --format '{{.State.Status}}' "$1" 2>/dev/null)
-    politique=$(docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$1" 2>/dev/null)
+    etat=$(timeout 15 docker inspect --format '{{.State.Status}}' "$1" 2>/dev/null)
+    politique=$(timeout 15 docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$1" 2>/dev/null)
     [[ "$etat" == "exited" && ( "$politique" == "unless-stopped" || "$politique" == "always" ) ]]
 }
 
@@ -94,7 +94,7 @@ CONTENEURS_ARRETES=()
 
 for conteneur in "${CONTENEURS[@]}"; do
     conteneur="${conteneur// /}"
-    if docker ps --format '{{.Names}}' | grep -q "^${conteneur}$"; then
+    if timeout 15 docker ps --format '{{.Names}}' | grep -q "^${conteneur}$"; then
         (( NB_CONTENEURS_ACTIFS++ ))
     elif [[ $arret_tolere -eq 1 ]] && est_arret_volontaire "$conteneur"; then
         CONTENEURS_ARRETES+=("$conteneur")
@@ -103,8 +103,8 @@ for conteneur in "${CONTENEURS[@]}"; do
     fi
 done
 
-MANQUANTS_STR=$(IFS=", "; echo "${CONTENEURS_MANQUANTS[*]:-}")
-ARRETES_STR=$(IFS=", "; echo "${CONTENEURS_ARRETES[*]:-}")
+MANQUANTS_STR=$(printf '%s, ' "${CONTENEURS_MANQUANTS[@]}" | sed 's/, $//')
+ARRETES_STR=$(printf '%s, ' "${CONTENEURS_ARRETES[@]}" | sed 's/, $//')
 TOTAL=${#CONTENEURS[@]}
 
 if [[ ${#CONTENEURS_ARRETES[@]} -gt 0 && ${#CONTENEURS_MANQUANTS[@]} -eq 0 ]]; then

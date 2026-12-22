@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_sendgrid.sh
 # Description : Récupère et surveille une métrique des statistiques SendGrid
-# Date        : 2026-05-12
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_sendgrid.sh <metrique> [seuil_warning] [seuil_critical]
 #               Exemple Centreon : $USER1$/check_sendgrid.sh $ARG1$ $ARG2$ $ARG3$
 # =============================================================================
@@ -55,8 +55,13 @@ METRIQUE="${1:-}"
 SEUIL_WARNING="${2:-}"
 SEUIL_CRITICAL="${3:-}"
 
+if [[ "$METRIQUE" == "-h" ]]; then
+    echo "Usage: $(basename "$0") <metrique> [seuil_warning] [seuil_critical]"
+    echo "  metrique : bounces, spam_reports, blocks, delivered, opens…"
+    exit $UNKNOWN
+fi
 if [[ -z "$METRIQUE" ]]; then
-    echo "UNKNOWN - METRIC manquante | 'value'=0"
+    echo "UNKNOWN - Métrique manquante (premier argument)"
     exit $UNKNOWN
 fi
 
@@ -71,9 +76,14 @@ if [[ -z "${TOKEN_SENDGRID:-}" ]]; then
     exit $UNKNOWN
 fi
 
+if [[ ! -r "$SCRIPT_SENDGRID" ]]; then
+    echo "UNKNOWN - Script de collecte introuvable : ${SCRIPT_SENDGRID}"
+    exit $UNKNOWN
+fi
+
 # Exécution du script SendGrid
 SORTIE=$(
-    python3 "$SCRIPT_SENDGRID" \
+    timeout 45 python3 "$SCRIPT_SENDGRID" \
         -t "$TOKEN_SENDGRID" \
         --emailstats 2>/dev/null
 )
@@ -82,7 +92,7 @@ SORTIE=$(
 LIGNE_STATS=$(echo "$SORTIE" | grep ':' | grep -v "Statistic for" | tail -n 1)
 
 # Extraction de la valeur de la métrique demandée
-VALEUR=0
+VALEUR=""
 if [[ -n "$LIGNE_STATS" ]]; then
     VALEUR=$(echo "$LIGNE_STATS" | \
         grep -oE "(^|[[:space:]])${METRIQUE}:[[:space:]]*[0-9]+" | \
@@ -90,7 +100,11 @@ if [[ -n "$LIGNE_STATS" ]]; then
         cut -d':' -f2 | tr -d ' ')
 fi
 
-VALEUR="${VALEUR:-0}"
+# Aucune ligne de statistiques : jeton refusé, réseau coupé ou métrique inconnue
+if ! [[ "$VALEUR" =~ ^[0-9]+$ ]]; then
+    echo "UNKNOWN - Métrique ${METRIQUE} absente de la réponse de SendGrid"
+    exit $UNKNOWN
+fi
 
 # Évaluation des seuils
 STATUS=$OK

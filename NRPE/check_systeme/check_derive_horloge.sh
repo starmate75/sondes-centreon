@@ -8,8 +8,8 @@
 #               de temps, écart avec l'horloge matérielle et état de la
 #               synchronisation. Une horloge qui dérive fausse journaux et
 #               authentification Kerberos
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_derive_horloge.sh [-m <source|materielle|synchronisation>]
 #               [-w <secondes>] [-c <secondes>] [-l <libelle>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -24,7 +24,7 @@ mode="source"
 seuil_warning=""
 seuil_critical=""
 libelle="Horloge"
-delai=20
+delai=8
 
 afficher_aide() {
     cat <<AIDE
@@ -157,7 +157,7 @@ case "$mode" in
             timesyncd|timedatectl)
                 # timesyncd ne publie pas d'écart : on interroge la source directement
                 if command -v ntpdate >/dev/null 2>&1; then
-                    serveur=$(timedatectl show-timesync 2>/dev/null | grep -m1 '^ServerName=' | cut -d= -f2)
+                    serveur=$(timeout "$delai" timedatectl show-timesync 2>/dev/null | grep -m1 '^ServerName=' | cut -d= -f2)
                     [[ -z "$serveur" ]] && serveur="pool.ntp.org"
                     ecart=$(timeout "$delai" ntpdate -q "$serveur" 2>/dev/null | grep -oE 'offset [-0-9.]+' | tail -1 | awk '{print $2}')
                 fi

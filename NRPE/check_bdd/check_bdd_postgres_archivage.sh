@@ -7,8 +7,8 @@
 # Description : Vérifie l'archivage des journaux WAL d'un serveur PostgreSQL :
 #               archive_command en échec, segments en attente d'archivage
 #               (fichiers .ready) et ancienneté du dernier segment archivé
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_postgres_archivage.sh <hote> [-p <port>] [-d <base>]
 #               [-C <credentials>] [-w <segments>] [-c <segments>]
 #               [-t <timeout>] [-h]
@@ -122,6 +122,7 @@ requete() {
 
 # Sort en CRITICAL avec la première ligne d'erreur de psql
 echec_connexion() {
+    [[ -z "$1" ]] && set -- "aucune réponse dans le délai imparti"
     echo "CRITICAL - PostgreSQL ${hote}:${port} : $(head -1 <<< "$1" | sed -E 's/^(psql: )?(error: )?//' | cut -c1-150)"
     exit $CRITICAL
 }
@@ -138,6 +139,7 @@ lister_bases() {
 mode=$(requete "$base" "SELECT current_setting('archive_mode'), pg_is_in_recovery()") || echec_connexion "$mode"
 IFS="$SEP" read -r archive_mode en_recuperation <<< "$mode"
 prefixe="PostgreSQL ${hote}:${port}"
+[[ -n "$archive_mode" ]] || { echo "UNKNOWN - ${prefixe} : réponse vide"; exit $UNKNOWN; }
 [[ "$archive_mode" == "off" ]] && { echo "UNKNOWN - ${prefixe} : archivage WAL désactivé (archive_mode = off)"; exit $UNKNOWN; }
 if [[ "$en_recuperation" == "t" && "$archive_mode" != "always" ]]; then
     echo "OK - ${prefixe} : standby, l'archivage est assuré par le primaire (archive_mode = ${archive_mode})"
@@ -153,6 +155,7 @@ SELECT a.archived_count, a.failed_count, COALESCE(a.last_archived_wal, ''),
   FROM pg_stat_archiver a"
 resultat=$(requete "$base" "$sql") || echec_connexion "$resultat"
 IFS="$SEP" read -r archives echecs dernier_wal age dernier_echec date_echec en_echec en_attente <<< "$resultat"
+[[ "$en_attente" =~ ^[0-9]+$ ]] || { echo "UNKNOWN - ${prefixe} : statistiques d'archivage illisibles"; exit $UNKNOWN; }
 
 etat=$OK
 problemes=()

@@ -2,7 +2,7 @@
 # =============================================
 # check_predictif_inodes - Prédiction de saturation des inodes
 # Nom     : "check_predictif_inodes.sh"
-# Version : 1.2
+# Version : 1.3
 # Développé avec amour par Romain Joire
 # https://www.linkedin.com/in/romain-joire/
 # =============================================
@@ -74,7 +74,7 @@ while getopts ":p:w:c:d:h:m:f:" opt; do
     esac
 done
 
-[[ -z "$chemin_surveille" ]] && { echo "CRITICAL - Chemin obligatoire (-p)"; exit $CRITICAL; }
+[[ -z "$chemin_surveille" ]] && { echo "UNKNOWN - Chemin obligatoire (-p)"; exit $UNKNOWN; }
 [[ ! -d "$chemin_surveille" ]] && { echo "CRITICAL - Chemin $chemin_surveille introuvable"; exit $CRITICAL; }
 
 # Fichier de cache : -f prioritaire, sinon nom dérivé du chemin surveillé
@@ -86,7 +86,7 @@ date_actuelle=$(date +%s)
 inodes_utilises=$(df -iP "$chemin_surveille" | awk 'NR==2 {print $3}')
 inodes_total=$(df -iP "$chemin_surveille" | awk 'NR==2 {print $2}')
 
-[[ -z "$inodes_utilises" || -z "$inodes_total" ]] && { echo "CRITICAL - Impossible de lire les inodes"; exit $CRITICAL; }
+[[ -z "$inodes_utilises" || -z "$inodes_total" ]] && { echo "UNKNOWN - Impossible de lire les inodes"; exit $UNKNOWN; }
 # Certains systèmes de fichiers (btrfs, vfat...) n'exposent pas de compteur d'inodes
 [[ "$inodes_total" -eq 0 ]] && { echo "UNKNOWN - Pas de compteur d'inodes sur ${chemin_surveille} (système de fichiers sans limite d'inodes ?)"; exit $UNKNOWN; }
 

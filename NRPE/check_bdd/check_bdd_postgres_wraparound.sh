@@ -9,8 +9,8 @@
 #               âge de datfrozenxid et de datminmxid de chaque base, rapporté
 #               à la limite de 2^31 au-delà de laquelle PostgreSQL refuse
 #               toute écriture
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_postgres_wraparound.sh <hote> [-p <port>] [-d <base>]
 #               [-C <credentials>] [-w <%>] [-c <%>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -129,11 +129,13 @@ requete() {
 
 # Sort en CRITICAL avec la première ligne d'erreur de psql
 echec_connexion() {
+    [[ -z "$1" ]] && set -- "aucune réponse dans le délai imparti"
     echo "CRITICAL - PostgreSQL ${hote}:${port} : $(head -1 <<< "$1" | sed -E 's/^(psql: )?(error: )?//' | cut -c1-150)"
     exit $CRITICAL
 }
 
 resultat=$(requete "$base" "SELECT datname, age(datfrozenxid), mxid_age(datminmxid) FROM pg_database WHERE datallowconn ORDER BY 2 DESC") || echec_connexion "$resultat"
+[[ -n "$resultat" ]] || { echo "UNKNOWN - PostgreSQL ${hote}:${port} : réponse vide"; exit $UNKNOWN; }
 
 xid_max=-1; base_xid=""
 mxid_max=-1; base_mxid=""

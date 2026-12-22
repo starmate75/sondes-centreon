@@ -6,8 +6,8 @@
 #               [-c <crit_checks>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -47,7 +47,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 
 WARN=500
 CRIT=2000
@@ -121,19 +121,26 @@ if [[ "${statut_engine}" != "active" ]]; then
     exit $CRITICAL
 fi
 
-# Nombre de checks en attente (si status.dat accessible)
-checks_attente=0
-checks_output=$(timeout "${TIMEOUT}" ssh -o ConnectTimeout=5 \
+# Checks en attente : ordonnancés, actifs, et dont l'heure prévue est dépassée de
+# plus de 60 s au moment où le moteur a écrit status.dat
+checks_attente=$(timeout "${TIMEOUT}" ssh -o ConnectTimeout=5 \
     -o StrictHostKeyChecking=no \
     -o BatchMode=yes \
-    "${SSH_USER}@${HOST}" "
-    if [[ -r /var/lib/centreon-engine/status.dat ]]; then
-        grep -c 'current_state=' /var/lib/centreon-engine/status.dat 2>/dev/null || echo 0
-    else
-        echo 0
-    fi" 2>/dev/null) || checks_output=0
+    "${SSH_USER}@${HOST}" 'f=$(sed -n "s/^status_file=//p" /etc/centreon-engine/centengine.cfg 2>/dev/null || sudo -n sed -n "s/^status_file=//p" /etc/centreon-engine/centengine.cfg 2>/dev/null)
+        f=${f:-/var/log/centreon-engine/status.dat}
+        { cat "$f" 2>/dev/null || sudo -n cat "$f" 2>/dev/null; } | awk -F= "
+            /^[ \t]*created=/ { cree = \$2 }
+            /^(host|service)status [{]/ { objet = 1; prevu = 0; actif = 0; ordonnance = 0 }
+            /^[ \t]*next_check=/ { prevu = \$2 }
+            /^[ \t]*active_checks_enabled=/ { actif = \$2 }
+            /^[ \t]*should_be_scheduled=/ { ordonnance = \$2 }
+            /^[ \t]*[}]/ { if (objet) { total++; if (actif && ordonnance && prevu > 0 && prevu < cree - 60) n++ } objet = 0 }
+            END { if (cree && total) print n + 0 }"' 2>/dev/null)
 
-checks_attente=${checks_output:-0}
+if ! [[ "${checks_attente}" =~ ^[0-9]+$ ]]; then
+    echo "UNKNOWN - Poller ${HOST} : status.dat du moteur illisible par ${SSH_USER} | 'latence_s'=${latence_s};${LATENCE_WARN};${LATENCE_CRIT};0;"
+    exit $UNKNOWN
+fi
 
 perfdata="'checks_attente'=${checks_attente};${WARN};${CRIT};0; 'latence_s'=${latence_s};${LATENCE_WARN};${LATENCE_CRIT};0;"
 
@@ -151,5 +158,5 @@ elif (( latence_s >= LATENCE_WARN )); then
     exit $WARNING
 fi
 
-echo "OK - Poller ${HOST} opérationnel, ${checks_attente} checks, latence SSH: ${latence_ms}ms | ${perfdata}"
+echo "OK - Poller ${HOST} opérationnel, ${checks_attente} check(s) en attente, latence SSH: ${latence_ms}ms | ${perfdata}"
 exit $OK

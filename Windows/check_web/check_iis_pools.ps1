@@ -10,8 +10,8 @@
 #               la protection rapide contre les échecs (Rapid-Fail)
 # USAGE       : check_iis_pools.ps1 [-Exclure <regex>] [-Minutes <n>]
 # AUTEUR      : Développé avec amour par Romain Joire
-# VERSION     : 1.0
-# DATE        : 2026-12-21
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # Un pool d'applications IIS dont le processus w3wp plante cinq fois en cinq
 # minutes est arrêté par la protection Rapid-Fail : le site répond alors
@@ -50,9 +50,9 @@ param(
 Set-StrictMode -Version 2.0
 [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
 
-$OK       = 0
-$CRITICAL = 2
-$UNKNOWN  = 3
+$ETAT_OK       = 0
+$ETAT_CRITICAL = 2
+$ETAT_INCONNU  = 3
 
 $APPCMD = Join-Path $env:windir 'System32\inetsrv\appcmd.exe'
 
@@ -68,7 +68,7 @@ function Write-Sortie {
 }
 
 if (-not (Test-Path -LiteralPath $APPCMD)) {
-    Write-Sortie -Code $UNKNOWN -Ligne 'UNKNOWN - IIS absent (appcmd.exe introuvable)'
+    Write-Sortie -Code $ETAT_INCONNU -Ligne 'UNKNOWN - IIS absent (appcmd.exe introuvable)'
 }
 
 $problemes = @()
@@ -82,7 +82,7 @@ try {
     [xml]$pools = & $APPCMD list apppool /config /xml
     [xml]$sites = & $APPCMD list site /config /xml
 } catch {
-    Write-Sortie -Code $UNKNOWN -Ligne ("UNKNOWN - appcmd en echec : {0}" -f $_.Exception.Message)
+    Write-Sortie -Code $ETAT_INCONNU -Ligne ("UNKNOWN - appcmd en echec : {0}" -f $_.Exception.Message)
 }
 
 $poolsArretes = @()
@@ -120,6 +120,6 @@ foreach ($e in $rapidFail) {
 $perfdata = "'pools'=$nbPools;;;0 'pools_arretes'=$($poolsArretes.Count);;1;0 'sites'=$nbSites;;;0 'sites_arretes'=$($sitesArretes.Count);;1;0 'rapid_fail'=$($rapidFail.Count);;;0"
 
 if ($problemes.Count -gt 0) {
-    Write-Sortie -Code $CRITICAL -Ligne ('CRITICAL - IIS : {0}' -f ($problemes -join ' / ')) -Perfdata $perfdata -Detail $detail
+    Write-Sortie -Code $ETAT_CRITICAL -Ligne ('CRITICAL - IIS : {0}' -f ($problemes -join ' / ')) -Perfdata $perfdata -Detail $detail
 }
-Write-Sortie -Code $OK -Ligne "OK - IIS : $nbPools pool(s) et $nbSites site(s) demarres" -Perfdata $perfdata -Detail $detail
+Write-Sortie -Code $ETAT_OK -Ligne "OK - IIS : $nbPools pool(s) et $nbSites site(s) demarres" -Perfdata $perfdata -Detail $detail

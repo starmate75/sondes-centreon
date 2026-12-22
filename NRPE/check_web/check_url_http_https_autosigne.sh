@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_url_http_https_autosigne.sh
 # Description : Vérifie la disponibilité d'une URL avec certificat auto-signé
-# Date        : 2026-05-13
-# Version     : 2.0
+# Date        : 2026-12-22
+# Version     : 2.1
 # Usage       : ./check_url_http_https_autosigne.sh -u <url> [-t <timeout>] [-w <warn>] [-c <crit>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -108,10 +108,10 @@ elif [[ "$HTTP_CODE" -ge 400 ]]; then
     echo "WARNING - HTTP $HTTP_CODE pour $url | $PERFDATA"
     exit $WARNING
 elif [[ "$HTTP_CODE" -ge 200 && "$HTTP_CODE" -lt 400 ]]; then
-    if (( $(echo "$RESPONSE_TIME > $crit_time" | bc -l) )); then
+    if LC_ALL=C awk -v a="$RESPONSE_TIME" -v b="$crit_time" 'BEGIN { exit !(a + 0 > b + 0) }'; then
         echo "CRITICAL - HTTP $HTTP_CODE mais temps de réponse trop long: ${RESPONSE_TIME}s pour $url | $PERFDATA"
         exit $CRITICAL
-    elif (( $(echo "$RESPONSE_TIME > $warn_time" | bc -l) )); then
+    elif LC_ALL=C awk -v a="$RESPONSE_TIME" -v b="$warn_time" 'BEGIN { exit !(a + 0 > b + 0) }'; then
         echo "WARNING - HTTP $HTTP_CODE mais temps de réponse lent: ${RESPONSE_TIME}s pour $url | $PERFDATA"
         exit $WARNING
     else

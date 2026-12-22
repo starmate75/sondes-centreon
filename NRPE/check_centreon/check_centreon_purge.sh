@@ -7,8 +7,8 @@
 # Description : Vérifie que la purge des données Centreon fait son travail :
 #               ancienneté réelle des données conservées face à la rétention
 #               configurée, et poids des tables historiques
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_centreon_purge.sh -m <retention|volume|croissance>
 #               [-T <table>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -27,7 +27,7 @@ retention_forcee=""
 seuil_warning=""
 seuil_critical=""
 libelle="Purge Centreon"
-delai=60
+delai=45
 
 afficher_aide() {
     cat <<AIDE
@@ -69,7 +69,9 @@ done
 [[ -z "$client" ]] && { echo "UNKNOWN - Aucun client mysql/mariadb trouvé"; exit $UNKNOWN; }
 
 interroger() {
-    timeout "$delai" "$client" -N -B -e "$1" 2>&1
+    # Délai commun à toutes les requêtes : Centreon coupe la sonde à 60 s
+    local reste=$(( delai - SECONDS ))
+    timeout "$(( reste > 1 ? reste : 1 ))" "$client" -N -B -e "$1" 2>&1
 }
 
 # Poids de la table sur disque, index compris

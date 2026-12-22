@@ -9,8 +9,8 @@
 #               distribution, bibliothèques supprimées encore utilisées, et
 #               module chargé plus ancien que celui installé (pilote NVIDIA,
 #               ZFS, VirtualBox… mis à jour hors noyau : aucun marqueur posé)
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_reboot_requis.sh [-m <complet|noyau|marqueur|modules|bibliotheques>]
 #               [-j <jours_tolerance>] [-l <libelle>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -145,17 +145,17 @@ case "$mode" in
     *) echo "UNKNOWN - Mode inconnu : ${mode} (complet, noyau, marqueur, modules, bibliotheques)"; exit $UNKNOWN ;;
 esac
 
-verifier_noyau && raisons+="noyau ${noyau_recent} installé ; "
+verifier_noyau && raisons+="noyau ${noyau_recent} installé / "
 if verifier_marqueur; then
     paquets=$(cat /var/run/reboot-required.pkgs /run/reboot-required.pkgs 2>/dev/null | sort -u | wc -l)
-    raisons+="marqueur de la distribution (${paquets} paquet(s)) ; "
+    raisons+="marqueur de la distribution (${paquets} paquet(s)) / "
 fi
 modules=$(lister_modules_obsoletes)
 # Un même pilote charge plusieurs modules (nvidia, nvidia_drm…) : noms listés,
 # versions données une fois
 if [[ -n "$modules" ]]; then
     noms=$(awk '{ for (i = 1; i <= NF; i += 2) printf "%s%s", (i > 1 ? ", " : ""), $i }' <<< "$modules")
-    raisons+="module(s) à recharger : ${noms} ($(awk '{ print $2 }' <<< "$modules")) ; "
+    raisons+="module(s) à recharger : ${noms} ($(awk '{ print $2 }' <<< "$modules")) / "
 fi
 
 # Depuis combien de temps la machine tourne : sert à mesurer l'ancienneté du besoin
@@ -166,10 +166,10 @@ perfdata="'redemarrage_requis'=$([[ -n "$raisons" ]] && echo 1 || echo 0);;;0;1 
 if [[ -n "$raisons" ]]; then
     # Au-delà de la tolérance, un redémarrage repoussé devient un vrai risque
     if [[ "$jours_tolerance" -gt 0 && "$jours_uptime" -gt "$jours_tolerance" ]]; then
-        echo "CRITICAL - ${libelle} : ${raisons% ; } — machine en service depuis ${jours_uptime} jour(s) | ${perfdata}"
+        echo "CRITICAL - ${libelle} : ${raisons% / } — machine en service depuis ${jours_uptime} jour(s) | ${perfdata}"
         exit $CRITICAL
     fi
-    echo "WARNING - ${libelle} : ${raisons% ; } — machine en service depuis ${jours_uptime} jour(s) | ${perfdata}"
+    echo "WARNING - ${libelle} : ${raisons% / } — machine en service depuis ${jours_uptime} jour(s) | ${perfdata}"
     exit $WARNING
 fi
 echo "OK - ${libelle} : aucun redémarrage nécessaire, noyau ${noyau_courant}, ${jours_uptime} jour(s) d'activité | ${perfdata}"

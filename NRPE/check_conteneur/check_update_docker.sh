@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_update_docker.sh
 # Description : Vérifie l'ancienneté de l'image Docker d'un conteneur
-# Date        : 2026-05-13
-# Version     : 2.0
+# Date        : 2026-12-22
+# Version     : 2.1
 # Usage       : ./check_update_docker.sh -n <conteneur> [-w <warn_days>] [-c <crit_days>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -74,13 +74,13 @@ done
 [[ -z "${conteneur:-}" ]] && { echo "UNKNOWN - Nom du conteneur manquant (-n)"; exit $UNKNOWN; }
 
 # ── Récupération de l'ID de l'image ───────────────────────────────────────
-IMAGE_ID=$(docker inspect --format '{{.Image}}' "$conteneur" 2>/dev/null)
+IMAGE_ID=$(timeout 15 docker inspect --format '{{.Image}}' "$conteneur" 2>/dev/null)
 if [[ -z "$IMAGE_ID" ]]; then
     echo "UNKNOWN - Conteneur $conteneur introuvable"
     exit $UNKNOWN
 fi
 
-IMAGE_DATE=$(docker inspect --format '{{.Created}}' "$IMAGE_ID" 2>/dev/null | cut -dT -f1)
+IMAGE_DATE=$(timeout 15 docker inspect --format '{{.Created}}' "$IMAGE_ID" 2>/dev/null | cut -dT -f1)
 if [[ -z "$IMAGE_DATE" ]]; then
     echo "UNKNOWN - Impossible de récupérer la date de l'image pour $conteneur"
     exit $UNKNOWN

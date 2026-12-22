@@ -9,8 +9,8 @@
 #               [-m <minutes>] [-w <warn_echecs>] [-c <crit_echecs>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.1
-# DATE        : 2026-10-09
+# VERSION     : 1.2
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -225,11 +225,11 @@ SENSIBLES=$(( SUSPECTS + USURPATION + SECRETS + MOTDEPASSE + COMPTES_CREES ))
 PERFDATA="'echecs_connexion'=${NB_ECHECS};${WARN};${CRIT};0 'ip_distinctes'=${NB_IPS} 'evenements_sensibles'=${SENSIBLES} 'requetes_suspectes'=${SUSPECTS} 'usurpations'=${USURPATION} 'exceptions'=${EXCEPTIONS} 'connexions_reussies'=${CONNEXIONS} 'sante'=1"
 
 ALERTES=""
-[[ "${USURPATION}"    -gt 0 ]] && ALERTES="${ALERTES}${USURPATION} usurpation(s) d'identité ; "
-[[ "${SUSPECTS}"      -gt 0 ]] && ALERTES="${ALERTES}${SUSPECTS} requête(s) suspecte(s) ; "
-[[ "${SECRETS}"       -gt 0 ]] && ALERTES="${ALERTES}${SECRETS} accès à des secrets ; "
-[[ "${COMPTES_CREES}" -gt 0 ]] && ALERTES="${ALERTES}${COMPTES_CREES} compte(s)/groupe(s) créé(s) ; "
-[[ "${MOTDEPASSE}"    -gt 0 ]] && ALERTES="${ALERTES}${MOTDEPASSE} mot(s) de passe modifié(s) ; "
+[[ "${USURPATION}"    -gt 0 ]] && ALERTES="${ALERTES}${USURPATION} usurpation(s) d'identité / "
+[[ "${SUSPECTS}"      -gt 0 ]] && ALERTES="${ALERTES}${SUSPECTS} requête(s) suspecte(s) / "
+[[ "${SECRETS}"       -gt 0 ]] && ALERTES="${ALERTES}${SECRETS} accès à des secrets / "
+[[ "${COMPTES_CREES}" -gt 0 ]] && ALERTES="${ALERTES}${COMPTES_CREES} compte(s)/groupe(s) créé(s) / "
+[[ "${MOTDEPASSE}"    -gt 0 ]] && ALERTES="${ALERTES}${MOTDEPASSE} mot(s) de passe modifié(s) / "
 
 # Exprime les fenêtres en jours ou en heures selon leur durée, plus lisible
 lisible() {
@@ -242,7 +242,7 @@ F_COURTE=$(lisible "${FENETRE_ADMIN}")
 
 # Usurpation et requête suspecte sont anormales par nature : pas de seuil.
 if [[ "${USURPATION}" -gt 0 ]] || [[ "${SUSPECTS}" -gt 0 ]]; then
-    echo "$(echo "CRITICAL - Intrusion possible sur ${F_LONGUE} : ${ALERTES%; }" | cut -c1-300) | ${PERFDATA}"
+    echo "$(echo "CRITICAL - Intrusion possible sur ${F_LONGUE} : ${ALERTES% / }" | cut -c1-300) | ${PERFDATA}"
     exit $CRITICAL
 fi
 
@@ -253,7 +253,7 @@ elif [[ "${NB_ECHECS}" -ge "${WARN}" ]]; then
     echo "$(echo "WARNING - ${NB_ECHECS} échec(s) de connexion sur ${F_LONGUE} depuis ${NB_IPS} IP (${LISTE_IPS}) sur : ${COMPTES}" | cut -c1-300) | ${PERFDATA}"
     exit $WARNING
 elif [[ -n "${ALERTES}" ]]; then
-    echo "$(echo "WARNING - Action d'administration sur ${F_COURTE} : ${ALERTES%; } - à confirmer si ce n'est pas vous" | cut -c1-300) | ${PERFDATA}"
+    echo "$(echo "WARNING - Action d'administration sur ${F_COURTE} : ${ALERTES% / } - à confirmer si ce n'est pas vous" | cut -c1-300) | ${PERFDATA}"
     exit $WARNING
 elif [[ "${EXCEPTIONS}" -gt 0 ]]; then
     echo "WARNING - ${EXCEPTIONS} exception(s) de politique ou de configuration sur ${F_COURTE} | ${PERFDATA}"

@@ -7,8 +7,8 @@
 # Description : Exploite le dernier rapport de rkhunter ou chkrootkit sans
 #               relancer d'analyse : alertes en cours, fraîcheur du rapport et
 #               dérive de la base d'empreintes
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_rootkit.sh [-m <alertes|fraicheur>] [-o <outil>]
 #               [-f <journal>] [-j <jours>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -108,11 +108,11 @@ if [[ "$outil" == "rkhunter" ]]; then
     derniere=$(timeout "$delai" awk '/Running Rootkit Hunter/ { derniere = NR } END { print derniere+0 }' "$journal")
     contenu=$(tail -n +"${derniere:-1}" "$journal")
     alertes=$(echo "$contenu" | grep -cE '\[ Warning \]')
-    detail=$(echo "$contenu" | grep -E '\[ Warning \]' | head -3 | sed 's/^\[[^]]*\] *//' | paste -sd' ; ' - | cut -c1-150)
+    detail=$(echo "$contenu" | grep -E '\[ Warning \]' | head -3 | sed 's/^\[[^]]*\] *//' | awk '{ printf "%s%s", (NR > 1 ? " / " : ""), $0 }' | cut -c1-150)
 else
     contenu=$(cat "$journal")
     alertes=$(echo "$contenu" | grep -ciE 'INFECTED|Vulnerable but disabled')
-    detail=$(echo "$contenu" | grep -iE 'INFECTED' | head -3 | paste -sd' ; ' - | cut -c1-150)
+    detail=$(echo "$contenu" | grep -iE 'INFECTED' | head -3 | awk '{ printf "%s%s", (NR > 1 ? " / " : ""), $0 }' | cut -c1-150)
 fi
 
 perfdata="'alertes'=${alertes};${seuil_warning};${seuil_critical};0 'age_rapport'=${age_jours}j;;;0"

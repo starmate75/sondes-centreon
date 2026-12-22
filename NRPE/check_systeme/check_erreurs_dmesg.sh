@@ -2,11 +2,11 @@
 # =============================================================================
 # NOM         : check_erreurs_dmesg.sh
 # DESCRIPTION : Détecte les nouvelles erreurs kernel dans dmesg depuis la dernière vérification
-# USAGE       : check_erreurs_dmesg.sh [-k <pattern_ignore>] [-w <nb_err>] [-c <nb_err>] [-t <timeout>]
+# USAGE       : check_erreurs_dmesg.sh [-k <pattern_ignore>] [-m <heures>] [-w <nb_err>] [-c <nb_err>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # INITIALISATION :
 #   Option -i : réinitialise le cache (efface les erreurs déjà vues)
@@ -51,6 +51,9 @@
 #   %monitoring ALL=(root) NOPASSWD: /bin/mkdir -p /var/cache/centreon
 #   %monitoring ALL=(root) NOPASSWD: /bin/chown * /var/cache/centreon
 #
+#   Requis quand kernel.dmesg_restrict = 1 (défaut Debian et Ubuntu), sinon UNKNOWN :
+#   %monitoring ALL=(root) NOPASSWD: /usr/bin/dmesg --level\=err\,crit\,alert\,emerg
+#
 #   sudo chmod 440 /etc/sudoers.d/monitoring-plugins-custom
 # =============================================================================
 
@@ -65,14 +68,16 @@ TIMEOUT=30
 WARN_ERREURS=1
 CRIT_ERREURS=5
 PATTERNS_IGNORE=""
+HEURES=24
 REINIT=0
 CACHE_DIR="/var/cache/centreon"
 CACHE_FILE="${CACHE_DIR}/dmesg.cache"
 
 # Affiche l'aide
 usage() {
-    echo "Usage: $(basename "$0") [-k <pattern_ignore>] [-w <nb_err>] [-c <nb_err>] [-t <timeout>] [-i]"
+    echo "Usage: $(basename "$0") [-k <pattern_ignore>] [-m <heures>] [-w <nb_err>] [-c <nb_err>] [-t <timeout>] [-i]"
     echo "  -k  Patterns à ignorer (faux positifs, séparés par virgule)"
+    echo "  -m  Durée en heures pendant laquelle une nouvelle erreur reste signalée (défaut: ${HEURES})"
     echo "  -w  Seuil WARNING nombre de nouvelles erreurs (défaut: ${WARN_ERREURS})"
     echo "  -c  Seuil CRITICAL nombre de nouvelles erreurs (défaut: ${CRIT_ERREURS})"
     echo "  -t  Timeout en secondes (défaut: ${TIMEOUT})"
@@ -82,9 +87,10 @@ usage() {
 }
 
 # Analyse des arguments
-while getopts "k:w:c:t:ih" opt; do
+while getopts "k:m:w:c:t:ih" opt; do
     case "${opt}" in
         k) PATTERNS_IGNORE="${OPTARG}" ;;
+        m) HEURES="${OPTARG}" ;;
         w) WARN_ERREURS="${OPTARG}" ;;
         c) CRIT_ERREURS="${OPTARG}" ;;
         t) TIMEOUT="${OPTARG}" ;;
@@ -93,6 +99,11 @@ while getopts "k:w:c:t:ih" opt; do
         *) echo "UNKNOWN - Option invalide : ${OPTARG}"; exit "${UNKNOWN}" ;;
     esac
 done
+
+if ! [[ "${HEURES}" =~ ^[0-9]+$ && "${WARN_ERREURS}" =~ ^[0-9]+$ && "${CRIT_ERREURS}" =~ ^[0-9]+$ ]]; then
+    echo "UNKNOWN - Durée (-m) et seuils (-w, -c) doivent être des entiers positifs"
+    exit "${UNKNOWN}"
+fi
 
 # Vérification des droits sur le répertoire de cache
 if [[ ! -d "${CACHE_DIR}" ]]; then
@@ -118,75 +129,68 @@ if [[ ${REINIT} -eq 1 ]]; then
     exit "${OK}"
 fi
 
-# Récupérer les erreurs dmesg actuelles
-erreurs_dmesg=$(timeout "${TIMEOUT}" dmesg --level=err,crit,alert,emerg 2>/dev/null)
-
-if [[ $? -ne 0 ]]; then
-    # Essayer sans --level (noyaux plus anciens)
-    erreurs_dmesg=$(timeout "${TIMEOUT}" dmesg 2>/dev/null | grep -iE "\berr\b|\berror\b|critical|alert|emerg" || true)
+# Récupérer les erreurs dmesg actuelles, par sudo si le noyau en réserve la lecture
+if ! erreurs_dmesg=$(timeout "${TIMEOUT}" dmesg --level=err,crit,alert,emerg 2>/dev/null) &&
+   ! erreurs_dmesg=$(timeout "${TIMEOUT}" sudo -n /usr/bin/dmesg --level=err,crit,alert,emerg 2>/dev/null); then
+    echo "UNKNOWN - Lecture de dmesg refusée : droit sudo manquant (voir CONFIGURATION SUDO dans la sonde)"
+    exit "${UNKNOWN}"
 fi
 
-# Premier lancement : créer le cache avec l'état actuel
-if [[ ! -f "${CACHE_FILE}" ]]; then
-    echo "${erreurs_dmesg}" > "${CACHE_FILE}" 2>/dev/null || true
-    nb_total=$(echo "${erreurs_dmesg}" | grep -c . || echo "0")
+maintenant=$(date +%s)
+demarrage=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)
+
+# Le cache garde, sous l'identifiant du démarrage, l'heure de première détection
+# de chaque erreur : l'alerte tient ainsi HEURES au lieu de s'effacer au contrôle
+# suivant, avant même la confirmation du moteur
+ecrire_cache() {
+    if ! printf '#demarrage %s\n%s' "${demarrage}" "${1:+$1$'\n'}" > "${CACHE_FILE}" 2>/dev/null; then
+        echo "UNKNOWN - Écriture impossible dans ${CACHE_FILE}"
+        exit "${UNKNOWN}"
+    fi
+}
+
+entete=""
+[[ -r "${CACHE_FILE}" ]] && read -r entete < "${CACHE_FILE}"
+
+# Premier lancement, ou cache d'un format antérieur : mémoriser l'état actuel
+if [[ "${entete}" != "#demarrage "* ]]; then
+    ecrire_cache "$(sed '/^$/d; s/^/0 /' <<< "${erreurs_dmesg}")"
+    nb_total=$(grep -c . <<< "${erreurs_dmesg}")
     echo "OK - Initialisation du cache dmesg (${nb_total} erreurs existantes mémorisées) | nouvelles_erreurs=0;${WARN_ERREURS};${CRIT_ERREURS} oom_events=0"
     exit "${OK}"
 fi
 
-# Lire le cache précédent
-cache_precedent=$(cat "${CACHE_FILE}" 2>/dev/null || echo "")
+# Après un redémarrage, les horodatages repartent de zéro : seules les erreurs au
+# libellé inconnu du démarrage précédent sont nouvelles
+meme_demarrage=0
+[[ "${entete}" == "#demarrage ${demarrage}" ]] && meme_demarrage=1
+suivi=$(awk -v maintenant="${maintenant}" -v meme="${meme_demarrage}" '
+    function cle(ligne) { if (!meme) sub(/^\[[^]]*\] */, "", ligne); return ligne }
+    NR == FNR { if (FNR > 1) { vu = $1; sub(/^[0-9]+ /, ""); connu[cle($0)] = vu } next }
+    NF        { c = cle($0); print ((c in connu) ? connu[c] : maintenant) " " $0 }
+' "${CACHE_FILE}" - <<< "${erreurs_dmesg}")
+ecrire_cache "${suivi}"
 
-# Trouver les nouvelles erreurs (présentes maintenant mais pas dans le cache)
-nouvelles_erreurs=""
-while IFS= read -r ligne; do
-    [[ -z "${ligne}" ]] && continue
-    if ! grep -qF "${ligne}" "${CACHE_FILE}" 2>/dev/null; then
-        nouvelles_erreurs="${nouvelles_erreurs}${ligne}\n"
-    fi
-done <<< "${erreurs_dmesg}"
+nouvelles_erreurs=$(awk -v limite="$((maintenant - HEURES * 3600))" '$1 > limite { sub(/^[0-9]+ /, ""); print }' <<< "${suivi}")
 
-# Filtrer les patterns ignorés
+# Filtrer les patterns ignorés (liste séparée par des virgules)
 if [[ -n "${PATTERNS_IGNORE}" ]]; then
-    # Construire le pattern grep à partir de la liste séparée par virgules
-    pattern_grep=$(echo "${PATTERNS_IGNORE}" | tr ',' '|')
-    nouvelles_filtrees=""
-    while IFS= read -r ligne; do
-        [[ -z "${ligne}" ]] && continue
-        if ! echo "${ligne}" | grep -qiE "${pattern_grep}"; then
-            nouvelles_filtrees="${nouvelles_filtrees}${ligne}\n"
-        fi
-    done < <(printf "%b" "${nouvelles_erreurs}")
-    nouvelles_erreurs="${nouvelles_filtrees}"
+    nouvelles_erreurs=$(grep -viE "${PATTERNS_IGNORE//,/|}" <<< "${nouvelles_erreurs}")
 fi
 
-# Compter les nouvelles erreurs
-nb_nouvelles=0
-if [[ -n "${nouvelles_erreurs}" ]]; then
-    nb_nouvelles=$(printf "%b" "${nouvelles_erreurs}" | grep -c . || echo "0")
-fi
-
-# Compter les événements OOM
-oom_events=0
-if [[ -n "${nouvelles_erreurs}" ]]; then
-    oom_events=$(printf "%b" "${nouvelles_erreurs}" | grep -c -iE "out of memory|oom.killer|killed process" || echo "0")
-fi
-
-# Mettre à jour le cache avec l'état actuel
-echo "${erreurs_dmesg}" > "${CACHE_FILE}" 2>/dev/null || true
+nb_nouvelles=$(grep -c . <<< "${nouvelles_erreurs}")
+oom_events=$(grep -ciE "out of memory|oom.killer|killed process" <<< "${nouvelles_erreurs}")
+dernier=$(tail -1 <<< "${nouvelles_erreurs}" | tr '|' '/' | cut -c1-80)
 
 # Perfdata
 perfdata="nouvelles_erreurs=${nb_nouvelles};${WARN_ERREURS};${CRIT_ERREURS} oom_events=${oom_events}"
 
 # Évaluation des seuils
 if [[ ${nb_nouvelles} -ge ${CRIT_ERREURS} ]]; then
-    # Extraire le dernier message d'erreur pour le résumé
-    dernier=$(printf "%b" "${nouvelles_erreurs}" | tail -1 | cut -c1-80)
-    echo "CRITICAL - ${nb_nouvelles} nouvelle(s) erreur(s) kernel dont ${oom_events} OOM. Dernière : ${dernier} | ${perfdata}"
+    echo "CRITICAL - ${nb_nouvelles} nouvelle(s) erreur(s) kernel en ${HEURES} h dont ${oom_events} OOM. Dernière : ${dernier} | ${perfdata}"
     exit "${CRITICAL}"
 elif [[ ${nb_nouvelles} -ge ${WARN_ERREURS} ]]; then
-    dernier=$(printf "%b" "${nouvelles_erreurs}" | tail -1 | cut -c1-80)
-    echo "WARNING - ${nb_nouvelles} nouvelle(s) erreur(s) kernel. Dernière : ${dernier} | ${perfdata}"
+    echo "WARNING - ${nb_nouvelles} nouvelle(s) erreur(s) kernel en ${HEURES} h. Dernière : ${dernier} | ${perfdata}"
     exit "${WARNING}"
 else
     echo "OK - Aucune nouvelle erreur kernel dans dmesg | ${perfdata}"

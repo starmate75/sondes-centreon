@@ -8,8 +8,8 @@
 #               PostgreSQL et empêche VACUUM de nettoyer : session ou
 #               transaction ouverte, transaction préparée (2PC) orpheline,
 #               slot de réplication, standby en hot_standby_feedback
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_postgres_horizon_xmin.sh <hote> [-p <port>] [-d <base>]
 #               [-C <credentials>] [-w <xid>] [-c <xid>] [-P <minutes>]
 #               [-t <timeout>] [-h]
@@ -127,6 +127,7 @@ requete() {
 
 # Sort en CRITICAL avec la première ligne d'erreur de psql
 echec_connexion() {
+    [[ -z "$1" ]] && set -- "aucune réponse dans le délai imparti"
     echo "CRITICAL - PostgreSQL ${hote}:${port} : $(head -1 <<< "$1" | sed -E 's/^(psql: )?(error: )?//' | cut -c1-150)"
     exit $CRITICAL
 }
@@ -159,6 +160,7 @@ SELECT 'standby', age(backend_xmin), format('standby %s (hot_standby_feedback)',
 ORDER BY 2 DESC"
 
 resultat=$(requete "$base" "$sql") || echec_connexion "$resultat"
+[[ -n "$resultat" ]] || { echo "UNKNOWN - PostgreSQL ${hote}:${port} : réponse vide"; exit $UNKNOWN; }
 
 etat=$OK
 problemes=()

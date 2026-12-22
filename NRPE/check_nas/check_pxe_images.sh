@@ -9,8 +9,8 @@
 #               [-e <familles_exclues>] [-w <heures>] [-c <heures>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-09-29
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -98,7 +98,7 @@ done
 [[ -z "${NAS}" ]] && { echo "UNKNOWN - Hôte manquant (-N)"; exit $UNKNOWN; }
 [[ "${WARN}" =~ ^[0-9]+$ && "${CRIT}" =~ ^[0-9]+$ ]] || { echo "UNKNOWN - Seuils numériques attendus (-w/-c)"; exit $UNKNOWN; }
 
-ETAT=$(ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
+ETAT=$(timeout 45 ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
     -p "${PORT_SSH}" "${USER_SSH}@${NAS}" pxe-images 2>/dev/null)
 
 [[ -z "${ETAT}" ]] && { echo "UNKNOWN - État des images introuvable sur ${NAS} (collecteur ou maj_images.sh jamais passé ?)"; exit $UNKNOWN; }

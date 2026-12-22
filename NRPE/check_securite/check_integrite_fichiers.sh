@@ -5,8 +5,8 @@
 # USAGE       : check_integrite_fichiers.sh [-f <fichier>] [-i] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # INITIALISATION :
 #   Premier lancement sans base de référence : la base est créée automatiquement
@@ -206,7 +206,7 @@ perfdata="'fichiers_ok'=${nb_ok} 'fichiers_modifies'=${nb_modifies}"
 
 # Évaluation du résultat
 if [[ "${nb_modifies}" -gt 0 ]]; then
-    liste_ko=$(IFS=', '; echo "${details_ko[*]}")
+    liste_ko=$(printf '%s, ' "${details_ko[@]}" | sed 's/, $//')
     echo "CRITICAL - ${nb_modifies} fichier(s) modifié(s) détecté(s) : ${liste_ko} | ${perfdata}"
     exit "${CRITICAL}"
 else

@@ -11,8 +11,8 @@
 # USAGE       : check_defender.ps1 [-Warning <jours>] [-Critical <jours>]
 #               [-Heures <n>] [-ExigerActif]
 # AUTEUR      : Développé avec amour par Romain Joire
-# VERSION     : 1.0
-# DATE        : 2026-12-21
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # Contrôles :
 #   - service antivirus ou protection en temps réel désactivé → CRITICAL
@@ -54,10 +54,10 @@ param(
 Set-StrictMode -Version 2.0
 [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
 
-$OK       = 0
-$WARNING  = 1
-$CRITICAL = 2
-$UNKNOWN  = 3
+$ETAT_OK       = 0
+$ETAT_WARNING  = 1
+$ETAT_CRITICAL = 2
+$ETAT_INCONNU  = 3
 
 # Ecrit la sortie au format Nagios puis termine avec le code correspondant
 function Write-Sortie {
@@ -83,9 +83,9 @@ try {
 } catch {
     $tiers = Get-AntivirusTiers
     if ($tiers -ne '' -and -not $ExigerActif) {
-        Write-Sortie -Code $OK -Ligne "OK - Defender absent ou arrete, antivirus tiers actif : $tiers"
+        Write-Sortie -Code $ETAT_OK -Ligne "OK - Defender absent ou arrete, antivirus tiers actif : $tiers"
     }
-    Write-Sortie -Code $CRITICAL -Ligne ("CRITICAL - Defender injoignable et aucun antivirus tiers : {0}" -f $_.Exception.Message)
+    Write-Sortie -Code $ETAT_CRITICAL -Ligne ("CRITICAL - Defender injoignable et aucun antivirus tiers : {0}" -f $_.Exception.Message)
 }
 
 $mode = ''
@@ -97,10 +97,10 @@ if ($mode -match 'Passive|EDR Block' -and -not $ExigerActif) {
     $tiers = Get-AntivirusTiers
     $texte = "OK - Defender en mode passif ($mode), protection assuree par un antivirus tiers"
     if ($tiers -ne '') { $texte += " : $tiers" }
-    Write-Sortie -Code $OK -Ligne $texte -Perfdata $perfdata
+    Write-Sortie -Code $ETAT_OK -Ligne $texte -Perfdata $perfdata
 }
 
-$code = $OK
+$code = $ETAT_OK
 $problemes = @()
 $detail = @()
 # Eleve le code courant au niveau donne et memorise le probleme
@@ -110,15 +110,15 @@ function Add-Probleme {
     $script:problemes += $Texte
 }
 
-if ($mode -match 'Not running') { Add-Probleme $CRITICAL "Defender arrete (mode $mode)" }
-if (-not $statut.AMServiceEnabled) { Add-Probleme $CRITICAL 'service antimalware desactive' }
-if (-not $statut.AntivirusEnabled) { Add-Probleme $CRITICAL 'antivirus desactive' }
-if (-not $statut.RealTimeProtectionEnabled) { Add-Probleme $CRITICAL 'protection en temps reel desactivee' }
+if ($mode -match 'Not running') { Add-Probleme $ETAT_CRITICAL "Defender arrete (mode $mode)" }
+if (-not $statut.AMServiceEnabled) { Add-Probleme $ETAT_CRITICAL 'service antimalware desactive' }
+if (-not $statut.AntivirusEnabled) { Add-Probleme $ETAT_CRITICAL 'antivirus desactive' }
+if (-not $statut.RealTimeProtectionEnabled) { Add-Probleme $ETAT_CRITICAL 'protection en temps reel desactivee' }
 
 if ($age -ge $Critical) {
-    Add-Probleme $CRITICAL "signatures vieilles de $age jours"
+    Add-Probleme $ETAT_CRITICAL "signatures vieilles de $age jours"
 } elseif ($age -ge $Warning) {
-    Add-Probleme $WARNING "signatures vieilles de $age jours"
+    Add-Probleme $ETAT_WARNING "signatures vieilles de $age jours"
 }
 
 $actives = @(Get-MpThreat -ErrorAction SilentlyContinue | Where-Object { $_.IsActive })
@@ -127,14 +127,14 @@ $nonTraitees = @(Get-MpThreatDetection -ErrorAction SilentlyContinue |
     Where-Object { $_.InitialDetectionTime -ge $depuis -and -not $_.ActionSuccess })
 foreach ($m in $actives) { $detail += ('Menace active : {0}' -f $m.ThreatName) }
 foreach ($d in $nonTraitees) { $detail += ('Detection non remediee le {0:dd/MM HH:mm} : {1}' -f $d.InitialDetectionTime, (@($d.Resources) -join ' ')) }
-if ($actives.Count -gt 0) { Add-Probleme $CRITICAL "$($actives.Count) menace(s) active(s)" }
-if ($nonTraitees.Count -gt 0) { Add-Probleme $CRITICAL "$($nonTraitees.Count) detection(s) non remediee(s) en $Heures h" }
+if ($actives.Count -gt 0) { Add-Probleme $ETAT_CRITICAL "$($actives.Count) menace(s) active(s)" }
+if ($nonTraitees.Count -gt 0) { Add-Probleme $ETAT_CRITICAL "$($nonTraitees.Count) detection(s) non remediee(s) en $Heures h" }
 
 $perfdata += " 'menaces_actives'=$($actives.Count);;1;0 'detections_non_traitees'=$($nonTraitees.Count);;1;0"
 $detail += ('Signatures {0}, moteur {1}, mode {2}' -f $statut.AntivirusSignatureVersion, $statut.AMEngineVersion, $mode)
 
-if ($code -ne $OK) {
+if ($code -ne $ETAT_OK) {
     $etiquette = @{ 1 = 'WARNING'; 2 = 'CRITICAL' }[$code]
     Write-Sortie -Code $code -Ligne ('{0} - Defender : {1}' -f $etiquette, ($problemes -join ' / ')) -Perfdata $perfdata -Detail $detail
 }
-Write-Sortie -Code $OK -Ligne "OK - Defender actif, temps reel en service, signatures de $age jour(s), aucune menace" -Perfdata $perfdata -Detail $detail
+Write-Sortie -Code $ETAT_OK -Ligne "OK - Defender actif, temps reel en service, signatures de $age jour(s), aucune menace" -Perfdata $perfdata -Detail $detail

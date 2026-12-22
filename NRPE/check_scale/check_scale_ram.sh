@@ -10,8 +10,8 @@
 #               nœuds), car le champ "memUsagePercentage" renvoyé par l'API
 #               ne correspond PAS au pourcentage affiché dans l'interface
 #               web HC3.
-# Date        : 2026-07-23
-# Version     : 3.2
+# Date        : 2026-12-22
+# Version     : 3.3
 # Usage       : ./check_scale_ram.sh -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -157,10 +157,10 @@ if [[ -z "$moyenne_memoire" || "$moyenne_memoire" == "null" ]]; then
 fi
 pourcentage_memoire=$(printf "%.2f" "$moyenne_memoire")
 
-if (( $(echo "$pourcentage_memoire >= $seuil_critique" | bc -l) )); then
+if LC_ALL=C awk -v a="$pourcentage_memoire" -v b="$seuil_critique" 'BEGIN { exit !(a + 0 >= b + 0) }'; then
     echo "CRITICAL - RAM ${pourcentage_memoire}% sur ${ip_cluster} | 'memoire'=${pourcentage_memoire}%;${seuil_warning};${seuil_critique};0;100"
     exit $STATE_CRITICAL
-elif (( $(echo "$pourcentage_memoire >= $seuil_warning" | bc -l) )); then
+elif LC_ALL=C awk -v a="$pourcentage_memoire" -v b="$seuil_warning" 'BEGIN { exit !(a + 0 >= b + 0) }'; then
     echo "WARNING - RAM ${pourcentage_memoire}% sur ${ip_cluster} | 'memoire'=${pourcentage_memoire}%;${seuil_warning};${seuil_critique};0;100"
     exit $STATE_WARNING
 else

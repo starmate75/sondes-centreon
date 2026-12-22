@@ -5,8 +5,8 @@
 # USAGE       : check_utilisateurs.sh [-u <user>] [-m <max_sessions>] [-r] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.2
-# DATE        : 2026-05-19
+# VERSION     : 1.3
+# DATE        : 2026-12-22
 # =============================================================================
 # EXIT CODES  : 0=OK, 1=WARNING, 2=CRITICAL, 3=UNKNOWN
 # OPTIONS     :
@@ -201,7 +201,7 @@ elif [[ "${etat}" -eq "${OK}" ]]; then
         msg_principal="${nb_sessions} session(s) active(s) (${utilisateurs_connectes}) — ${msg_root}"
     fi
 else
-    msg_principal=$(IFS=', '; echo "${messages[*]}")
+    msg_principal=$(printf '%s, ' "${messages[@]}" | sed 's/, $//')
     msg_principal="${msg_principal} — ${nb_sessions} session(s) au total"
     if [[ -n "${utilisateurs_connectes}" ]]; then
         msg_principal="${msg_principal} (${utilisateurs_connectes})"

@@ -9,8 +9,8 @@
 #               d'approbation du compte machine (adcli testjoin ou kinit sur
 #               le keytab), et optionnellement la résolution d'un compte du
 #               domaine
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_integration_ad.sh [-d <domaine>] [-k <keytab>]
 #               [-u <compte_test>] [-l <libelle>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -94,7 +94,7 @@ done
 
 [[ $EUID -ne 0 ]] && { echo "UNKNOWN - ${libelle} : exécution root requise (sudo)"; exit $UNKNOWN; }
 
-if [[ "$(systemctl is-active sssd 2>/dev/null)" != "active" ]]; then
+if [[ "$(timeout 10 systemctl is-active sssd 2>/dev/null)" != "active" ]]; then
     echo "CRITICAL - ${libelle} : sssd inactif | 'sssd'=0;;;0;1 'en_ligne'=0;;;0;1 'approbation'=0;;;0;1"
     exit $CRITICAL
 fi

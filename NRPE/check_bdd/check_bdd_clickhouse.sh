@@ -9,8 +9,8 @@
 #               « Too many parts »), tables répliquées en lecture seule ou en
 #               retard, mutations bloquées et file d'envoi des tables
 #               Distributed
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_clickhouse.sh <ip> [-p <port>] [-S] [-k]
 #               [-C <credentials>] [-w <parts>] [-c <parts>] [-r <s>] [-R <s>]
 #               [-m <minutes>] [-t <timeout>] [-h]
@@ -175,6 +175,7 @@ sql() {
 appel "/ping" pong
 sql "SELECT version(), uptime()" infos
 read -r version uptime <<< "$infos"
+[[ "${uptime:-}" =~ ^[0-9]+$ ]] || { echo "UNKNOWN - ${prefixe} : réponse inattendue à une requête SQL ($(head -c 100 <<< "$infos" | tr '\n|' ' /'))"; exit $UNKNOWN; }
 
 sql "SELECT concat(database, '.', table, ' partition ', partition), count() FROM system.parts WHERE active GROUP BY database, table, partition ORDER BY 2 DESC LIMIT 1" parts
 sql "SELECT concat(database, '.', table), is_readonly, is_session_expired, absolute_delay, queue_size FROM system.replicas" replicas

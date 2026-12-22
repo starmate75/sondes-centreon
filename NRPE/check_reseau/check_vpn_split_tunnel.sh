@@ -8,8 +8,8 @@
 #               [-f <fichier_pac>] [-g <pays>] [-d <domaine>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-07-27
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -115,7 +115,7 @@ IP_TUNNEL=$(curl -s --socks5-hostname "${PROXY}" -4 -m "${TIMEOUT}" \
 IP_LOCALE=$(curl -s -4 -m 8 https://ipv4.icanhazip.com 2>/dev/null | tr -d '\r\n')
 
 # --- 3. État du service et du fichier PAC ------------------------------------
-ETAT_SERVICE=$(systemctl is-active "${SERVICE}" 2>/dev/null)
+ETAT_SERVICE=$(timeout 10 systemctl is-active "${SERVICE}" 2>/dev/null)
 PAC_OK=1
 if [[ ! -r "${FICHIER_PAC}" ]]; then
     PAC_OK=0

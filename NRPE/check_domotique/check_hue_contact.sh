@@ -8,8 +8,8 @@
 # USAGE       : check_hue_contact.sh -H <bridge_ip> -T <token> [-i <id>] [-w <warn_bat>] [-c <crit_bat>] [-l] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.2
-# DATE        : 2026-05-19
+# VERSION     : 1.3
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -258,13 +258,13 @@ perfdata="'ouverts'=${nb_ouverts} 'total'=${nb_total}${perfdata}"
 # --- Construction du message ---
 case "${statut}" in
     "${CRITICAL}")
-        msg=$(IFS=', '; echo "${msgs_critical[*]}")
-        [[ ${#msgs_warning[@]} -gt 0 ]] && msg="${msg} / Attention : $(IFS=', '; echo "${msgs_warning[*]}")"
+        msg=$(printf '%s, ' "${msgs_critical[@]}" | sed 's/, $//')
+        [[ ${#msgs_warning[@]} -gt 0 ]] && msg="${msg} / Attention : $(printf '%s, ' "${msgs_warning[@]}" | sed 's/, $//')"
         echo "CRITICAL - ${msg} | ${perfdata}"
         exit "${CRITICAL}"
         ;;
     "${WARNING}")
-        msg=$(IFS=', '; echo "${msgs_warning[*]}")
+        msg=$(printf '%s, ' "${msgs_warning[@]}" | sed 's/, $//')
         [[ ${#msgs_ok[@]} -gt 0 ]] && msg="${msg} (${#msgs_ok[@]} capteur(s) OK)"
         echo "WARNING - ${msg} | ${perfdata}"
         exit "${WARNING}"

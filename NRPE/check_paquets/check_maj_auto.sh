@@ -13,8 +13,8 @@
 #               où la mise à jour a été reportée (batterie faible) d'un passage
 #               complet. Juste après un démarrage, le minuteur peut attendre
 #               jusqu'à une heure : pas d'alerte de retard pendant -g minutes.
-# Date        : 2026-10-07
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_maj_auto.sh [-u <unité>] [-f <témoin>] [-w <jours>] [-c <jours>] [-g <minutes>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -79,7 +79,7 @@ for valeur in "$seuil_warning" "$seuil_critique" "$grace"; do
 done
 
 # ── État systemd de l'unité ────────────────────────────────────────────────
-IFS=$'\n' read -r -d '' etat_charge resultat fin_texte <<< "$(systemctl show "$unite" -p LoadState --value; systemctl show "$unite" -p Result --value; systemctl show "$unite" -p ExecMainExitTimestamp --value)"
+IFS=$'\n' read -r -d '' etat_charge resultat fin_texte <<< "$(timeout 10 systemctl show "$unite" -p LoadState --value; timeout 10 systemctl show "$unite" -p Result --value; timeout 10 systemctl show "$unite" -p ExecMainExitTimestamp --value)"
 if [[ "$etat_charge" != "loaded" ]]; then
     echo "UNKNOWN - Unité ${unite} absente de ce poste (${etat_charge:-?})"
     exit $UNKNOWN

@@ -7,8 +7,8 @@
 # Description : Recense toutes les unités systemd en échec en un seul contrôle,
 #               plutôt que de surveiller chaque service séparément, et signale
 #               l'état de démarrage global du système
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_systemd_failed.sh [-m <unites|demarrage|degraded>]
 #               [-T <type>] [-E <regex_exclusion>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -87,10 +87,11 @@ arguments=(list-units --state=failed --no-legend --plain)
 sortie=$(timeout "$delai" systemctl "${arguments[@]}" 2>/dev/null)
 code=$?
 [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
+[[ $code -ne 0 ]] && { echo "UNKNOWN - ${libelle} : systemctl a échoué (code ${code})"; exit $UNKNOWN; }
 
 if [[ "$mode" == "demarrage" ]]; then
     # Les unités du démarrage se distinguent par leur ancienneté depuis le boot
-    sortie=$(timeout "$delai" systemctl list-units --state=failed --no-legend --plain 2>/dev/null)
+    sortie=$(timeout "$delai" systemctl list-units --state=failed --no-legend --plain 2>/dev/null) || { echo "UNKNOWN - ${libelle} : systemctl a échoué"; exit $UNKNOWN; }
 fi
 
 liste=""

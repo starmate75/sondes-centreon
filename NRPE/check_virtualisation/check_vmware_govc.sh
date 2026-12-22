@@ -5,8 +5,8 @@
 # USAGE       : check_vmware_govc.sh [-H <vsphere_host>] [-n <vm_name>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # CONFIGURATION : Créer le fichier de credentials avant utilisation
 #
@@ -201,7 +201,7 @@ perfdata="'vms_on'=${vms_on} 'vms_off'=${vms_off} 'vms_error'=${vms_error}"
 
 # Évaluation du résultat
 if [[ "${vms_error}" -gt 0 ]]; then
-    liste_ko=$(IFS=', '; echo "${vms_problemes[*]}")
+    liste_ko=$(printf '%s, ' "${vms_problemes[@]}" | sed 's/, $//')
     echo "WARNING - vSphere ${GOVC_URL} : ${vms_on} VM(s) allumée(s), ${vms_off} éteinte(s), ${vms_error} en erreur : ${liste_ko} | ${perfdata}"
     exit "${WARNING}"
 fi

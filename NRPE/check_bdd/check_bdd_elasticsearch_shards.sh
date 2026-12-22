@@ -9,8 +9,8 @@
 #               d'explication, occupation disque de chaque nœud par rapport
 #               aux seuils d'allocation, et index passés en lecture seule par
 #               le seuil d'inondation
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_elasticsearch_shards.sh <ip> [-p <port>] [-S] [-k]
 #               [-C <credentials>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -155,6 +155,7 @@ appel() {
 }
 
 appel "/_cluster/health" sante
+jq -e '.status and (.unassigned_shards != null)' <<< "$sante" &>/dev/null || { echo "UNKNOWN - ${prefixe} : réponse inattendue sur /_cluster/health"; exit $UNKNOWN; }
 appel "/_cat/allocation?format=json&bytes=b" allocation
 appel "/_cluster/settings?include_defaults=true&flat_settings=true" seuils
 appel "/_all/_settings/index.blocks.read_only_allow_delete,index.blocks.read_only?flat_settings=true" blocages
@@ -191,9 +192,9 @@ if (( total_na > 0 )); then
     # unassigned_primary_shards n'existe que depuis Elasticsearch 8.9 : le
     # statut rouge le remplace sur les versions antérieures et OpenSearch
     if (( primaires_na > 0 )) || [[ "$statut" == "red" ]]; then
-        signaler $CRITICAL "${total_na} shard(s) non alloué(s) dont des primaires (données indisponibles) ; ${raison}"
+        signaler $CRITICAL "${total_na} shard(s) non alloué(s) dont des primaires (données indisponibles) / ${raison}"
     else
-        signaler $WARNING "${total_na} réplica(s) non alloué(s) ; ${raison}"
+        signaler $WARNING "${total_na} réplica(s) non alloué(s) / ${raison}"
     fi
 fi
 

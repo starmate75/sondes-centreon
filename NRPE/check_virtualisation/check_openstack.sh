@@ -5,8 +5,8 @@
 # USAGE       : check_openstack.sh [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # CONFIGURATION : Créer le fichier de credentials avant utilisation
 #
@@ -59,7 +59,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 readonly CREDENTIALS_FILE="/etc/centreon/openstack_credentials.conf"
 
 TIMEOUT=30
@@ -91,6 +91,11 @@ fi
 
 source "${CREDENTIALS_FILE}"
 
+if ! command -v jq &>/dev/null; then
+    echo "UNKNOWN - Commande 'jq' introuvable"
+    exit $UNKNOWN
+fi
+
 if ! command -v openstack &>/dev/null; then
     echo "UNKNOWN - Commande 'openstack' introuvable (paquet python3-openstackclient requis)"
     exit $UNKNOWN
@@ -114,15 +119,13 @@ instances_json=$(timeout "${TIMEOUT}" openstack server list --all-projects \
     exit $CRITICAL
 }
 
-instances_active=0
-instances_error=0
-instances_stopped=0
-
-if command -v jq &>/dev/null && [[ -n "${instances_json}" ]]; then
-    instances_active=$(echo "${instances_json}" | jq -r '[.[] | select(.Status == "ACTIVE")] | length' 2>/dev/null) || instances_active=0
-    instances_error=$(echo "${instances_json}" | jq -r '[.[] | select(.Status == "ERROR")] | length' 2>/dev/null) || instances_error=0
-    instances_stopped=$(echo "${instances_json}" | jq -r '[.[] | select(.Status == "SHUTOFF")] | length' 2>/dev/null) || instances_stopped=0
+if ! jq -e 'type == "array"' <<< "${instances_json}" &>/dev/null; then
+    echo "UNKNOWN - Réponse inattendue de 'openstack server list'"
+    exit $UNKNOWN
 fi
+instances_active=$(jq -r '[.[] | select(.Status == "ACTIVE")] | length' <<< "${instances_json}")
+instances_error=$(jq -r '[.[] | select(.Status == "ERROR")] | length' <<< "${instances_json}")
+instances_stopped=$(jq -r '[.[] | select(.Status == "SHUTOFF")] | length' <<< "${instances_json}")
 
 # Quotas vCPU
 quota_output=$(timeout "${TIMEOUT}" openstack quota show -f json 2>/dev/null) || quota_output=""
@@ -135,6 +138,7 @@ if command -v jq &>/dev/null && [[ -n "${quota_output}" ]]; then
         -f value -c VCPUs 2>/dev/null | awk '{print $1}') || vcpu_used=0
 fi
 
+vcpu_used=${vcpu_used:-0}
 perfdata="'instances_active'=${instances_active} 'instances_error'=${instances_error} 'vcpu_used'=${vcpu_used} 'vcpu_total'=${vcpu_total}"
 
 if (( instances_error > 0 )); then

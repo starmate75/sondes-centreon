@@ -7,8 +7,8 @@
 # Description : Vérifie que les minuteries systemd font leur travail : dernière
 #               exécution trop ancienne, service associé en échec et minuteries
 #               attendues absentes
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_systemd_timers.sh [-m <fraicheur|echecs|presence>]
 #               [-n <minuterie>] [-H <heures>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -33,11 +33,12 @@ afficher_aide() {
 Usage: $(basename "$0") [options]
 
   -m  Mode :
-        fraicheur minuteries dont l'échéance prévue est dépassée (défaut)
+        fraicheur minuteries calendaires dont une exécution attendue a été
+                  manquée, ou dont le service est resté bloqué (défaut)
         echecs    minuteries dont le service associé est en échec
         presence  vérifie qu'une minuterie précise est active (-n obligatoire)
   -n  Nom de la minuterie ciblée
-  -H  Tolérance en heures au-delà de l'échéance prévue (défaut 6)
+  -H  Tolérance en heures au-delà de l'exécution attendue (défaut 6)
   -w  Seuil warning (défaut 1)
   -c  Seuil critical (défaut 1)
   -l  Libellé affiché dans la sortie
@@ -66,11 +67,11 @@ if [[ "$mode" == "presence" ]]; then
     [[ "$minuterie" != *.timer ]] && minuterie="${minuterie}.timer"
     etat=$(timeout "$delai" systemctl is-active "$minuterie" 2>/dev/null)
     if [[ "$etat" == "active" ]]; then
-        prochaine=$(systemctl show "$minuterie" -p NextElapseUSecRealtime --value 2>/dev/null)
+        prochaine=$(timeout 10 systemctl show "$minuterie" -p NextElapseUSecRealtime --value 2>/dev/null)
         echo "OK - ${libelle} : ${minuterie} active | 'active'=1;;;0;1"
         exit $OK
     fi
-    if ! systemctl list-unit-files 2>/dev/null | grep -q "^${minuterie}"; then
+    if ! timeout 10 systemctl list-unit-files 2>/dev/null | grep -q "^${minuterie}"; then
         echo "CRITICAL - ${libelle} : ${minuterie} n'existe pas | 'active'=0;;;0;1"
         exit $CRITICAL
     fi
@@ -92,7 +93,7 @@ if [[ "$mode" == "echecs" ]]; then
         [[ -n "$minuterie" && "$unite" != *"$minuterie"* ]] && continue
         total=$((total + 1))
         service="${unite%.timer}.service"
-        etat=$(systemctl is-failed "$service" 2>/dev/null)
+        etat=$(timeout 10 systemctl is-failed "$service" 2>/dev/null)
         [[ "$etat" == "failed" ]] && en_echec+="${service} "
     done <<< "$sortie"
 
@@ -109,7 +110,28 @@ fi
 
 [[ "$mode" != "fraicheur" ]] && { echo "UNKNOWN - Mode inconnu : ${mode} (fraicheur, echecs, presence)"; exit $UNKNOWN; }
 
-total=0; en_retard=""
+[[ "$heures" =~ ^[0-9]+$ ]] || { echo "UNKNOWN - Tolérance invalide (-H) : ${heures}"; exit $UNKNOWN; }
+if ! LC_ALL=C timeout "$delai" systemd-analyze calendar --base-time=2026-01-01 daily >/dev/null 2>&1; then
+    echo "UNKNOWN - ${libelle} : systemd-analyze calendar --base-time indisponible (systemd 246 ou plus requis)"
+    exit $UNKNOWN
+fi
+
+# Première échéance qui suit l'instant $1 (époque), toutes expressions
+# OnCalendar de la minuterie $2 confondues ; vide si elle n'en a aucune
+echeance_suivante() {
+    local expression date_echeance epoque retenue=""
+    while IFS= read -r expression; do
+        [[ -z "$expression" ]] && continue
+        date_echeance=$(LC_ALL=C timeout "$delai" systemd-analyze calendar --base-time="@$1" "$expression" 2>/dev/null \
+                        | sed -nE 's/^ *Next elapse: *(.+)$/\1/p' | head -1)
+        epoque=$(LC_ALL=C date -d "$date_echeance" +%s 2>/dev/null) || continue
+        [[ -z "$date_echeance" ]] && continue
+        [[ -z "$retenue" || "$epoque" -lt "$retenue" ]] && retenue=$epoque
+    done < <(sed -nE 's/^TimersCalendar=\{ OnCalendar=(.*) ; next_elapse=.*$/\1/p' <<< "$2")
+    echo "$retenue"
+}
+
+total=0; controlees=0; en_retard=""
 maintenant=$(date +%s)
 while IFS= read -r ligne; do
     [[ -z "$ligne" ]] && continue
@@ -118,28 +140,40 @@ while IFS= read -r ligne; do
     [[ -n "$minuterie" && "$unite" != *"$minuterie"* ]] && continue
     total=$((total + 1))
 
-    # Comparer la dernière exécution à un seuil fixe ferait passer pour en retard
-    # toute minuterie hebdomadaire ou mensuelle : c'est l'échéance PRÉVUE qui fait foi
-    prochaine=$(systemctl show "$unite" -p NextElapseUSecRealtime --value 2>/dev/null)
-    if [[ -z "$prochaine" || "$prochaine" == "n/a" || "$prochaine" == "0" ]]; then
-        # Sans échéance calendaire, la minuterie est monotone (relative au démarrage)
-        continue
-    fi
-    echeance=$(date -d "$prochaine" +%s 2>/dev/null)
+    # NextElapse d'une minuterie active est toujours dans le futur : le comparer à
+    # maintenant ne détecte rien. L'exécution attendue est celle qui suit le dernier
+    # déclenchement, ou l'activation si la machine était éteinte entre-temps
+    proprietes=$(LC_ALL=C timeout "$delai" systemctl show "$unite" -p ActiveState,ActiveEnterTimestamp,LastTriggerUSec,TimersCalendar,RandomizedDelayUSec 2>/dev/null)
+    grep -q '^ActiveState=active$' <<< "$proprietes" || continue
+    reference=0
+    for propriete in LastTriggerUSec ActiveEnterTimestamp; do
+        valeur=$(sed -n "s/^${propriete}=//p" <<< "$proprietes")
+        [[ -z "$valeur" || "$valeur" == "n/a" ]] && continue
+        instant=$(LC_ALL=C date -d "$valeur" +%s 2>/dev/null) || continue
+        [[ "$instant" -gt "$reference" ]] && reference=$instant
+    done
+    [[ "$reference" -eq 0 ]] && continue
+
+    echeance=$(echeance_suivante "$reference" "$proprietes")
+    # Sans expression calendaire, la minuterie est monotone (relative au démarrage)
     [[ -z "$echeance" ]] && continue
-    retard=$(( (maintenant - echeance) / 3600 ))
-    [[ "$retard" -ge "$heures" ]] && en_retard+="${unite}(${retard}h de retard) "
+    # Délai aléatoire (« 1h 40min », « infinity »…) toléré en plus de -H
+    alea=$(sed -n 's/^RandomizedDelayUSec=//p' <<< "$proprietes")
+    alea=$(LC_ALL=C systemd-analyze timespan "${alea:-0}" 2>/dev/null | sed -nE 's/^ *μs: *([0-9]+)$/\1/p')
+    controlees=$((controlees + 1))
+    retard=$((maintenant - echeance - ${alea:-0} / 1000000))
+    [[ "$retard" -ge $((heures * 3600)) ]] && en_retard+="${unite}($((retard / 3600))h_de_retard) "
 done <<< "$sortie"
 
 nombre=$(echo "$en_retard" | wc -w)
-perfdata="'minuteries_en_retard'=${nombre};${seuil_warning};${seuil_critical};0 'minuteries'=${total};;;0"
+perfdata="'minuteries_en_retard'=${nombre};${seuil_warning};${seuil_critical};0 'minuteries'=${total};;;0 'minuteries_calendaires'=${controlees};;;0"
 
 if [[ "$nombre" -ge "$seuil_critical" ]]; then
-    echo "CRITICAL - ${libelle} : ${nombre}/${total} minuterie(s) au-delà de leur échéance — $(echo "$en_retard" | cut -c1-150)| ${perfdata}"
+    echo "CRITICAL - ${libelle} : ${nombre}/${total} minuterie(s) n'ayant pas tourné à l'heure — $(echo "$en_retard" | cut -c1-150)| ${perfdata}"
     exit $CRITICAL
 elif [[ "$nombre" -ge "$seuil_warning" ]]; then
-    echo "WARNING - ${libelle} : ${nombre}/${total} minuterie(s) au-delà de leur échéance — $(echo "$en_retard" | cut -c1-150)| ${perfdata}"
+    echo "WARNING - ${libelle} : ${nombre}/${total} minuterie(s) n'ayant pas tourné à l'heure — $(echo "$en_retard" | cut -c1-150)| ${perfdata}"
     exit $WARNING
 fi
-echo "OK - ${libelle} : ${total} minuterie(s), toutes dans les temps | ${perfdata}"
+echo "OK - ${libelle} : ${total} minuterie(s) dont ${controlees} calendaire(s), toutes à l'heure | ${perfdata}"
 exit $OK

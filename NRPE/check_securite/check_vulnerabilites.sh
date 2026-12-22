@@ -7,8 +7,8 @@
 # Description : Compte les vulnérabilités connues restant à corriger sur la
 #               machine, par criticité, en s'appuyant sur l'outillage de la
 #               distribution (debsecan, dnf updateinfo, apt security)
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_vulnerabilites.sh [-m <critiques|toutes|correctifs>]
 #               [-s <suite>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -25,7 +25,7 @@ suite=""
 seuil_warning=""
 seuil_critical=""
 libelle="Vulnérabilités"
-delai=120
+delai=50
 
 afficher_aide() {
     cat <<AIDE
@@ -68,11 +68,11 @@ esac
 # Correctifs de sécurité en attente : le décompte se lit sur le gestionnaire de paquets
 if [[ "$mode" == "correctifs" ]]; then
     if command -v apt-get >/dev/null 2>&1; then
-        sortie=$(timeout "$delai" apt-get -s -o Debug::NoLocking=true upgrade 2>/dev/null)
+        sortie=$(timeout "$delai" apt-get -s -o Debug::NoLocking=true upgrade 2>/dev/null) || { echo "UNKNOWN - ${libelle} : apt-get -s upgrade a échoué"; exit $UNKNOWN; }
         nombre=$(echo "$sortie" | grep -ciE '^Inst .*(security|Security)')
         detail=$(echo "$sortie" | grep -iE '^Inst .*(security|Security)' | awk '{print $2}' | head -8 | paste -sd' ' -)
     elif command -v dnf >/dev/null 2>&1; then
-        sortie=$(timeout "$delai" dnf -q updateinfo list --security 2>/dev/null)
+        sortie=$(timeout "$delai" dnf -C -q updateinfo list --security 2>/dev/null) || { echo "UNKNOWN - ${libelle} : dnf updateinfo a échoué (cache absent ?)"; exit $UNKNOWN; }
         nombre=$(echo "$sortie" | grep -c .)
         [[ -z "$sortie" ]] && nombre=0
         detail=$(echo "$sortie" | awk '{print $3}' | head -8 | paste -sd' ' -)
@@ -100,13 +100,14 @@ if command -v debsecan >/dev/null 2>&1; then
         exit $UNKNOWN
     fi
     [[ $code -eq 124 ]] && { echo "UNKNOWN - ${libelle} : debsecan interrompu après ${delai}s"; exit $UNKNOWN; }
+    [[ $code -ne 0 ]] && { echo "UNKNOWN - ${libelle} : debsecan a échoué ($(echo "$sortie" | tail -1 | cut -c1-120))"; exit $UNKNOWN; }
 
     total=$(echo "$sortie" | grep -cE '^CVE-')
     # debsecan marque « (remotely exploitable, high urgency) » les failles les plus graves
     critiques=$(echo "$sortie" | grep -ciE 'high urgency|remotely exploitable')
     exemples=$(echo "$sortie" | grep -E '^CVE-' | head -5 | awk '{print $1}' | paste -sd' ' -)
 elif command -v dnf >/dev/null 2>&1; then
-    sortie=$(timeout "$delai" dnf -q updateinfo list --security 2>/dev/null)
+    sortie=$(timeout "$delai" dnf -C -q updateinfo list --security 2>/dev/null) || { echo "UNKNOWN - ${libelle} : dnf updateinfo a échoué (cache absent ?)"; exit $UNKNOWN; }
     total=$(echo "$sortie" | grep -c .)
     [[ -z "$sortie" ]] && total=0
     critiques=$(echo "$sortie" | grep -ciE 'critical|important')

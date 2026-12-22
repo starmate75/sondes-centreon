@@ -5,8 +5,8 @@
 # USAGE       : check_lvm.sh [-v <vg_name>] [-w <warn_gb>] [-c <crit_gb>] [-z] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.3
-# DATE        : 2026-05-19
+# VERSION     : 1.4
+# DATE        : 2026-12-22
 # =============================================================================
 # CONFIGURATION SUDO (requis pour l'utilisateur centreon) :
 #
@@ -67,7 +67,7 @@ CRITICAL=2
 UNKNOWN=3
 
 # Valeurs par défaut
-TIMEOUT=30
+TIMEOUT=15
 VG_NAME=""
 WARN_GB=10
 CRIT_GB=5
@@ -105,7 +105,7 @@ if [[ ${WARN_GB} -le ${CRIT_GB} ]]; then
 fi
 
 # Vérifier si vgs est disponible
-if ! vgs --version &>/dev/null 2>&1; then
+if ! timeout 10 vgs --version &>/dev/null 2>&1; then
     echo "UNKNOWN - Commande 'vgs' introuvable. LVM est-il installé ?"
     exit "${UNKNOWN}"
 fi
@@ -156,17 +156,19 @@ while IFS= read -r ligne; do
     vg_libre_b=$(echo "${ligne}" | awk '{print $3}')
 
     if ! [[ "${vg_taille_b}" =~ ^[0-9]+$ ]] || ! [[ "${vg_libre_b}" =~ ^[0-9]+$ ]]; then
-        messages+=("VG ${vg_nom} : données invalides")
+        messages+=("VG ${vg_nom} : données illisibles")
+        [[ ${etat_global} -eq ${OK} ]] && etat_global="${UNKNOWN}"
         continue
     fi
 
     if [[ ${vg_taille_b} -eq 0 ]]; then
         messages+=("VG ${vg_nom} : taille nulle")
+        [[ ${etat_global} -eq ${OK} ]] && etat_global="${UNKNOWN}"
         continue
     fi
 
-    vg_libre_gb=$(echo "scale=2; ${vg_libre_b} / 1073741824" | bc 2>/dev/null || echo "0")
-    vg_taille_gb=$(echo "scale=2; ${vg_taille_b} / 1073741824" | bc 2>/dev/null || echo "0")
+    vg_libre_gb=$(LC_ALL=C awk -v o="${vg_libre_b}" 'BEGIN { printf "%.2f", o / 1073741824 }')
+    vg_taille_gb=$(LC_ALL=C awk -v o="${vg_taille_b}" 'BEGIN { printf "%.2f", o / 1073741824 }')
     vg_libre_mb=$(( vg_libre_b / 1048576 ))
 
     perfdata_parts+=("'${vg_nom}_libre_gb'=${vg_libre_gb}gb;${WARN_GB};${CRIT_GB};0;${vg_taille_gb}")
@@ -178,7 +180,7 @@ while IFS= read -r ligne; do
         etat_global="${CRITICAL}"
     elif [[ ${vg_libre_mb} -lt ${warn_mb} ]]; then
         messages+=("WARNING VG ${vg_nom} : ${vg_libre_gb}GB libres / ${vg_taille_gb}GB")
-        if [[ ${etat_global} -lt ${WARNING} ]]; then
+        if [[ ${etat_global} -ne ${CRITICAL} ]]; then
             etat_global="${WARNING}"
         fi
     else
@@ -196,7 +198,7 @@ fi
 perfdata=$(printf "%s " "${perfdata_parts[@]}")
 perfdata="${perfdata% }"
 
-message_joint=$(IFS=", "; echo "${messages[*]}")
+message_joint=$(printf '%s, ' "${messages[@]}" | sed 's/, $//')
 
 case "${etat_global}" in
     "${CRITICAL}")
@@ -206,6 +208,10 @@ case "${etat_global}" in
     "${WARNING}")
         echo "WARNING - Espace LVM faible : ${message_joint} | ${perfdata}"
         exit "${WARNING}"
+        ;;
+    "${UNKNOWN}")
+        echo "UNKNOWN - LVM : ${message_joint} | ${perfdata}"
+        exit "${UNKNOWN}"
         ;;
     *)
         echo "OK - Espace LVM suffisant : ${message_joint} | ${perfdata}"

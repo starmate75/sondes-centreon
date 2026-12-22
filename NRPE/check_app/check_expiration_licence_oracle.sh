@@ -5,8 +5,8 @@
 # USAGE       : check_expiration_licence_oracle.sh [-w <jours_warn>] [-c <jours_crit>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-22
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -101,25 +101,21 @@ evaluer_expiration() {
     fi
 }
 
-lm_output=$(lmutil lmstat -a 2>/dev/null) || {
+lm_output=$(LC_ALL=C timeout 30 lmutil lmstat -a 2>/dev/null) || {
     echo "UNKNOWN - Impossible d'interroger lmutil"
     exit $UNKNOWN
 }
 
-# Cherche la date d'expiration la plus proche dans la sortie lmstat
-date_exp=$(echo "${lm_output}" | grep -oE '[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}' | \
-    sort | head -1) || true
+# Date d'expiration la plus proche : chaque date est convertie avant d'être comparée,
+# un tri du texte placerait 01/15/2028 avant 12/31/2026. FlexLM écrit « 31-dec-2027 »
+# ou MM/JJ/AAAA ; « 1-jan-0 » (licence permanente) n'a pas quatre chiffres d'année
+date_exp_iso=$(grep -oiE '\b([0-9]{1,2}/[0-9]{1,2}/[0-9]{4}|[0-9]{1,2}-[a-z]{3}-[0-9]{4})\b' <<< "${lm_output}" \
+    | while IFS= read -r date_exp; do LC_ALL=C date -d "${date_exp}" +%Y-%m-%d 2>/dev/null; done | sort | head -1)
 
-if [[ -z "${date_exp}" ]]; then
-    echo "UNKNOWN - Impossible de détecter une date d'expiration via lmutil | 'jours_restants'=0;${WARN};${CRIT};;"
+if [[ -z "${date_exp_iso}" ]]; then
+    echo "UNKNOWN - Impossible de détecter une date d'expiration via lmutil"
     exit $UNKNOWN
 fi
-
-# Convertit MM/DD/YYYY → YYYY-MM-DD
-date_exp_iso=$(date -d "${date_exp}" +%Y-%m-%d 2>/dev/null) || {
-    echo "UNKNOWN - Format de date Oracle non reconnu : ${date_exp}"
-    exit $UNKNOWN
-}
 
 jours=$(jours_avant_expiration "${date_exp_iso}")
 evaluer_expiration "${jours}" "Oracle FlexLM, date=${date_exp_iso}"

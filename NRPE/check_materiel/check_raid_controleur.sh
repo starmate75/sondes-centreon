@@ -7,8 +7,8 @@
 # Description : Interroge un contrôleur RAID matériel (storcli, perccli, megacli,
 #               arcconf) depuis le serveur : état des grappes, disques en panne,
 #               batterie de cache et reconstruction en cours
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_raid_controleur.sh -m <grappes|disques|batterie|reconstruction>
 #               [-b <binaire>] [-C <controleur>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -236,8 +236,10 @@ case "$famille" in
         verifier_droits "$sortie"
         case "$mode" in
             grappes)
-                total=$(echo "$sortie" | grep -c 'Logical Device number')
-                degradees=$(echo "$sortie" | grep -ciE 'Status of Logical Device *: *(Degraded|Failed)')
+                total=$(echo "$sortie" | grep -ci 'Logical Device number')
+                [[ "$total" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucune grappe trouvée"; exit $UNKNOWN; }
+                optimales=$(echo "$sortie" | grep -ciE 'Status of Logical Device *: *Optimal')
+                degradees=$((total - optimales))
                 perfdata="'grappes_degradees'=${degradees};1;1;0 'grappes'=${total};;;0"
                 [[ "$degradees" -gt 0 ]] && { echo "CRITICAL - ${libelle} : ${degradees}/${total} grappe(s) dégradée(s) | ${perfdata}"; exit $CRITICAL; }
                 echo "OK - ${libelle} : ${total} grappe(s), toutes optimales | ${perfdata}"
@@ -245,6 +247,7 @@ case "$famille" in
                 ;;
             disques)
                 total=$(echo "$sortie" | grep -c 'Device #')
+                [[ "$total" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun disque trouvé"; exit $UNKNOWN; }
                 en_defaut=$(echo "$sortie" | grep -ciE 'State *: *(Failed|Missing)')
                 perfdata="'disques_en_defaut'=${en_defaut};1;1;0 'disques'=${total};;;0"
                 [[ "$en_defaut" -gt 0 ]] && { echo "CRITICAL - ${libelle} : ${en_defaut}/${total} disque(s) en défaut | ${perfdata}"; exit $CRITICAL; }

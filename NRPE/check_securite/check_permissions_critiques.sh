@@ -5,8 +5,8 @@
 # USAGE       : check_permissions_critiques.sh [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -199,7 +199,7 @@ perfdata="'fichiers_ko'=${nb_ko}"
 
 # Évaluation du résultat
 if [[ "${nb_ko}" -gt 0 ]]; then
-    liste_ko=$(IFS=', '; echo "${details_ko[*]}")
+    liste_ko=$(printf '%s, ' "${details_ko[@]}" | sed 's/, $//')
     echo "CRITICAL - ${nb_ko} fichier(s) avec permissions trop permissives : ${liste_ko} | ${perfdata}"
     exit "${CRITICAL}"
 else

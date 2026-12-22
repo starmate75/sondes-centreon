@@ -11,8 +11,8 @@
 #               [-Regroupement emplacement|fichier] [-MaxDetail <n>] [-MaxOctets <n>]
 #               [-Cache <fichier>] [-Collecte] [-CacheMax <min>]
 # AUTEUR      : Développé avec amour par Romain Joire
-# VERSION     : 1.4
-# DATE        : 2026-09-02
+# VERSION     : 1.5
+# DATE        : 2026-12-22
 # =============================================================================
 # Deux états seulement : OK tant qu'aucun fichier ne dépasse -Age, CRITICAL dès
 # qu'un seul le dépasse. Pas de WARNING : un fichier non consommé est un défaut
@@ -76,9 +76,9 @@ Set-StrictMode -Version 2.0
 [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
 
 # Codes retour Nagios
-$OK       = 0
-$CRITICAL = 2
-$UNKNOWN  = 3
+$ETAT_OK       = 0
+$ETAT_CRITICAL = 2
+$ETAT_INCONNU  = 3
 
 # Les lignes de sortie restent sans accent : elles traversent la console
 # Windows puis NRPE, dont les pages de code ne concordent pas toujours.
@@ -147,7 +147,7 @@ function Invoke-Scan {
     $racine = (Split-Path -Path $racine -Parent).TrimEnd('\')
 
     if (-not (Test-Path -LiteralPath $racine)) {
-        Write-Sortie -Code $UNKNOWN -Ligne "UNKNOWN - Chemin racine introuvable : $racine"
+        Write-Sortie -Code $ETAT_INCONNU -Ligne "UNKNOWN - Chemin racine introuvable : $racine"
     }
 
     # Position des segments variables du masque, nom de fichier exclu : ce sont
@@ -158,7 +158,7 @@ function Invoke-Scan {
         if ($segMasque[$i].IndexOfAny([char[]]('*', '?')) -ge 0) { $indices += $i }
     }
 
-    Get-ChildItem -Path $Chemin -File -ErrorAction SilentlyContinue |
+    Get-ChildItem -Path $Chemin -File -ErrorAction SilentlyContinue -ErrorVariable refus |
         ForEach-Object {
             $total++
             $ageFichier = ($debut - $_.LastWriteTime).TotalHours
@@ -208,6 +208,13 @@ function Invoke-Scan {
 
     $detail = @(Limit-Detail -Lignes $detail)
 
+    # Un masque sans correspondance n'est pas une erreur ; un dossier refuse ou
+    # une coupure du partage, si : son contenu n'a pas ete controle
+    $illisibles = @($refus | Where-Object { $_.CategoryInfo.Category -ne 'ObjectNotFound' })
+    if ($illisibles.Count -gt 0) {
+        $detail = @("Dossier illisible : $($illisibles[0].Exception.Message)") + $detail
+    }
+
     return @{
         Total          = $total
         NbVieux        = $nbVieux
@@ -215,6 +222,7 @@ function Invoke-Scan {
         PlusVieux      = $(if ($cleVieux -ne '') { "$cleVieux / $nomVieux" } else { '' })
         NbEmplacements = $nbEmplacements
         Detail         = $detail
+        Illisibles     = $illisibles.Count
         Duree          = ((Get-Date) - $debut).TotalSeconds
     }
 }
@@ -230,18 +238,24 @@ function Build-Resultat {
     if ($Bilan.NbVieux -gt 0) {
         $ligne = "CRITICAL - {0} fichier(s) de plus de {1}h sur {2} emplacement(s) - plus ancien: {3} ({4}) - {5} fichier(s) presents" -f `
                  $Bilan.NbVieux, $Age, $Bilan.NbEmplacements, $Bilan.PlusVieux, (Format-Age $Bilan.AgeMax), $Bilan.Total
-        return @{ Code = $CRITICAL; Ligne = $ligne; Perfdata = $perfdata }
+        return @{ Code = $ETAT_CRITICAL; Ligne = $ligne; Perfdata = $perfdata }
+    }
+
+    if ($Bilan.Illisibles -gt 0) {
+        $ligne = "UNKNOWN - {0} dossier(s) illisible(s) par {1}, controle incomplet - {2} fichier(s) presents" -f `
+                 $Bilan.Illisibles, [Environment]::UserName, $Bilan.Total
+        return @{ Code = $ETAT_INCONNU; Ligne = $ligne; Perfdata = $perfdata }
     }
 
     $ligne = "OK - Aucun fichier de plus de {0}h - {1} fichier(s) presents, plus ancien {2}, scan {3:F1}s" -f `
              $Age, $Bilan.Total, (Format-Age $Bilan.AgeMax), $Bilan.Duree
-    return @{ Code = $OK; Ligne = $ligne; Perfdata = $perfdata }
+    return @{ Code = $ETAT_OK; Ligne = $ligne; Perfdata = $perfdata }
 }
 
 # --- Mode collecte : scan complet, resultat depose dans le fichier de cache ---
 if ($Collecte) {
     if ($Cache -eq '') {
-        Write-Sortie -Code $UNKNOWN -Ligne 'UNKNOWN - Mode -Collecte sans -Cache'
+        Write-Sortie -Code $ETAT_INCONNU -Ligne 'UNKNOWN - Mode -Collecte sans -Cache'
     }
 
     $bilan    = Invoke-Scan
@@ -256,23 +270,23 @@ if ($Collecte) {
     Set-Content -LiteralPath $Cache -Value $contenu -Encoding ASCII
 
     Write-Output "OK - Collecte effectuee : $Cache"
-    exit $OK
+    exit $ETAT_OK
 }
 
 # --- Mode lecture de cache : la sonde ne fait que relire le dernier scan ---
 if ($Cache -ne '') {
     if (-not (Test-Path -LiteralPath $Cache)) {
-        Write-Sortie -Code $UNKNOWN -Ligne "UNKNOWN - Cache absent : $Cache"
+        Write-Sortie -Code $ETAT_INCONNU -Ligne "UNKNOWN - Cache absent : $Cache"
     }
 
     $ageCache = ((Get-Date) - (Get-Item -LiteralPath $Cache).LastWriteTime).TotalMinutes
     if ($ageCache -gt $CacheMax) {
-        Write-Sortie -Code $UNKNOWN -Ligne ("UNKNOWN - Cache perime : {0:F0}min (max {1}min) - la tache planifiee ne tourne plus" -f $ageCache, $CacheMax)
+        Write-Sortie -Code $ETAT_INCONNU -Ligne ("UNKNOWN - Cache perime : {0:F0}min (max {1}min) - la tache planifiee ne tourne plus" -f $ageCache, $CacheMax)
     }
 
     $lignes = @(Get-Content -LiteralPath $Cache)
     if ($lignes.Count -lt 2) {
-        Write-Sortie -Code $UNKNOWN -Ligne "UNKNOWN - Cache illisible : $Cache"
+        Write-Sortie -Code $ETAT_INCONNU -Ligne "UNKNOWN - Cache illisible : $Cache"
     }
 
     foreach ($l in $lignes[1..($lignes.Count - 1)]) { Write-Output $l }

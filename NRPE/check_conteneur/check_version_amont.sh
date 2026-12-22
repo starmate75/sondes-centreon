@@ -9,8 +9,8 @@
 #               [-S <port_ssh>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.1
-# DATE        : 2026-10-09
+# VERSION     : 1.2
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -144,7 +144,7 @@ normaliser() {
         | sed -e 's|^refs/tags/||' -e 's|^version/||' -e 's|^release-||' -e 's|^v||'
 }
 
-ETAT=$(ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
+ETAT=$(timeout 25 ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
     -p "${PORT_SSH}" "${USER_SSH}@${NAS}" versions 2>/dev/null)
 
 [[ -z "${ETAT}" ]] && { echo "UNKNOWN - Collecteur injoignable sur ${NAS} (clé SSH verrouillée absente ?)"; exit $UNKNOWN; }

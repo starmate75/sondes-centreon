@@ -12,8 +12,8 @@
 #               [-Exclure <regex>] [-AvecMicrosoft] [-Critical]
 #               [-ManqueesWarning <n>]
 # AUTEUR      : Développé avec amour par Romain Joire
-# VERSION     : 1.0
-# DATE        : 2026-12-21
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # Une tâche planifiée qui échoue ne laisse aucune trace visible : pas de
 # fenêtre, pas d'alerte, juste un code dans la colonne « Résultat de la
@@ -59,10 +59,10 @@ param(
 Set-StrictMode -Version 2.0
 [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
 
-$OK       = 0
-$WARNING  = 1
-$CRITICAL = 2
-$UNKNOWN  = 3
+$ETAT_OK       = 0
+$ETAT_WARNING  = 1
+$ETAT_CRITICAL = 2
+$ETAT_INCONNU  = 3
 
 # Codes de resultat qui ne sont pas des echecs (cf. en-tete)
 # En UInt32 comme LastTaskResult : 0x800710E0 ne tient pas dans un Int32
@@ -82,7 +82,7 @@ function Write-Sortie {
 try {
     $taches = @(Get-ScheduledTask -TaskPath "$($Dossier.TrimEnd('\'))\*" -ErrorAction Stop | Where-Object { $_.State -ne 'Disabled' })
 } catch {
-    Write-Sortie -Code $UNKNOWN -Ligne ("UNKNOWN - Lecture des taches planifiees impossible : {0}" -f $_.Exception.Message)
+    Write-Sortie -Code $ETAT_INCONNU -Ligne ("UNKNOWN - Lecture des taches planifiees impossible : {0}" -f $_.Exception.Message)
 }
 if (-not $AvecMicrosoft) { $taches = @($taches | Where-Object { $_.TaskPath -notlike '\Microsoft\*' }) }
 if ($Exclure -ne '') { $taches = @($taches | Where-Object { ($_.TaskPath + $_.TaskName) -notmatch $Exclure }) }
@@ -101,9 +101,9 @@ foreach ($t in $taches) {
     }
 }
 
-$niveau = $WARNING
+$niveau = $ETAT_WARNING
 $etiquette = 'WARNING'
-if ($Critical) { $niveau = $CRITICAL; $etiquette = 'CRITICAL' }
+if ($Critical) { $niveau = $ETAT_CRITICAL; $etiquette = 'CRITICAL' }
 
 $perfdata = "'taches_en_echec'=$($enEchec.Count);1;;0 'taches_manquees'=$($manquees.Count);$ManqueesWarning;;0 'taches'=$($taches.Count);;;0"
 $detail = @($enEchec) + @($manquees)
@@ -113,6 +113,6 @@ if ($enEchec.Count -gt 0) {
     Write-Sortie -Code $niveau -Ligne "$etiquette - $($enEchec.Count) tache(s) planifiee(s) en echec : $noms" -Perfdata $perfdata -Detail $detail
 }
 if ($manquees.Count -gt 0) {
-    Write-Sortie -Code $WARNING -Ligne "WARNING - $($manquees.Count) tache(s) planifiee(s) avec executions manquees" -Perfdata $perfdata -Detail $detail
+    Write-Sortie -Code $ETAT_WARNING -Ligne "WARNING - $($manquees.Count) tache(s) planifiee(s) avec executions manquees" -Perfdata $perfdata -Detail $detail
 }
-Write-Sortie -Code $OK -Ligne "OK - $($taches.Count) tache(s) planifiee(s) active(s), aucune en echec" -Perfdata $perfdata
+Write-Sortie -Code $ETAT_OK -Ligne "OK - $($taches.Count) tache(s) planifiee(s) active(s), aucune en echec" -Perfdata $perfdata

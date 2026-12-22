@@ -5,8 +5,8 @@
 # USAGE       : check_proxmox.sh [-H <host>] [-u <user>] [-p <password>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # CONFIGURATION : Créer le fichier de credentials avant utilisation
 #
@@ -209,7 +209,7 @@ perfdata="'nodes_online'=${nodes_online} 'vms_running'=${vms_running} 'vms_stopp
 
 # Évaluation du résultat
 if [[ "${nodes_offline}" -gt 0 ]]; then
-    liste_ko=$(IFS=', '; echo "${nodes_offline_list[*]}")
+    liste_ko=$(printf '%s, ' "${nodes_offline_list[@]}" | sed 's/, $//')
     echo "CRITICAL - ${nodes_offline} nœud(s) hors ligne : ${liste_ko} (${nodes_online} en ligne, ${vms_running} VMs actives) | ${perfdata}"
     exit "${CRITICAL}"
 fi

@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_hue_temperature.sh
 # Description : Vérifie les températures des capteurs Hue (plage crit-min/warn-min/warn-max/crit-max)
-# Date        : 2026-05-12
-# Version     : 4.4
+# Date        : 2026-12-22
+# Version     : 4.5
 # Usage       : ./check_hue_temperature.sh -H <bridge_ip> -T <api_token>
 #               [-i <sensor_id>]
 #               [--crit-min <val>] [--warn-min <val>]
@@ -118,8 +118,8 @@ fi
 
 # Vérification de la cohérence des seuils
 if [[ -n "$CRIT_MIN" && -n "$WARN_MIN" && -n "$WARN_MAX" && -n "$CRIT_MAX" ]]; then
-    COHERENT=$(echo "$CRIT_MIN < $WARN_MIN && $WARN_MIN < $WARN_MAX && $WARN_MAX < $CRIT_MAX" | bc)
-    if [[ "$COHERENT" -ne 1 ]]; then
+    if ! LC_ALL=C awk -v a="$CRIT_MIN" -v b="$WARN_MIN" -v c="$WARN_MAX" -v d="$CRIT_MAX" \
+         'BEGIN { exit !(a + 0 < b + 0 && b + 0 < c + 0 && c + 0 < d + 0) }'; then
         echo "UNKNOWN - Seuils incohérents : crit-min(${CRIT_MIN}) < warn-min(${WARN_MIN}) < warn-max(${WARN_MAX}) < crit-max(${CRIT_MAX}) requis"
         exit $STATE_UNKNOWN
     fi
@@ -154,7 +154,7 @@ if [[ $CURL_EXIT -ne 0 ]]; then
     exit $STATE_UNKNOWN
 fi
 
-if ! echo "$RESPONSE" | jq empty 2>/dev/null; then
+if ! echo "$RESPONSE" | jq -e . &>/dev/null; then
     echo "UNKNOWN - Réponse invalide du bridge Hue (JSON malformé)"
     exit $STATE_UNKNOWN
 fi
@@ -206,7 +206,7 @@ if $LIST_MODE; then
         HUE_NAME=$(echo "$SENSOR" | jq -r '.hue_name')
         MAC=$(echo "$SENSOR"      | jq -r '.mac')
         TEMP_RAW=$(echo "$SENSOR" | jq -r '.temp_raw')
-        TEMP_C=$(echo "scale=1; $TEMP_RAW / 100" | bc 2>/dev/null || echo "N/A")
+        TEMP_C=$(LC_ALL=C awk -v t="$TEMP_RAW" 'BEGIN { if (t ~ /^-?[0-9]+$/) printf "%.1f", t / 100; else print "N/A" }')
         ROOM_NAME=$(grep -i "^${MAC}" "$TMP_MAC_MAP" | cut -f2 | head -1)
         [[ -z "$ROOM_NAME" ]] && ROOM_NAME="(non résolu)"
         printf "%-6s %-35s %-35s %s°C\n" "$ID" "$HUE_NAME" "$ROOM_NAME" "$TEMP_C"
@@ -246,7 +246,7 @@ while IFS= read -r encoded; do
         continue
     fi
 
-    TEMP_C=$(echo "scale=1; $TEMP_RAW / 100" | bc)
+    TEMP_C=$(LC_ALL=C awk -v t="$TEMP_RAW" 'BEGIN { printf "%.1f", t / 100 }')
 
     # Batterie faible
     BAT_INFO=""
@@ -257,18 +257,15 @@ while IFS= read -r encoded; do
 
     # Évaluation de la plage
     if [[ -n "$CRIT_MIN" && -n "$WARN_MIN" && -n "$WARN_MAX" && -n "$CRIT_MAX" ]]; then
-        CRIT_MIN_RAW=$(echo "$CRIT_MIN * 100" | bc)
-        WARN_MIN_RAW=$(echo "$WARN_MIN * 100" | bc)
-        WARN_MAX_RAW=$(echo "$WARN_MAX * 100" | bc)
-        CRIT_MAX_RAW=$(echo "$CRIT_MAX * 100" | bc)
+        # Le bridge exprime les températures en centièmes de degré
+        STATUS=$(LC_ALL=C awk -v t="$TEMP_RAW" -v cb="$CRIT_MIN" -v wb="$WARN_MIN" -v wh="$WARN_MAX" -v ch="$CRIT_MAX" 'BEGIN {
+            if (t >= wb * 100 && t <= wh * 100) print "OK"
+            else if (t >= cb * 100 && t <= ch * 100) print "WARNING"
+            else print "CRITICAL" }')
 
-        IN_OK=$(echo   "$TEMP_RAW >= $WARN_MIN_RAW && $TEMP_RAW <= $WARN_MAX_RAW" | bc)
-        IN_WARN=$(echo "$TEMP_RAW >= $CRIT_MIN_RAW && $TEMP_RAW <= $CRIT_MAX_RAW" | bc)
-
-        if [[ "$IN_OK" -eq 1 ]]; then
-            STATUS="OK"
-        elif [[ "$IN_WARN" -eq 1 ]]; then
-            STATUS="WARNING"
+        if [[ "$STATUS" == "OK" ]]; then
+            :
+        elif [[ "$STATUS" == "WARNING" ]]; then
             [[ $GLOBAL_STATE -lt $STATE_WARNING ]] && GLOBAL_STATE=$STATE_WARNING
         else
             STATUS="CRITICAL"

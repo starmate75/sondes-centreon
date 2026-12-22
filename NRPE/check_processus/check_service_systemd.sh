@@ -5,8 +5,8 @@
 # USAGE       : check_service_systemd.sh -s <service> [-r <max_restarts>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.1
-# DATE        : 2026-10-15
+# VERSION     : 1.2
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -100,8 +100,8 @@ start_timestamp=$(echo "${proprietes}" | grep '^ExecMainStartTimestamp=' | cut -
 # Vérification que le service est connu de systemd
 if [[ "${active_state}" == "inactive" && "${sub_state}" == "dead" ]]; then
     # Distinguer service inconnu d'un service simplement arrêté
-    if ! systemctl list-units --all --no-legend 2>/dev/null | grep -q "^  ${service}\.service"; then
-        if ! systemctl list-unit-files --no-legend 2>/dev/null | grep -q "^${service}\.service"; then
+    if ! timeout 10 systemctl list-units --all --no-legend 2>/dev/null | grep -q "^  ${service}\.service"; then
+        if ! timeout 10 systemctl list-unit-files --no-legend 2>/dev/null | grep -q "^${service}\.service"; then
             echo "UNKNOWN - Service '${service}' introuvable dans systemd"
             exit $UNKNOWN
         fi

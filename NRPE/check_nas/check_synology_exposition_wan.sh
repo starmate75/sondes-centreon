@@ -8,8 +8,8 @@
 #               filtré (geoip ou source restreinte) et que la politique DROP
 #               finale est en place. Surveille aussi les baux UPnP, dont la
 #               republication par DSM réécrit les règles du pare-feu.
-# Date        : 2026-09-30
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_synology_exposition_wan.sh -H <hote> [-p <ports>] [-U <baux>] [-I <ports_lan>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
@@ -104,7 +104,7 @@ done
 [[ "${ports_lan_seul}" == -* ]] && ports_lan_seul=""
 
 interroger() {
-    ssh -o ConnectTimeout="${timeout_ssh}" -o BatchMode=yes -o StrictHostKeyChecking=no \
+    timeout 45 ssh -o ConnectTimeout="${timeout_ssh}" -o BatchMode=yes -o StrictHostKeyChecking=no \
         -p "${port_ssh}" "${utilisateur}@${hote}" "$1" 2>/dev/null
 }
 
@@ -182,7 +182,7 @@ if [[ -n "${baux}" ]]; then
     done < <(printf '%s\n' "${baux}" | grep '^bail=')
 
     [[ ${#baux_inattendus[@]} -gt 0 ]] && \
-        avertissements+=("bail(s) UPnP non prévu(s) : $(IFS=', '; echo "${baux_inattendus[*]}") — DSM a republié, vérifier le filtrage geoip")
+        avertissements+=("bail(s) UPnP non prévu(s) : $(printf '%s, ' "${baux_inattendus[@]}" | sed 's/, $//') — DSM a republié, vérifier le filtrage geoip")
 fi
 
 # --- Services strictement locaux (-I) -------------------------------------------
@@ -212,7 +212,7 @@ if [[ -n "${ports_lan_seul}" ]]; then
         done
     done <<< "${regles}"
     [[ ${#exposes_lan[@]} -gt 0 ]] && \
-        anomalies+=("service réservé au LAN joignable depuis Internet : $(IFS=', '; echo "${exposes_lan[*]}")")
+        anomalies+=("service réservé au LAN joignable depuis Internet : $(printf '%s, ' "${exposes_lan[@]}" | sed 's/, $//')")
 fi
 
 # --- Verdict ------------------------------------------------------------------
@@ -221,12 +221,12 @@ nb_avertissements=${#avertissements[@]}
 perfdata="'regles_non_filtrees'=${nb_exposees};;1;0; 'baux_upnp'=${nb_baux};;;0; 'ports_couverts'=${nb_ports_couverts};;;0;"
 
 if [[ ${nb_anomalies} -gt 0 ]]; then
-    echo "CRITICAL - Exposition du NAS non maîtrisée : $(IFS='; '; echo "${anomalies[*]}") | ${perfdata}"
+    echo "CRITICAL - Exposition du NAS non maîtrisée : $(printf '%s / ' "${anomalies[@]}" | sed 's, / $,,') | ${perfdata}"
     exit $CRITICAL
 fi
 
 if [[ ${nb_avertissements} -gt 0 ]]; then
-    echo "WARNING - Exposition du NAS à vérifier : $(IFS='; '; echo "${avertissements[*]}") | ${perfdata}"
+    echo "WARNING - Exposition du NAS à vérifier : $(printf '%s / ' "${avertissements[@]}" | sed 's, / $,,') | ${perfdata}"
     exit $WARNING
 fi
 

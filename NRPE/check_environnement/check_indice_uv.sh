@@ -13,8 +13,8 @@
 #               deux jours, nuages compris.
 #               Requiert grib_get (paquet libeccodes-tools).
 #               Cache : /var/tmp/centreon_uv_<lat>_<lon> (par réseau, 3 h).
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_indice_uv.sh [-l <lat,lon>] [-w <indice>] [-c <indice>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -93,7 +93,8 @@ if [[ ! -s "$cache" || $(( $(date +%s) - $(stat -c %Y "$cache") )) -gt $DUREE_CA
     reseau=$(curl -s --max-time 20 -H "apikey: ${cle}" "$API" 2>/dev/null \
         | jq -r '[.links[]?.href | capture("referencetime=(?<r>[^&]+)").r] | last // empty' 2>/dev/null)
     if [[ -n "$reseau" ]]; then
-        grib=$(mktemp /var/tmp/centreon_uv_XXXXXX.grib)
+        grib=$(mktemp /var/tmp/centreon_uv_XXXXXX.grib) || { echo "UNKNOWN - Impossible d'écrire dans /var/tmp"; exit $UNKNOWN; }
+        trap 'rm -f "$grib" "${cache}.$$"' EXIT
         if curl -s --max-time "$timeout" -f -H "apikey: ${cle}" "${API}/productPHEALTH?referencetime=${reseau}&time=001H051H&format=grib2" -o "$grib" 2>/dev/null; then
             # dataDate + 1 jour de validité : le maximum journalier est daté du lendemain 00 UTC
             grib_get -l "${latitude},${longitude},1" -p shortName,validityDate "$grib" 2>/dev/null \

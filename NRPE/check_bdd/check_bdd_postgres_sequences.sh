@@ -8,8 +8,8 @@
 #               maximale, en tenant compte du type de la colonne qu'elles
 #               alimentent (une séquence bigint qui remplit une colonne
 #               integer s'épuise à 2^31)
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_postgres_sequences.sh <hote> [-p <port>] [-d <base>]
 #               [-b <base_unique>] [-C <credentials>] [-w <%>] [-c <%>]
 #               [-t <timeout>] [-h]
@@ -123,6 +123,7 @@ requete() {
 
 # Sort en CRITICAL avec la première ligne d'erreur de psql
 echec_connexion() {
+    [[ -z "$1" ]] && set -- "aucune réponse dans le délai imparti"
     echo "CRITICAL - PostgreSQL ${hote}:${port} : $(head -1 <<< "$1" | sed -E 's/^(psql: )?(error: )?//' | cut -c1-150)"
     exit $CRITICAL
 }
@@ -146,6 +147,7 @@ signaler() {
 }
 
 bases=$(lister_bases) || echec_connexion "$bases"
+[[ -n "$bases" ]] || { echo "UNKNOWN - PostgreSQL ${hote}:${port} : aucune base accessible"; exit $UNKNOWN; }
 
 # Limite effective : la plus petite de la séquence et du type de la colonne
 # propriétaire (pg_depend 'a' = OWNED BY, 'i' = colonne identity)

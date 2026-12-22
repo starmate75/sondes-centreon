@@ -8,8 +8,8 @@
 #               conteneur, par comparaison de digests avec le registre amont
 #               ou, pour une image construite localement, par comparaison du
 #               commit de build avec la branche amont du dépôt GitHub
-# Date        : 2026-10-09
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_maj_conteneur.sh -n <conteneur> [-m auto|registre|git]
 #               [-d <owner/repo>] [-b <branche>] [-r <clone>] [-w <n>] [-c <n>]
 #               [-s warning|critical] [-T <fichier_token>] [-t <timeout>]
@@ -199,14 +199,14 @@ appel_github() {
 }
 
 # ── Lecture de l'état local ────────────────────────────────────────────────
-etat=$(docker inspect --format '{{.State.Status}}' "$conteneur" 2>/dev/null) \
+etat=$(timeout 15 docker inspect --format '{{.State.Status}}' "$conteneur" 2>/dev/null) \
     || { echo "UNKNOWN - Conteneur $conteneur introuvable (droits docker ?)"; exit $UNKNOWN; }
 
-reference=$(docker inspect --format '{{.Config.Image}}' "$conteneur" 2>/dev/null)
-id_image=$(docker inspect --format '{{.Image}}' "$conteneur" 2>/dev/null)
-digest_local=$(docker image inspect "$id_image" --format '{{if .RepoDigests}}{{index .RepoDigests 0}}{{end}}' 2>/dev/null)
+reference=$(timeout 15 docker inspect --format '{{.Config.Image}}' "$conteneur" 2>/dev/null)
+id_image=$(timeout 15 docker inspect --format '{{.Image}}' "$conteneur" 2>/dev/null)
+digest_local=$(timeout 15 docker image inspect "$id_image" --format '{{if .RepoDigests}}{{index .RepoDigests 0}}{{end}}' 2>/dev/null)
 digest_local="${digest_local##*@}"
-revision=$(docker image inspect "$id_image" \
+revision=$(timeout 15 docker image inspect "$id_image" \
     --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' 2>/dev/null)
 [[ "$revision" == "<no value>" ]] && revision=""
 

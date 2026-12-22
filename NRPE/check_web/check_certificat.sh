@@ -7,8 +7,8 @@
 # Description : Vérifie la validité et la date d'expiration d'un certificat SSL,
 #               présenté par un service réseau (-H/-p) ou lu dans un fichier
 #               PEM local (-f, ex. certificat-autorité des agents Centreon).
-# Date        : 2026-10-11
-# Version     : 2.2
+# Date        : 2026-12-22
+# Version     : 2.3
 # Usage       : ./check_certificat.sh -H <host> [-p <port>] | -f <fichier.pem> [-w <warn_days>] [-c <crit_days>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -110,7 +110,7 @@ else
     # Une IP n'est pas un SNI valide (RFC 6066) : le serveur OTel de centengine le journalise en erreur
     sni=(-servername "$host")
     [[ "$host" =~ ^[0-9.]+$ || "$host" == *:* ]] && sni=()
-    EXPIRY_DATE=$(echo | openssl s_client "${sni[@]}" -connect "$host:$port" 2>/dev/null \
+    EXPIRY_DATE=$(echo | timeout 20 openssl s_client "${sni[@]}" -connect "$host:$port" 2>/dev/null \
         | openssl x509 -noout -enddate 2>/dev/null \
         | cut -d= -f2)
     if [[ -z "$EXPIRY_DATE" ]]; then

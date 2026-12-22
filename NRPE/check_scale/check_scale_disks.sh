@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_scale_disks.sh
 # Description : Supervise l'utilisation du stockage physique du cluster Scale Computing
-# Date        : 2026-05-13
-# Version     : 3.2
+# Date        : 2026-12-22
+# Version     : 3.3
 # Usage       : ./check_scale_disks.sh -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -175,10 +175,10 @@ disk_percent=$(echo "$disk_used_and_cap" | jq -r '
 ' 2>/dev/null)
 disk_percent=$(printf "%.2f" "$disk_percent")
 
-if (( $(echo "$disk_percent >= $seuil_critique" | bc -l) )); then
+if LC_ALL=C awk -v a="$disk_percent" -v b="$seuil_critique" 'BEGIN { exit !(a + 0 >= b + 0) }'; then
     echo "CRITICAL - Disque ${disk_percent}% utilisé sur ${ip_cluster} | 'disk'=${disk_percent}%;${seuil_warning};${seuil_critique};0;100"
     exit $STATE_CRITICAL
-elif (( $(echo "$disk_percent >= $seuil_warning" | bc -l) )); then
+elif LC_ALL=C awk -v a="$disk_percent" -v b="$seuil_warning" 'BEGIN { exit !(a + 0 >= b + 0) }'; then
     echo "WARNING - Disque ${disk_percent}% utilisé sur ${ip_cluster} | 'disk'=${disk_percent}%;${seuil_warning};${seuil_critique};0;100"
     exit $STATE_WARNING
 else

@@ -11,8 +11,8 @@
 #               WARNING). Signal de disponibilité pur, sans recouvrement avec
 #               les conditions/alertes (check_scale_fleet_conditions.sh) ni la
 #               capacité (check_scale_fleet_capacite.sh).
-# Date        : 2026-07-23
-# Version     : 1.3
+# Date        : 2026-12-22
+# Version     : 1.4
 # Usage       : ./check_scale_fleet_disponibilite.sh [-U <url>] [-A <min>] [-T <tag>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -133,7 +133,7 @@ while (( total < 0 )) || (( offset < total )); do
         exit $STATE_UNKNOWN
     fi
     lignes=$(echo "$reponse" | jq -r '
-        .items[] | [.name, .onlineStatus, (.lastCheckin // ""), (.tags // "")] | @tsv' 2>/dev/null)
+        .items[] | [.name, .onlineStatus, (.lastCheckin // ""), (.tags // "")] | map(tostring) | join("\u001f")' 2>/dev/null)
     [[ -n "$lignes" ]] && tous_clusters+="${lignes}"$'\n'
     (( total == 0 )) && break
     offset=$(( offset + limit ))
@@ -146,14 +146,14 @@ nb_off_aff=0; nb_stale_aff=0
 pire=$STATE_OK
 maintenant=$(date +%s)
 
-while IFS=$'\t' read -r nom online checkin tags; do
+while IFS=$'\x1f' read -r nom online checkin tags; do
     [[ -z "$nom" ]] && continue
     if [[ -n "$filtre_tag" && "$tags" != *"$filtre_tag"* ]]; then continue; fi
     (( nb_total++ ))
 
     if [[ "$online" != "online" ]]; then
         (( nb_offline++ )); pire=$STATE_CRITICAL
-        (( nb_off_aff < MAX_DETAIL )) && { detail_offline+="${nom}(${online}); "; (( nb_off_aff++ )); }
+        (( nb_off_aff < MAX_DETAIL )) && { detail_offline+="${nom}(${online}) / "; (( nb_off_aff++ )); }
         continue
     fi
     if [[ -n "$checkin" ]]; then
@@ -162,7 +162,7 @@ while IFS=$'\t' read -r nom online checkin tags; do
             age_min=$(( (maintenant - checkin_epoch) / 60 ))
             if (( age_min > age_max_min )); then
                 (( nb_stale++ )); (( pire < STATE_WARNING )) && pire=$STATE_WARNING
-                (( nb_stale_aff < MAX_DETAIL )) && { detail_stale+="${nom}(${age_min}min); "; (( nb_stale_aff++ )); }
+                (( nb_stale_aff < MAX_DETAIL )) && { detail_stale+="${nom}(${age_min}min) / "; (( nb_stale_aff++ )); }
             fi
         fi
     fi

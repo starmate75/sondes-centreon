@@ -5,8 +5,8 @@
 # USAGE       : check_images_docker.sh [-w <jours_warn>] [-c <jours_crit>] [-C <gb_disk_crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -151,7 +151,7 @@ fi
 
 # Vérification des images trop anciennes
 if [[ "${images_anciennes}" -gt 0 ]]; then
-    liste_anciennes=$(IFS=', '; echo "${messages_age[*]}")
+    liste_anciennes=$(printf '%s, ' "${messages_age[@]}" | sed 's/, $//')
     messages_finaux+=("${images_anciennes} image(s) ancienne(s) : ${liste_anciennes}")
 
     # Détermination du niveau d'alerte pour l'âge
@@ -172,14 +172,14 @@ fi
 # Formatage du message final
 if [[ "${#messages_finaux[@]}" -eq 0 ]]; then
     niveau="OK"
-    message="Docker : ${images_total} image(s), ${espace_gb} Go utilisés, aucune image ancienne"
+    message="OK - Docker : ${images_total} image(s), ${espace_gb} Go utilisés, aucune image ancienne"
 else
     case "${statut_final}" in
         "${CRITICAL}") niveau="CRITICAL" ;;
         "${WARNING}")  niveau="WARNING"  ;;
         *)             niveau="OK"       ;;
     esac
-    message="${niveau} - Docker : ${images_total} image(s) — $(IFS='; '; echo "${messages_finaux[*]}")"
+    message="${niveau} - Docker : ${images_total} image(s) — $(printf '%s / ' "${messages_finaux[@]}" | sed 's, / $,,')"
 fi
 
 echo "${message} | ${perfdata}"

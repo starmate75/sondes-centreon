@@ -5,7 +5,7 @@
 # -----------------------------------------------------------------------------
 # check_predictif_base_mysql - Prédiction taille base MySQL/MariaDB
 # Nom     : check_predictif_taille_bdd_mariadb.sh
-# Version : 2.2 - Correction codes retour Nagios (seuils renommés)
+# Version : 2.3 - Correction codes retour Nagios (seuils renommés)
 # =============================================
 # Pour MySQL / MariaDB :
 # Recommandé : créer le fichier /etc/mysql/.centreon.cnf avec :
@@ -69,7 +69,7 @@ while getopts ":D:u:f:w:c:d:h:" opt; do
     esac
 done
 
-[[ -z "$DB_NAME" || -z "$USER" ]] && { echo "CRITICAL - Paramètres -D et -u obligatoires"; exit $CRITICAL; }
+[[ -z "$DB_NAME" || -z "$USER" ]] && { echo "UNKNOWN - Paramètres -D et -u obligatoires"; exit $UNKNOWN; }
 
 CACHE_FILE="${CACHE_DIR}/predictif_mysql_${DB_NAME}.dat"
 mkdir -p "$CACHE_DIR"
@@ -79,12 +79,12 @@ CURRENT_DATE=$(date +%s)
 PASSWORD_OPT=""
 [[ -n "$PASSFILE" ]] && PASSWORD_OPT="--defaults-extra-file=$PASSFILE"
 
-SIZE_KB=$(mysql $PASSWORD_OPT -u"$USER" -e "
+SIZE_KB=$(timeout 30 mysql $PASSWORD_OPT -u"$USER" -e "
     SELECT ROUND(SUM(data_length + index_length)/1024)
     FROM information_schema.tables 
     WHERE table_schema = '$DB_NAME';" 2>/dev/null | tail -1)
 
-[[ -z "$SIZE_KB" || "$SIZE_KB" == "NULL" ]] && { echo "CRITICAL - Impossible de récupérer la taille de la base $DB_NAME"; exit $CRITICAL; }
+[[ -z "$SIZE_KB" || "$SIZE_KB" == "NULL" ]] && { echo "UNKNOWN - Impossible de récupérer la taille de la base $DB_NAME"; exit $UNKNOWN; }
 
 # ====================== CALCUL PRÉDICTIF ======================
 

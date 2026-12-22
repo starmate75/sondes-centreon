@@ -5,8 +5,8 @@
 # USAGE       : check_zfs.sh [-p <pool>] [-w <usage_pct>] [-c <usage_pct>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -85,7 +85,12 @@ if [[ -n "${POOL}" ]]; then
     fi
     pools=("${POOL}")
 else
-    mapfile -t pools < <(timeout "${TIMEOUT}" zpool list -H -o name 2>/dev/null)
+    if ! pools_list=$(timeout "${TIMEOUT}" zpool list -H -o name 2>/dev/null); then
+        echo "UNKNOWN - Échec de 'zpool list' (module ZFS non chargé ou droits insuffisants)"
+        exit "${UNKNOWN}"
+    fi
+    pools=()
+    [[ -n "${pools_list}" ]] && mapfile -t pools <<< "${pools_list}"
 fi
 
 if [[ ${#pools[@]} -eq 0 ]]; then
@@ -103,25 +108,25 @@ usage_pct_max=0
 
 for pool in "${pools[@]}"; do
     # Récupérer les stats du pool (capacité, health, erreurs)
-    stats=$(timeout "${TIMEOUT}" zpool list -H -o name,capacity,health,read,write,cksum "${pool}" 2>/dev/null)
+    stats=$(timeout "${TIMEOUT}" zpool list -H -o name,capacity,health "${pool}" 2>/dev/null)
+    # Les compteurs d'erreurs ne sont pas des propriétés de pool : ils ne figurent
+    # que dans zpool status, par périphérique ; on retient le pire de chaque colonne
+    detail_pool=$(LC_ALL=C timeout "${TIMEOUT}" zpool status -p "${pool}" 2>/dev/null)
 
-    if [[ -z "${stats}" ]]; then
+    if [[ -z "${stats}" || -z "${detail_pool}" ]]; then
         messages+=("Impossible de lire le pool ${pool}")
-        etat_global="${UNKNOWN}"
+        [[ "${etat_global}" != "${CRITICAL}" ]] && etat_global="${UNKNOWN}"
         continue
     fi
 
     pool_nom=$(echo "${stats}" | awk '{print $1}')
     pool_capa=$(echo "${stats}" | awk '{print $2}' | tr -d '%')
     pool_health=$(echo "${stats}" | awk '{print $3}')
-    pool_read=$(echo "${stats}" | awk '{print $4}')
-    pool_write=$(echo "${stats}" | awk '{print $5}')
-    pool_cksum=$(echo "${stats}" | awk '{print $6}')
-
-    # Normaliser les valeurs d'erreurs (zpool affiche '-' ou un nombre)
-    [[ "${pool_read}" == "-" ]] && pool_read=0
-    [[ "${pool_write}" == "-" ]] && pool_write=0
-    [[ "${pool_cksum}" == "-" ]] && pool_cksum=0
+    read -r pool_read pool_write pool_cksum < <(awk '
+        /^[ \t]*NAME +STATE +READ +WRITE +CKSUM/ { dans = 1; next }
+        /^errors:/ { dans = 0 }
+        dans && $3 ~ /^[0-9]+$/ { if ($3 > r) r = $3; if ($4 > w) w = $4; if ($5 > c) c = $5 }
+        END { print r + 0, w + 0, c + 0 }' <<< "${detail_pool}")
 
     erreurs_read_total=$((erreurs_read_total + pool_read))
     erreurs_write_total=$((erreurs_write_total + pool_write))
@@ -147,7 +152,7 @@ for pool in "${pools[@]}"; do
                         etat_global="${CRITICAL}"
                     elif [[ ${pool_capa} -ge ${WARN_PCT} ]]; then
                         messages+=("WARNING espace pool ${pool_nom} : ${pool_capa}% utilisé")
-                        if [[ "${etat_global}" != "${CRITICAL}" ]]; then
+                        if [[ "${etat_global}" == "${OK}" ]]; then
                             etat_global="${WARNING}"
                         fi
                     else
@@ -173,14 +178,13 @@ for pool in "${pools[@]}"; do
     esac
 
     # Vérifier la date du dernier scrub
-    scrub_info=$(timeout "${TIMEOUT}" zpool status "${pool}" 2>/dev/null | grep -E "scrub|scan" | head -1)
-    if [[ "${scrub_info}" =~ "no scrubs have been run" ]]; then
+    if grep -qE "scan: *none requested|no scrubs have been run" <<< "${detail_pool}"; then
         messages+=("Aucun scrub effectué sur ${pool_nom}")
     fi
 done
 
 # Construction du message de sortie
-message_joint=$(IFS=", "; echo "${messages[*]}")
+message_joint=$(printf '%s, ' "${messages[@]}" | sed 's/, $//')
 perfdata="usage_pct=${usage_pct_max}%;${WARN_PCT};${CRIT_PCT} erreurs_read=${erreurs_read_total} erreurs_write=${erreurs_write_total}"
 
 case "${etat_global}" in

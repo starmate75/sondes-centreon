@@ -5,8 +5,8 @@
 # USAGE       : check_centreon_db.sh [-w <warn_gb>] [-c <crit_gb>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # CONFIGURATION : Créer le fichier de credentials MariaDB avant utilisation
 #
@@ -56,7 +56,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 readonly CREDENTIALS_FILE="/etc/centreon/db_credentials.conf"
 
 WARN=10
@@ -133,8 +133,8 @@ taille_storage_mb=$(sql_query "SELECT ROUND(SUM(data_length + index_length) / 10
     FROM information_schema.TABLES WHERE table_schema='centreon_storage';" 2>/dev/null) || taille_storage_mb=0
 taille_storage_mb=${taille_storage_mb:-0}
 
-taille_centreon_gb=$(echo "scale=2; ${taille_centreon_mb} / 1024" | bc 2>/dev/null) || taille_centreon_gb=0
-taille_storage_gb=$(echo "scale=2; ${taille_storage_mb} / 1024" | bc 2>/dev/null) || taille_storage_gb=0
+taille_centreon_gb=$(LC_ALL=C awk -v m="${taille_centreon_mb}" 'BEGIN { printf "%.2f", m / 1024 }')
+taille_storage_gb=$(LC_ALL=C awk -v m="${taille_storage_mb}" 'BEGIN { printf "%.2f", m / 1024 }')
 
 # Taille de la table data_bin (métriques RRD)
 taille_databin_mb=$(sql_query "SELECT ROUND((data_length + index_length) / 1024 / 1024, 1) \

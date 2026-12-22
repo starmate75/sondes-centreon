@@ -5,8 +5,8 @@
 # USAGE       : check_oom_killer.sh [-w <warn>] [-c <crit>] [-m <heures>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -42,12 +42,13 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 
 # Valeurs par défaut
 WARN=1
 CRIT=5
 HEURES=24
+TIMEOUT=30
 
 usage() {
     echo "Usage: ${PROGNAME} [-w <warn_oom>] [-c <crit_oom>] [-m <heures>] [-h]"
@@ -70,44 +71,32 @@ while getopts "w:c:m:h" opt; do
     esac
 done
 
-nb_oom=0
-processus_tues=""
+[[ "${HEURES}" =~ ^[0-9]+$ && "${WARN}" =~ ^[0-9]+$ && "${CRIT}" =~ ^[0-9]+$ ]] || {
+    echo "UNKNOWN - Seuils et fenêtre doivent être des entiers positifs"
+    exit $UNKNOWN
+}
 
-# Méthode 1 : journalctl si disponible (plus fiable sur les systèmes systemd)
-if command -v journalctl &>/dev/null; then
-    oom_output=$(journalctl -k --since "-${HEURES}hours" 2>/dev/null | \
-        grep -i "oom\|out of memory\|killed process" 2>/dev/null) || oom_output=""
-
-    if [[ -n "${oom_output}" ]]; then
-        nb_oom=$(echo "${oom_output}" | grep -c "Killed process\|killed process\|Out of memory: Kill" 2>/dev/null) || nb_oom=0
-        # Extraction des noms de processus tués
-        processus_tues=$(echo "${oom_output}" | \
-            grep -oP "Killed process \d+ \(\K[^)]+|Kill process \d+ \(\K[^)]+" | \
-            sort -u | tr '\n' ',' | sed 's/,$//') || processus_tues=""
-    fi
+# Messages du noyau sur la fenêtre : journal systemd s'il est lisible, sinon dmesg.
+# Un journal illisible ne rend rien, comme un journal sans OOM : on vérifie donc
+# d'abord qu'il livre au moins une ligne
+if [[ -n "$(timeout "${TIMEOUT}" journalctl -k -q -n 1 --no-pager 2>/dev/null)" ]]; then
+    messages_noyau=$(timeout "${TIMEOUT}" journalctl -k -q --since "-${HEURES}hours" --no-pager 2>/dev/null) || {
+        echo "UNKNOWN - Lecture du journal du noyau interrompue"
+        exit $UNKNOWN
+    }
+elif messages_noyau=$(timeout "${TIMEOUT}" dmesg 2>/dev/null) || messages_noyau=$(timeout "${TIMEOUT}" sudo -n dmesg 2>/dev/null); then
+    # Horodatage en secondes depuis le démarrage : on ne garde que la fenêtre
+    read -r duree_marche _ < /proc/uptime
+    messages_noyau=$(awk -v limite="$(( ${duree_marche%.*} - HEURES * 3600 ))" '
+        match($0, /^\[ *[0-9]+/) { t = substr($0, 2, RLENGTH - 1) + 0; if (t >= limite) print }' <<< "${messages_noyau}")
 else
-    # Méthode 2 : dmesg (moins précis pour la fenêtre temporelle)
-    oom_output=$(dmesg 2>/dev/null | grep -i "oom\|out of memory\|killed process" 2>/dev/null) || oom_output=""
-
-    if [[ -n "${oom_output}" ]]; then
-        nb_oom=$(echo "${oom_output}" | grep -c "Killed process\|Out of memory: Kill" 2>/dev/null) || nb_oom=0
-        processus_tues=$(echo "${oom_output}" | \
-            grep -oP "Killed process \d+ \(\K[^)]+|Kill process \d+ \(\K[^)]+" | \
-            sort -u | tr '\n' ',' | sed 's/,$//') || processus_tues=""
-    fi
+    echo "UNKNOWN - Ni le journal du noyau ni dmesg ne sont lisibles par $(id -un) (groupe systemd-journal requis)"
+    exit $UNKNOWN
 fi
 
-# Méthode 3 : /var/log/kern.log si disponible et ni journalctl ni dmesg satisfaisants
-if (( nb_oom == 0 )) && [[ -r "/var/log/kern.log" ]]; then
-    # Filtre sur les X dernières heures
-    ts_limite=$(date -d "-${HEURES} hours" '+%b %e %H' 2>/dev/null) || ts_limite=""
-    if [[ -n "${ts_limite}" ]]; then
-        oom_log=$(grep -i "oom\|out of memory\|killed process" /var/log/kern.log 2>/dev/null) || oom_log=""
-        if [[ -n "${oom_log}" ]]; then
-            nb_oom=$(echo "${oom_log}" | grep -c "Killed process\|Out of memory: Kill" 2>/dev/null) || nb_oom=0
-        fi
-    fi
-fi
+# « Killed process » : une ligne et une seule par processus tué, quel que soit le noyau
+nb_oom=$(grep -ci "killed process" <<< "${messages_noyau}")
+processus_tues=$(grep -oiP "killed process \d+ \(\K[^)]+" <<< "${messages_noyau}" | sort -u | paste -sd, -)
 
 perfdata="'oom_events_${HEURES}h'=${nb_oom};${WARN};${CRIT};0;"
 

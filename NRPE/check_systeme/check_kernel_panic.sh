@@ -7,8 +7,8 @@
 # Description : Recherche les traces d'instabilité du noyau : panic, oops, call
 #               trace et arrêts brutaux, dans le journal courant comme dans les
 #               démarrages précédents
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_kernel_panic.sh [-m <courant|precedents|vidages>]
 #               [-n <nb_demarrages>] [-d <repertoire_vidages>] [-w <warn>]
 #               [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -63,10 +63,12 @@ done
 case "$mode" in
     courant)
         command -v journalctl >/dev/null 2>&1 || { echo "UNKNOWN - journalctl introuvable"; exit $UNKNOWN; }
-        sortie=$(timeout "$delai" journalctl -k -b 0 --no-pager 2>/dev/null | grep -iE "$MOTIF")
-        nombre=$(echo "$sortie" | grep -c .)
-        [[ -z "$sortie" ]] && nombre=0
-        derniere=$(echo "$sortie" | tail -1 | cut -c1-150)
+        journal=$(timeout "$delai" journalctl -k -b 0 -q --no-pager 2>/dev/null)
+        # Le noyau journalise toujours son démarrage : un journal vide est illisible, pas sain
+        [[ -z "$journal" ]] && { echo "UNKNOWN - ${libelle} : journal du noyau vide ou illisible par $(id -un) (groupe systemd-journal requis)"; exit $UNKNOWN; }
+        sortie=$(grep -iE "$MOTIF" <<< "$journal")
+        nombre=$(grep -c . <<< "$sortie")
+        derniere=$(tail -1 <<< "$sortie" | tr '|' '/' | cut -c1-150)
         perfdata="'traces'=${nombre};${seuil_warning};${seuil_critical};0"
 
         if [[ "$nombre" -ge "$seuil_critical" ]]; then

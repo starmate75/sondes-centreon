@@ -8,8 +8,8 @@
 #               dont le réseau est déclaré indisponible (tout CNI), composants
 #               Calico vus par son opérateur, occupation des plages d'adresses
 #               de pods et adresses attribuées sans pod (fuites d'IPAM)
-# Date        : 2026-10-18
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_k8s_cni.sh -m <noeuds|calico|ipam> [-k <kubeconfig>]
 #               [-C <contexte>] [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -81,7 +81,7 @@ lire_json() {
     if echo "$sortie" | grep -q "the server doesn't have a resource type"; then
         echo "UNKNOWN - ${libelle} : Calico (opérateur) absent de ce cluster"; return 2
     fi
-    if [[ $code -ne 0 ]] || ! echo "$sortie" | jq -e . >/dev/null 2>&1; then
+    if [[ $code -ne 0 ]] || ! echo "$sortie" | jq -e '.items | type == "array"' >/dev/null 2>&1; then
         echo "CRITICAL - ${libelle} : cluster injoignable ($(echo "$sortie" | head -1 | cut -c1-120))"; return 1
     fi
     echo "$sortie"
@@ -97,6 +97,7 @@ case "$mode" in
     noeuds)
         sortie=$(lire_json nodes) || abandonner "$sortie" $?
         total=$(echo "$sortie" | jq -r '.items | length')
+        [[ "$total" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun nœud rendu par l'API"; exit $UNKNOWN; }
         sans_reseau=$(echo "$sortie" | jq -r '[.items[] | select([.status.conditions[]? | select(.type == "NetworkUnavailable" and .status == "True")] | length > 0)
             | .metadata.name + "(" + ([.status.conditions[] | select(.type == "NetworkUnavailable") | .reason] | first // "?") + ")"] | join(" ")')
         nombre=$(echo "$sans_reseau" | wc -w)

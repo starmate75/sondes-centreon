@@ -6,12 +6,12 @@
 #                                           [-w <warn_mb|warn_pct>] [-c <crit_mb|crit_pct>]
 #                                           [-t <timeout>]
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # Si maxmemory = 0 (illimité) : surveille used_memory en MB absolu
 # Si maxmemory > 0            : surveille le ratio used_memory/maxmemory en %
-# CRITICAL automatique si mem_fragmentation_ratio > 1.5 (fuite mémoire)
+# CRITICAL automatique si mem_fragmentation_ratio > 1.5 et plus de 100 Mo perdus
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -90,17 +90,14 @@ while getopts "H:p:P:w:c:t:h" opt; do
 done
 
 if ! command -v redis-cli &>/dev/null; then
-    echo "CRITICAL - redis-cli n'est pas installé ou non disponible dans le PATH"
-    exit $CRITICAL
+    echo "UNKNOWN - redis-cli n'est pas installé ou non disponible dans le PATH"
+    exit $UNKNOWN
 fi
 
-if [[ -n "${REDIS_PASSWORD}" ]]; then
-    cmd_redis="redis-cli -h ${HOST} -p ${PORT} -a ${REDIS_PASSWORD} --no-auth-warning"
-else
-    cmd_redis="redis-cli -h ${HOST} -p ${PORT}"
-fi
+# Par l'environnement : en argument, le mot de passe se lirait dans la liste des processus
+[[ -n "${REDIS_PASSWORD}" ]] && export REDISCLI_AUTH="${REDIS_PASSWORD}"
 
-info_redis=$(timeout "${TIMEOUT}" ${cmd_redis} INFO 2>/dev/null) || true
+info_redis=$(timeout "${TIMEOUT}" redis-cli -h "${HOST}" -p "${PORT}" INFO 2>/dev/null) || true
 
 if [[ -z "${info_redis}" ]]; then
     echo "CRITICAL - Impossible de se connecter à Redis ${HOST}:${PORT}"
@@ -110,6 +107,11 @@ fi
 if echo "${info_redis}" | grep -qi "NOAUTH\|WRONGPASS\|ERR.*auth"; then
     echo "CRITICAL - Échec d'authentification Redis ${HOST}:${PORT}"
     exit $CRITICAL
+fi
+
+if ! grep -q '^used_memory:' <<< "${info_redis}"; then
+    echo "UNKNOWN - Redis ${HOST}:${PORT} : réponse INFO inattendue ($(head -1 <<< "${info_redis}" | tr -d '\r' | cut -c1-80))"
+    exit $UNKNOWN
 fi
 
 used_memory=$(echo "${info_redis}"       | grep '^used_memory:'              | tr -d '\r' | cut -d':' -f2)
@@ -124,7 +126,9 @@ maxmemory=${maxmemory:-0}
 
 used_memory_mb=$(awk "BEGIN { printf \"%d\", ${used_memory}     / 1024 / 1024 }")
 rss_memory_mb=$(awk  "BEGIN { printf \"%d\", ${used_memory_rss} / 1024 / 1024 }")
-frag_critique=$(awk  "BEGIN { print (${mem_fragmentation} > 1.5) ? 1 : 0 }")
+# Sous 100 Mo perdus, le ratio ne dit rien : une instance presque vide affiche couramment
+# 5 à 10 par le seul poids du processus (Redis applique ce plancher à sa défragmentation)
+frag_critique=$(awk "BEGIN { print (${mem_fragmentation} > 1.5 && ${used_memory_rss} - ${used_memory} > 104857600) ? 1 : 0 }")
 
 # Détermine le mode : ratio (maxmemory configuré) ou absolu (illimité)
 if [[ "${maxmemory}" -gt 0 ]]; then

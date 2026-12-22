@@ -5,8 +5,8 @@
 # USAGE       : check_sysctl.sh [-f <fichier_ref>] [-k <cle>] [-v <valeur>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -225,7 +225,7 @@ fi
 perfdata="valeurs_ko=${valeurs_ko} valeurs_ok=${valeurs_ok}"
 
 if [[ ${valeurs_ko} -gt 0 ]]; then
-    details=$(IFS=", "; echo "${messages_ko[*]}")
+    details=$(printf '%s, ' "${messages_ko[@]}" | sed 's/, $//')
     echo "CRITICAL - ${valeurs_ko} valeur(s) sysctl non conforme(s) : ${details} | ${perfdata}"
     exit "${CRITICAL}"
 else

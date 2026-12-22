@@ -11,8 +11,8 @@
 #               [-Ids <liste>] [-Sources <regex>] [-ExclureIds <liste>]
 #               [-Warning <n>] [-Critical <n>] [-Niveaux <liste>]
 # AUTEUR      : Développé avec amour par Romain Joire
-# VERSION     : 1.0
-# DATE        : 2026-12-21
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # Comportement par défaut, calibré sur un serveur sain : un événement de
 # niveau Critique (1) dans le journal Système suffit au CRITICAL (arrêt
@@ -62,10 +62,10 @@ param(
 Set-StrictMode -Version 2.0
 [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
 
-$OK       = 0
-$WARNING  = 1
-$CRITICAL = 2
-$UNKNOWN  = 3
+$ETAT_OK       = 0
+$ETAT_WARNING  = 1
+$ETAT_CRITICAL = 2
+$ETAT_INCONNU  = 3
 
 # Ecrit la sortie au format Nagios puis termine avec le code correspondant
 function Write-Sortie {
@@ -92,7 +92,7 @@ try {
     if ($_.FullyQualifiedErrorId -match 'NoMatchingEventsFound') {
         $evenements = @()
     } else {
-        Write-Sortie -Code $UNKNOWN -Ligne ("UNKNOWN - Lecture du journal {0} impossible : {1}" -f $Journal, $_.Exception.Message)
+        Write-Sortie -Code $ETAT_INCONNU -Ligne ("UNKNOWN - Lecture du journal {0} impossible : {1}" -f $Journal, $_.Exception.Message)
     }
 }
 
@@ -124,9 +124,9 @@ if ($Ids.Count -gt 0 -or $Sources -ne '') {
     $w = $Warning;  if ($w -lt 0) { $w = 1 }
     $c = $Critical; if ($c -lt 0) { $c = 1 }
     $perfdata = "'evenements'=$total;$w;$c;0"
-    if ($total -ge $c) { Write-Sortie -Code $CRITICAL -Ligne "CRITICAL - $Journal : $total evenement(s) en $Minutes min : $resume" -Perfdata $perfdata -Detail $detail }
-    if ($total -ge $w) { Write-Sortie -Code $WARNING -Ligne "WARNING - $Journal : $total evenement(s) en $Minutes min : $resume" -Perfdata $perfdata -Detail $detail }
-    Write-Sortie -Code $OK -Ligne "OK - $Journal : aucun evenement cible en $Minutes min" -Perfdata $perfdata
+    if ($total -ge $c) { Write-Sortie -Code $ETAT_CRITICAL -Ligne "CRITICAL - $Journal : $total evenement(s) en $Minutes min : $resume" -Perfdata $perfdata -Detail $detail }
+    if ($total -ge $w) { Write-Sortie -Code $ETAT_WARNING -Ligne "WARNING - $Journal : $total evenement(s) en $Minutes min : $resume" -Perfdata $perfdata -Detail $detail }
+    Write-Sortie -Code $ETAT_OK -Ligne "OK - $Journal : aucun evenement cible en $Minutes min" -Perfdata $perfdata
 }
 
 $w = $Warning;  if ($w -lt 0) { $w = 5 }
@@ -134,10 +134,10 @@ $c = $Critical; if ($c -lt 0) { $c = 0 }
 $perfdata = "'critiques'=$critiques;;1;0 'erreurs'=$erreurs;$w;;0"
 
 if ($critiques -gt 0 -or ($c -gt 0 -and $erreurs -ge $c)) {
-    Write-Sortie -Code $CRITICAL -Ligne "CRITICAL - $Journal : $critiques critique(s), $erreurs erreur(s) en $Minutes min : $resume" -Perfdata $perfdata -Detail $detail
+    Write-Sortie -Code $ETAT_CRITICAL -Ligne "CRITICAL - $Journal : $critiques critique(s), $erreurs erreur(s) en $Minutes min : $resume" -Perfdata $perfdata -Detail $detail
 }
 if ($erreurs -ge $w) {
-    Write-Sortie -Code $WARNING -Ligne "WARNING - $Journal : $erreurs erreur(s) en $Minutes min : $resume" -Perfdata $perfdata -Detail $detail
+    Write-Sortie -Code $ETAT_WARNING -Ligne "WARNING - $Journal : $erreurs erreur(s) en $Minutes min : $resume" -Perfdata $perfdata -Detail $detail
 }
 $texte = "OK - $Journal : aucun evenement critique, $erreurs erreur(s) en $Minutes min (seuil $w)"
-Write-Sortie -Code $OK -Ligne $texte -Perfdata $perfdata -Detail $detail
+Write-Sortie -Code $ETAT_OK -Ligne $texte -Perfdata $perfdata -Detail $detail

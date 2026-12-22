@@ -6,8 +6,8 @@
 # Nom         : check_cpu_ram_docker.sh
 # Description : Surveille la consommation CPU et RAM d'un conteneur Docker ; avec -a, un conteneur
 #               arrêté volontairement (docker stop) est considéré comme normal
-# Date        : 2026-10-21
-# Version     : 2.1
+# Date        : 2026-12-22
+# Version     : 2.2
 # Usage       : ./check_cpu_ram_docker.sh -n <conteneur> [-w <warn_cpu>] [-c <crit_cpu>] [-W <warn_ram>] [-C <crit_ram>] [-a]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -87,13 +87,17 @@ done
 [[ -z "${conteneur:-}" ]] && { echo "UNKNOWN - Nom du conteneur manquant (-n)"; exit $UNKNOWN; }
 
 # ── Vérification que le conteneur tourne ──────────────────────────────────
-if ! docker ps --format '{{.Names}}' | grep -q "^${conteneur}$"; then
+if ! actifs=$(timeout 15 docker ps --format '{{.Names}}' 2>/dev/null); then
+    echo "UNKNOWN - Démon Docker inaccessible ou sans réponse"
+    exit $UNKNOWN
+fi
+if ! grep -qxF "${conteneur}" <<< "$actifs"; then
     # Avec une politique unless-stopped ou always, Docker relance de lui-même un conteneur qui
     # plante : un conteneur « exited » sous l'une d'elles a donc été arrêté par un docker stop.
     # Pas de perfdata : un zéro fictif fausserait les graphes.
     if [[ $arret_tolere -eq 1 ]]; then
-        etat=$(docker inspect --format '{{.State.Status}}' "$conteneur" 2>/dev/null)
-        politique=$(docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$conteneur" 2>/dev/null)
+        etat=$(timeout 15 docker inspect --format '{{.State.Status}}' "$conteneur" 2>/dev/null)
+        politique=$(timeout 15 docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$conteneur" 2>/dev/null)
         if [[ "$etat" == "exited" && ( "$politique" == "unless-stopped" || "$politique" == "always" ) ]]; then
             echo "OK - Le conteneur $conteneur est arrêté volontairement, rien à mesurer"
             exit $OK
@@ -104,7 +108,7 @@ if ! docker ps --format '{{.Names}}' | grep -q "^${conteneur}$"; then
 fi
 
 # ── Récupération des stats (--no-stream pour une capture instantanée) ─────
-STATS=$(docker stats --no-stream --format "{{.CPUPerc}},{{.MemPerc}}" "$conteneur" 2>/dev/null)
+STATS=$(timeout 15 docker stats --no-stream --format "{{.CPUPerc}},{{.MemPerc}}" "$conteneur" 2>/dev/null)
 
 if [[ -z "$STATS" ]]; then
     echo "UNKNOWN - Impossible de récupérer les statistiques du conteneur $conteneur"
@@ -119,10 +123,10 @@ PERFDATA="cpu=${CPU}%;${warn_cpu};${crit_cpu};0;100 ram=${RAM}%;${warn_ram};${cr
 ETAT=0
 MSG="OK - CPU: ${CPU}%, RAM: ${RAM}%"
 
-if (( $(echo "$CPU > $crit_cpu" | bc -l) )) || (( $(echo "$RAM > $crit_ram" | bc -l) )); then
+if LC_ALL=C awk -v a="$CPU" -v b="$crit_cpu" 'BEGIN { exit !(a + 0 > b + 0) }' || LC_ALL=C awk -v a="$RAM" -v b="$crit_ram" 'BEGIN { exit !(a + 0 > b + 0) }'; then
     ETAT=2
     MSG="CRITICAL - CPU: ${CPU}%, RAM: ${RAM}%"
-elif (( $(echo "$CPU > $warn_cpu" | bc -l) )) || (( $(echo "$RAM > $warn_ram" | bc -l) )); then
+elif LC_ALL=C awk -v a="$CPU" -v b="$warn_cpu" 'BEGIN { exit !(a + 0 > b + 0) }' || LC_ALL=C awk -v a="$RAM" -v b="$warn_ram" 'BEGIN { exit !(a + 0 > b + 0) }'; then
     ETAT=1
     MSG="WARNING - CPU: ${CPU}%, RAM: ${RAM}%"
 fi

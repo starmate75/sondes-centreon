@@ -18,8 +18,8 @@
 #               La chronique complète est mise en cache un jour. Les
 #               profondeurs sont notées en négatif (-24.73 m = 24,73 m sous le
 #               sol) pour ne pas être lues comme des hauteurs.
-# Date        : 2026-10-09
-# Version     : 1.8
+# Date        : 2026-12-22
+# Version     : 1.9
 # Usage       : ./check_nappe_phreatique.sh {-S <code BSS> | -l <lat,lon>} [-w <%>] [-c <%>] [-W <%>] [-C <%>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -126,6 +126,7 @@ fi
 cache="${CACHE_DIR}/centreon_nappe_${station//\//_}.json"
 if [[ ! -s "$cache" || $(( $(date +%s) - $(stat -c %Y "$cache") )) -gt 86400 ]]; then
     tmp=$(mktemp "${cache}.XXXXXX") || { echo "UNKNOWN - Impossible d'écrire dans ${CACHE_DIR}"; exit $UNKNOWN; }
+    trap 'rm -f "$tmp"' EXIT
     if curl -s --max-time "$(reste)" -G "${API}/chroniques" --data-urlencode "code_bss=${station}" -d size=20000 -d fields=date_mesure,profondeur_nappe -d sort=asc -o "$tmp" 2>/dev/null \
        && jq -e '.data | length > 365' "$tmp" &>/dev/null; then
         mv -f "$tmp" "$cache"

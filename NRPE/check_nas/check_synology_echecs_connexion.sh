@@ -10,8 +10,8 @@
 #               [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-07-28
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -103,7 +103,7 @@ done
 [[ -z "${HOST}" ]] && { echo "UNKNOWN - Hôte manquant (-H)"; exit $UNKNOWN; }
 
 # --- Récupération des échecs via le collecteur verrouillé ---------------------
-BRUT=$(ssh -o ConnectTimeout="${TIMEOUT}" -o BatchMode=yes -o StrictHostKeyChecking=no \
+BRUT=$(timeout 45 ssh -o ConnectTimeout="${TIMEOUT}" -o BatchMode=yes -o StrictHostKeyChecking=no \
     -p "${PORT_SSH}" "${USER_SSH}@${HOST}" echecs-connexion 2>/dev/null)
 CODE_SSH=$?
 

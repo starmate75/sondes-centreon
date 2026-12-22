@@ -1,6 +1,8 @@
 #!/bin/bash
 #
-# check_aruba_cluster_ap.sh - v1.0
+# Nom         : check_aruba_cluster_ap.sh
+# Description : Points d'accès d'un cluster de contrôleurs Aruba, dédupliqués entre contrôleurs
+# Version     : 1.0
 #
 # Supervision consolidée des points d'accès (AP) d'un cluster de contrôleurs
 # Aruba (managed devices), via la table wlsxWlanAPTable (WLSX-WLAN-MIB,

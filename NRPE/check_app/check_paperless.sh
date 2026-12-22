@@ -19,8 +19,8 @@
 #               cette sonde, il reste invisible (vécu en octobre 2026 : 15
 #               documents restés des semaines dans le dossier scratch).
 #               Acquitter un échec dans l'interface (Tâches) éteint l'alerte.
-# Date        : 2026-10-09
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_paperless.sh [-f <fichier_conf>] [-s <minutes>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -107,6 +107,10 @@ appeler_api() {
 appeler_api "/api/status/" json_statut
 appeler_api "/api/tasks/?status=failure&acknowledged=false&ordering=-date_created&page_size=100" json_echecs
 appeler_api "/api/tasks/?status=started&acknowledged=false&page_size=100" json_en_cours
+if ! jq -e '.database.status and .tasks' <<< "$json_statut" &>/dev/null || ! jq -e 'has("results")' <<< "$json_echecs" &>/dev/null || ! jq -e 'has("results")' <<< "$json_en_cours" &>/dev/null; then
+    echo "UNKNOWN - Réponse incomplète de l'API Paperless (droits du jeton ou version à vérifier)"
+    exit $UNKNOWN
+fi
 
 etat_final=$OK
 details=""

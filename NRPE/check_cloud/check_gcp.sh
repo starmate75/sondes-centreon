@@ -7,8 +7,8 @@
 # Description : Surveille des ressources Google Cloud via le CLI gcloud :
 #               instances Compute Engine arrêtées ou en erreur, disques non
 #               rattachés et instantanés vieillissants
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_gcp.sh -m <instances|disques|instantanes|quotas>
 #               [-p <projet>] [-z <zone>] [-f <regex>] [-j <jours>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -28,7 +28,7 @@ jours=30
 seuil_warning=""
 seuil_critical=""
 libelle="GCP"
-delai=60
+delai=45
 
 afficher_aide() {
     cat <<AIDE

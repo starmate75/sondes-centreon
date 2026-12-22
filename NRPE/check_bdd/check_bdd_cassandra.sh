@@ -8,8 +8,8 @@
 #               cluster arrêtés ou en transition, gossip et transport natif
 #               du nœud local, compactions en attente, messages abandonnés
 #               et indications (hints) en attente
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_cassandra.sh [-H <hote_jmx>] [-p <port_jmx>]
 #               [-C <credentials>] [-w <compactions>] [-c <compactions>]
 #               [-n <noeuds>] [-t <timeout>] [-h]
@@ -60,7 +60,7 @@ creds_explicite=0
 compactions_warning=100
 compactions_critical=500
 noeuds_attendus=0
-delai=60
+delai=40
 
 afficher_aide() {
     cat <<AIDE

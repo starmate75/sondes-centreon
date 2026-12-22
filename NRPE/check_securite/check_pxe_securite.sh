@@ -10,8 +10,8 @@
 #               [-p <partage_pxe>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-09-29
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -85,7 +85,7 @@ done
 
 [[ -z "${NAS}" ]] && { echo "UNKNOWN - Hôte manquant (-N)"; exit $UNKNOWN; }
 
-ETAT=$(ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
+ETAT=$(timeout 45 ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
     -p "${PORT_SSH}" "${USER_SSH}@${NAS}" pxe-securite 2>/dev/null)
 
 [[ -z "${ETAT}" ]] && { echo "UNKNOWN - Collecteur injoignable sur ${NAS} (mot-clé pxe-securite absent ?)"; exit $UNKNOWN; }

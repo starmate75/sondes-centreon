@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_nginx.sh
 # Description : Vérifie l'état du service nginx via systemd
-# Date        : 2026-05-12
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_nginx.sh
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -39,23 +39,29 @@ readonly OK=0
 readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
-STATE=$(systemctl is-active nginx)
+if [[ "${1:-}" == "-h" ]]; then
+    echo "Usage: $(basename "$0")"
+    echo "  Vérifie que le service nginx est actif"
+    exit $UNKNOWN
+fi
+
+STATE=$(timeout 10 systemctl is-active nginx 2>/dev/null)
 
 case "$STATE" in
     active)
-        echo "OK ==> service nginx UP | 'statut'=0;1;2;0;2"
+        echo "OK - service nginx UP | 'statut'=0;1;2;0;2"
         exit $OK
         ;;
     activating)
-        echo "WARNING ==> service nginx en cours de démarrage | 'statut'=1;1;2;0;2"
+        echo "WARNING - service nginx en cours de démarrage | 'statut'=1;1;2;0;2"
         exit $WARNING
         ;;
     inactive|failed)
-        echo "CRITICAL ==> service nginx DOWN (état: $STATE) | 'statut'=2;1;2;0;2"
+        echo "CRITICAL - service nginx DOWN (état: $STATE) | 'statut'=2;1;2;0;2"
         exit $CRITICAL
         ;;
     *)
-        echo "UNKNOWN ==> état inattendu du service nginx : $STATE"
+        echo "UNKNOWN - état inattendu du service nginx : $STATE"
         exit $UNKNOWN
         ;;
 esac

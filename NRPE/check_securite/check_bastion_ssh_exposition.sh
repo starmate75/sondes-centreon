@@ -8,8 +8,8 @@
 #               en écoute, filtrage géographique et politique DROP du pare-feu
 #               DSM (INPUT et FORWARD), et jointure effective du service depuis
 #               le poller avec contrôle de l'empreinte de clé d'hôte.
-# Date        : 2026-07-31
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bastion_ssh_exposition.sh -H <hote> [-P <port_bastion>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
@@ -151,12 +151,12 @@ nb_avertissements=${#avertissements[@]}
 perfdata="'anomalies'=${nb_anomalies};;1;0; 'chaines_protegees'=${chaines_protegees};;;0;2 'regles_wan'=${nb_regles_wan};;;0;"
 
 if [[ ${nb_anomalies} -gt 0 ]]; then
-    echo "CRITICAL - Exposition du bastion non maîtrisée (${nb_anomalies}) : $(IFS='; '; echo "${anomalies[*]}") | ${perfdata}"
+    echo "CRITICAL - Exposition du bastion non maîtrisée (${nb_anomalies}) : $(printf '%s / ' "${anomalies[@]}" | sed 's, / $,,') | ${perfdata}"
     exit $CRITICAL
 fi
 
 if [[ ${nb_avertissements} -gt 0 ]]; then
-    echo "WARNING - Exposition du bastion à vérifier (${nb_avertissements}) : $(IFS='; '; echo "${avertissements[*]}") | ${perfdata}"
+    echo "WARNING - Exposition du bastion à vérifier (${nb_avertissements}) : $(printf '%s / ' "${avertissements[@]}" | sed 's, / $,,') | ${perfdata}"
     exit $WARNING
 fi
 

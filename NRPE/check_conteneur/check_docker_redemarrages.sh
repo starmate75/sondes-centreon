@@ -7,8 +7,8 @@
 # Description : Détecte les conteneurs Docker qui plantent : arrêts en erreur
 #               et tués faute de mémoire (OOM) dans une fenêtre récente,
 #               conteneurs bloqués en boucle de redémarrage
-# Date        : 2026-10-18
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_docker_redemarrages.sh [-F <minutes>] [-E <regex_exclusion>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -72,6 +72,7 @@ code=$?
 if echo "$evenements" | grep -qiE 'permission denied|cannot connect'; then
     echo "UNKNOWN - ${libelle} : démon Docker inaccessible ($(echo "$evenements" | head -1 | cut -c1-100))"; exit $UNKNOWN
 fi
+[[ $code -ne 0 ]] && { echo "UNKNOWN - ${libelle} : docker events a échoué ($(echo "$evenements" | tail -1 | tr '|' '/' | cut -c1-100))"; exit $UNKNOWN; }
 
 # Arrêts en erreur et OOM par conteneur. Un arrêt précédé d'un kill est demandé
 # (docker stop, restart, compose down) : le code 137 d'un processus qui ignore

@@ -7,8 +7,8 @@
 # Description : Surveille l'exposition réseau d'un cluster Kubernetes : services
 #               LoadBalancer sans adresse externe, épuisement des plages MetalLB,
 #               passerelles et routes de la Gateway API refusées ou non programmées
-# Date        : 2026-10-18
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_k8s_reseau.sh -m <loadbalancer|adresses|passerelles>
 #               [-n <namespace>] [-k <kubeconfig>] [-C <contexte>]
 #               [-E <regex_exclusion>] [-w <warn>] [-c <crit>] [-l <libelle>]
@@ -92,7 +92,7 @@ lire_json() {
     if echo "$sortie" | grep -q "the server doesn't have a resource type"; then
         echo "UNKNOWN - ${libelle} : $(echo "$sortie" | grep -o '"[^"]*"' | head -1) absent de ce cluster"; return 2
     fi
-    if [[ $code -ne 0 ]] || ! echo "$sortie" | jq -e . >/dev/null 2>&1; then
+    if [[ $code -ne 0 ]] || ! echo "$sortie" | jq -e '.items | type == "array"' >/dev/null 2>&1; then
         echo "CRITICAL - ${libelle} : cluster injoignable ($(echo "$sortie" | head -1 | cut -c1-120))"; return 1
     fi
     echo "$sortie"

@@ -7,8 +7,8 @@
 #               [-i <ip_a_ne_pas_voir>] [-P <port_rpc>] [-g <pays>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.1
-# DATE        : 2026-10-09
+# VERSION     : 1.2
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -114,7 +114,7 @@ if ! command -v curl &>/dev/null; then echo "UNKNOWN - Commande 'curl' introuvab
 [[ -z "${NAS}" ]] && { echo "UNKNOWN - Hôte manquant (-N)"; exit $UNKNOWN; }
 
 # --- 1. État du tunnel, lu sur l'hôte ----------------------------------------
-ETAT=$(ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
+ETAT=$(timeout 25 ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no \
     -p "${PORT_SSH}" "${USER_SSH}@${NAS}" vpn 2>/dev/null)
 
 [[ -z "${ETAT}" ]] && { echo "UNKNOWN - Collecteur injoignable sur ${NAS} (clé SSH verrouillée absente ?)"; exit $UNKNOWN; }

@@ -5,8 +5,8 @@
 # USAGE       : check_statut_pare_feu.sh [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -38,7 +38,7 @@
 #   Ajouter dans /etc/sudoers.d/monitoring-plugins-custom :
 #   %monitoring ALL=(root) NOPASSWD: /usr/sbin/nft
 #   %monitoring ALL=(root) NOPASSWD: /sbin/iptables
-#   %monitoring ALL=(root) NOPASSWD: /sbin/iptables-save
+#   %monitoring ALL=(root) NOPASSWD: /usr/sbin/ufw status verbose
 #
 #   sudo chmod 440 /etc/sudoers.d/monitoring-plugins-custom
 # =============================================================================
@@ -70,107 +70,68 @@ while getopts "t:h" opt; do
     esac
 done
 
-pare_feu_detecte=""
-pare_feu_actif=0
+PATH="${PATH}:/usr/sbin:/sbin"
 regles_drop=0
 regles_accept=0
-details=""
+inactifs=""
+illisibles=""
 
-# ---- Détection et vérification de nftables ----
+# Exécute une commande de lecture, puis la retente par sudo si elle est refusée
+lire() {
+    LC_ALL=C timeout "${TIMEOUT}" "$@" 2>/dev/null || LC_ALL=C timeout "${TIMEOUT}" sudo -n "$@" 2>/dev/null
+}
+
+# Chaque fonction renvoie 0 si le pare-feu porte des règles. Sinon elle le range
+# dans « inactifs » (lu, mais vide) ou « illisibles » (droits manquants)
+
+# ---- nftables ----
 verifier_nftables() {
     command -v nft &>/dev/null || return 1
-
-    # Vérification que le service est actif
-    if systemctl is-active --quiet nftables 2>/dev/null; then
-        pare_feu_actif=1
-    else
-        # Vérifier quand même si des règles sont chargées (avec fallback sudo)
-        local nb_tables
-        nb_tables=$(timeout "${TIMEOUT}" nft list tables 2>/dev/null | wc -l || echo "0")
-        if [[ "${nb_tables}" -eq 0 ]]; then
-            nb_tables=$(timeout "${TIMEOUT}" sudo nft list tables 2>/dev/null | wc -l || echo "0")
-        fi
-        [[ "${nb_tables}" -gt 0 ]] && pare_feu_actif=1
-    fi
-
-    [[ "${pare_feu_actif}" -eq 0 ]] && return 0
-
-    # Comptage des règles DROP/REJECT et ACCEPT (avec fallback sudo)
-    local sortie_regles
-    sortie_regles=$(timeout "${TIMEOUT}" nft list ruleset 2>/dev/null || true)
-    if [[ -z "${sortie_regles}" ]]; then
-        sortie_regles=$(timeout "${TIMEOUT}" sudo nft list ruleset 2>/dev/null || true)
-    fi
-    regles_drop=$(echo "${sortie_regles}" | grep -ciE '\b(drop|reject)\b' || echo "0")
-    regles_accept=$(echo "${sortie_regles}" | grep -ciE '\baccept\b' || echo "0")
-    details="nftables"
+    local sortie
+    sortie=$(lire nft list ruleset) || { illisibles+="nftables "; return 1; }
+    [[ -z "${sortie}" ]] && { inactifs+="nftables "; return 1; }
+    regles_drop=$(grep -ciE '\b(drop|reject)\b' <<< "${sortie}")
+    regles_accept=$(grep -ciE '\baccept\b' <<< "${sortie}")
     pare_feu_detecte="nftables"
-    return 0
 }
 
-# ---- Détection et vérification de ufw ----
+# ---- ufw ----
 verifier_ufw() {
     command -v ufw &>/dev/null || return 1
-
-    local statut_ufw
-    statut_ufw=$(timeout "${TIMEOUT}" ufw status 2>/dev/null | head -1 || true)
-
-    if echo "${statut_ufw}" | grep -qi "active"; then
-        pare_feu_actif=1
-        local regles_ufw
-        regles_ufw=$(timeout "${TIMEOUT}" ufw status verbose 2>/dev/null || true)
-        regles_drop=$(echo "${regles_ufw}" | grep -ciE '\bDENY\b|\bREJECT\b' || echo "0")
-        regles_accept=$(echo "${regles_ufw}" | grep -ciE '\bALLOW\b' || echo "0")
-        details="ufw"
-        pare_feu_detecte="ufw"
-    else
-        pare_feu_detecte="ufw"
-    fi
-    return 0
+    local sortie
+    sortie=$(lire ufw status verbose) || { illisibles+="ufw "; return 1; }
+    grep -qiE '^status: *active' <<< "${sortie}" || { inactifs+="ufw "; return 1; }
+    regles_drop=$(grep -ciE '\b(deny|reject)\b' <<< "${sortie}")
+    regles_accept=$(grep -ciE '\ballow\b' <<< "${sortie}")
+    pare_feu_detecte="ufw"
 }
 
-# ---- Détection et vérification de iptables ----
+# ---- iptables ----
 verifier_iptables() {
     command -v iptables &>/dev/null || return 1
-
-    local sortie_iptables
-    sortie_iptables=$(timeout "${TIMEOUT}" iptables -L -n 2>/dev/null || true)
-    # Fallback sudo si iptables échoue sans root
-    if [[ -z "${sortie_iptables}" ]]; then
-        sortie_iptables=$(timeout "${TIMEOUT}" sudo iptables -L -n 2>/dev/null || true)
+    local sortie
+    sortie=$(lire iptables -L -n) || { illisibles+="iptables "; return 1; }
+    regles_drop=$(grep -cE '^(DROP|REJECT) |^Chain .*policy DROP' <<< "${sortie}")
+    regles_accept=$(grep -cE '^ACCEPT ' <<< "${sortie}")
+    if (( regles_drop + regles_accept == 0 )); then
+        inactifs+="iptables "
+        return 1
     fi
-
-    if [[ -n "${sortie_iptables}" ]]; then
-        # iptables est fonctionnel
-        local nb_regles
-        nb_regles=$(echo "${sortie_iptables}" | grep -cv '^Chain\|^target\|^$' || echo "0")
-
-        if [[ "${nb_regles}" -gt 0 ]]; then
-            pare_feu_actif=1
-        else
-            # Vérification service iptables
-            if systemctl is-active --quiet iptables 2>/dev/null || systemctl is-active --quiet netfilter-persistent 2>/dev/null; then
-                pare_feu_actif=1
-            fi
-        fi
-
-        regles_drop=$(echo "${sortie_iptables}" | grep -ciE '^DROP\|^REJECT' || echo "0")
-        regles_accept=$(echo "${sortie_iptables}" | grep -ciE '^ACCEPT' || echo "0")
-        details="iptables"
-        pare_feu_detecte="iptables"
-    fi
-    return 0
+    pare_feu_detecte="iptables"
 }
 
-# Détection automatique (ordre de priorité)
-if ! verifier_nftables; then
-    if ! verifier_ufw; then
-        verifier_iptables || true
-    fi
-fi
+pare_feu_detecte=""
+verifier_nftables || verifier_ufw || verifier_iptables
 
-# Si aucun pare-feu détecté
 if [[ -z "${pare_feu_detecte}" ]]; then
+    if [[ -n "${illisibles}" ]]; then
+        echo "UNKNOWN - Règles illisibles par $(id -un) : ${illisibles% } (voir CONFIGURATION SUDO dans la sonde)"
+        exit "${UNKNOWN}"
+    fi
+    if [[ -n "${inactifs}" ]]; then
+        echo "CRITICAL - Pare-feu présent mais INACTIF, aucune règle chargée : ${inactifs% } | 'regles_drop'=0 'regles_accept'=0"
+        exit "${CRITICAL}"
+    fi
     echo "CRITICAL - Aucun pare-feu détecté sur ce système (nftables, ufw, iptables absents)"
     exit "${CRITICAL}"
 fi
@@ -178,11 +139,6 @@ fi
 perfdata="'regles_drop'=${regles_drop} 'regles_accept'=${regles_accept}"
 
 # Évaluation du statut
-if [[ "${pare_feu_actif}" -eq 0 ]]; then
-    echo "CRITICAL - Pare-feu ${pare_feu_detecte} détecté mais INACTIF | ${perfdata}"
-    exit "${CRITICAL}"
-fi
-
 if [[ "${regles_drop}" -eq 0 ]]; then
     echo "WARNING - Pare-feu ${pare_feu_detecte} actif mais aucune règle DROP/REJECT trouvée (${regles_accept} règle(s) ACCEPT) | ${perfdata}"
     exit "${WARNING}"

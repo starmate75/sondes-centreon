@@ -26,8 +26,8 @@
 #               Les appels dnf partagent un budget de 45 s (le moteur tue la
 #               sonde à 60 s) : au-delà, le dernier résultat est conservé et
 #               signalé comme tel.
-# Date        : 2026-05-27
-# Version     : 2.5
+# Date        : 2026-12-22
+# Version     : 2.6
 # Usage       : ./check_dnf_updates.sh
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
@@ -58,6 +58,11 @@ readonly OK=0
 readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
+
+if [[ "${1:-}" == "-h" ]]; then
+    echo "Usage: $(basename "$0")"
+    exit $UNKNOWN
+fi
 
 if ! command -v dnf &>/dev/null; then
     echo "UNKNOWN - dnf introuvable dans le PATH"
@@ -154,6 +159,7 @@ else
             exit $UNKNOWN
         fi
     elif fichier_temp=$(mktemp "${fichier_resultat}.XXXXXX" 2>/dev/null); then
+        trap 'rm -f "${fichier_temp}"' EXIT
         {
             echo "${cle_resultat}"
             [[ -n "${mises_a_jour}" ]] && sed 's/^/M /' <<< "${mises_a_jour}"
@@ -175,7 +181,7 @@ for conf in /etc/dnf/plugins/needs-restarting.d/*.conf; do
         [[ -n "${paquet}" && "${paquet}" != \#* ]] && paquets_redemarrage+=("${paquet}")
     done < "${conf}"
 done
-date_demarrage=$(systemctl show -P UnitsLoadStartTimestamp --timestamp=unix 2>/dev/null)
+date_demarrage=$(timeout 10 systemctl show -P UnitsLoadStartTimestamp --timestamp=unix 2>/dev/null)
 date_demarrage=${date_demarrage#@}
 [[ "${date_demarrage}" =~ ^[0-9]+$ ]] || date_demarrage=$(awk '$1 == "btime" {print $2}' /proc/stat)
 

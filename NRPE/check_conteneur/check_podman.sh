@@ -5,8 +5,8 @@
 # USAGE       : check_podman.sh [-n <nom_container>] [-w <cpu_warn>] [-c <cpu_crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -128,6 +128,11 @@ mem_total=0
 nb_stats=0
 containers_problemes=()
 
+if ! liste_conteneurs=$(timeout "${TIMEOUT}" podman ps -a --format "{{.Names}}|{{.Status}}" 2>/dev/null); then
+    echo "UNKNOWN - Échec de 'podman ps' pour $(id -un) (stockage inaccessible ou délai de ${TIMEOUT}s dépassé)"
+    exit "${UNKNOWN}"
+fi
+
 # Récupération de la liste complète des conteneurs
 while IFS='|' read -r nom statut health; do
     [[ -z "${nom}" ]] && continue
@@ -148,14 +153,15 @@ while IFS='|' read -r nom statut health; do
             nb_stopped=$(( nb_stopped + 1 ))
             ;;
     esac
-done < <(timeout "${TIMEOUT}" podman ps -a --format "{{.Names}}|{{.Status}}|{{.HealthStatus}}" 2>/dev/null | \
-    awk -F'|' '{
+done < <(awk -F'|' 'NF {
+        # Santé en fin de libellé : « Up 2 hours (unhealthy) »
         status = $2
+        sante = (status ~ /\(unhealthy\)/) ? "unhealthy" : ""
         if (status ~ /^Up/) stat = "running"
         else if (status ~ /^Exited/) stat = "exited"
         else stat = "stopped"
-        print $1 "|" stat "|" $3
-    }' || true)
+        print $1 "|" stat "|" sante
+    }' <<< "${liste_conteneurs}")
 
 # Récupération des stats globales (CPU et mémoire)
 if [[ "${nb_running}" -gt 0 ]]; then
@@ -185,7 +191,7 @@ messages=()
 
 if [[ "${nb_unhealthy}" -gt 0 ]]; then
     statut_final="${CRITICAL}"
-    liste_problemes=$(IFS=', '; echo "${containers_problemes[*]}")
+    liste_problemes=$(printf '%s, ' "${containers_problemes[@]}" | sed 's/, $//')
     messages+=("${nb_unhealthy} conteneur(s) unhealthy : ${liste_problemes}")
 fi
 
@@ -206,7 +212,7 @@ else
         "${WARNING}")  niveau="WARNING"  ;;
         *)             niveau="OK"       ;;
     esac
-    echo "${niveau} - Podman : ${nb_running} en cours, ${nb_stopped} arrêté(s) — $(IFS='; '; echo "${messages[*]}") | ${perfdata}"
+    echo "${niveau} - Podman : ${nb_running} en cours, ${nb_stopped} arrêté(s) — $(printf '%s / ' "${messages[@]}" | sed 's, / $,,') | ${perfdata}"
 fi
 
 exit "${statut_final}"

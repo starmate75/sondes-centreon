@@ -7,8 +7,8 @@
 # Description : Surveille l'usage réel du bastion SSH : sessions ouvertes et
 #               destinations des rebonds en cours. Alerte si un rebond sort de
 #               la liste blanche ou si le nombre de sessions est anormal.
-# Date        : 2026-07-31
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bastion_ssh_sessions.sh -H <hote> [-p <destinations>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
@@ -115,11 +115,11 @@ nb_illicites=${#rebonds_illicites[@]}
 perfdata="'sessions'=${sessions};${seuil_warning};${seuil_critical};0; 'rebonds'=${rebonds};;;0; 'rebonds_illicites'=${nb_illicites};;1;0;"
 
 detail=""
-[[ ${rebonds} -gt 0 ]] && detail=" vers $(IFS=', '; echo "${detail_rebonds[*]}")"
+[[ ${rebonds} -gt 0 ]] && detail=" vers $(printf '%s, ' "${detail_rebonds[@]}" | sed 's/, $//')"
 
 # --- Verdict -----------------------------------------------------------------
 if [[ ${nb_illicites} -gt 0 ]]; then
-    echo "CRITICAL - Rebond hors liste blanche depuis le bastion : $(IFS='; '; echo "${rebonds_illicites[*]}") | ${perfdata}"
+    echo "CRITICAL - Rebond hors liste blanche depuis le bastion : $(printf '%s / ' "${rebonds_illicites[@]}" | sed 's, / $,,') | ${perfdata}"
     exit $CRITICAL
 fi
 

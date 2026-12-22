@@ -7,8 +7,8 @@
 # Description : Supervise un pooler PgBouncer par sa console d'administration :
 #               clients en attente d'une connexion serveur, durée d'attente
 #               du plus ancien, et occupation de max_client_conn
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_pgbouncer.sh <hote> [-p <port>] [-C <credentials>]
 #               [-w <clients>] [-c <clients>] [-W <s>] [-X <s>]
 #               [-o <%>] [-O <%>] [-t <timeout>] [-h]
@@ -126,6 +126,7 @@ requete() {
 
 # Sort en CRITICAL avec la première ligne d'erreur de psql
 echec_connexion() {
+    [[ -z "$1" ]] && set -- "aucune réponse dans le délai imparti"
     echo "CRITICAL - PostgreSQL ${hote}:${port} : $(head -1 <<< "$1" | sed -E 's/^(psql: )?(error: )?//' | cut -c1-150)"
     exit $CRITICAL
 }
@@ -141,6 +142,7 @@ lister_bases() {
 
 # Sort en CRITICAL avec la première ligne d'erreur de psql
 echec_connexion() {
+    [[ -z "$1" ]] && set -- "aucune réponse dans le délai imparti"
     echo "CRITICAL - PgBouncer ${hote}:${port} : $(head -1 <<< "$1" | sed -E 's/^(psql: )?(error: )?//' | cut -c1-150)"
     exit $CRITICAL
 }

@@ -7,8 +7,8 @@
 # Description : Surveille la haute disponibilité assurée par Keepalived : rôle
 #               VRRP tenu par le nœud, adresses virtuelles portées et bascules
 #               récentes. Équivalent NRPE d'une supervision VRRP en SNMP
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_keepalived.sh -m <role|adresses|bascules|service>
 #               [-r <role_attendu>] [-a <adresse>] [-H <heures>] [-w <warn>]
 #               [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -75,7 +75,7 @@ case "$mode" in
             exit $OK
         fi
         # Un service absent n'est pas un service en panne
-        if ! systemctl list-unit-files 2>/dev/null | grep -q '^keepalived'; then
+        if ! timeout 10 systemctl list-unit-files 2>/dev/null | grep -q '^keepalived'; then
             echo "UNKNOWN - ${libelle} : keepalived n'est pas installé sur ce système"
             exit $UNKNOWN
         fi
@@ -118,7 +118,7 @@ case "$mode" in
     adresses)
         command -v ip >/dev/null 2>&1 || { echo "UNKNOWN - commande ip introuvable"; exit $UNKNOWN; }
         if [[ -n "$adresse" ]]; then
-            if ip -o addr show 2>/dev/null | grep -q "${adresse}"; then
+            if ip -o addr show 2>/dev/null | awk -v a="${adresse%/*}" '{ split($4, p, "/"); if (p[1] == a) trouve = 1 } END { exit !trouve }'; then
                 echo "OK - ${libelle} : adresse virtuelle ${adresse} portée par ce nœud | 'adresse_portee'=1;;;0;1"
                 exit $OK
             fi

@@ -20,8 +20,8 @@
 #               Orbite : éléments moyens publiés par CelesTrak (sans clé,
 #               cache de 6 h), propagés localement (Kepler + aplatissement
 #               terrestre J2) : quelques secondes d'écart avec SGP4 sur 48 h.
-# Date        : 2026-10-19
-# Version     : 1.3
+# Date        : 2026-12-22
+# Version     : 1.4
 # Usage       : ./check_passages_iss.sh -l <lat,lon> [-H <heures>] [-e <°>] [-w <°>] [-c <°>] [-n <%>] [-p <HH-HH>] [-a] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -119,6 +119,7 @@ command -v jq &>/dev/null || { echo "UNKNOWN - la commande jq est requise"; exit
 # toutes les 2 h ; l'orbite publiée change 2 à 3 fois par jour
 if [[ ! -s "$CACHE" || $(( $(date +%s) - $(stat -c %Y "$CACHE") )) -gt 21600 ]]; then
     tmp=$(mktemp "${CACHE}.XXXXXX") || { echo "UNKNOWN - Impossible d'écrire dans $(dirname "$CACHE")"; exit $UNKNOWN; }
+    trap 'rm -f "$tmp"' EXIT
     if curl -s --max-time "$timeout" -o "$tmp" "$ORBITE" 2>/dev/null && jq -e '.[0].MEAN_MOTION' "$tmp" &>/dev/null; then
         mv -f "$tmp" "$CACHE"
     else

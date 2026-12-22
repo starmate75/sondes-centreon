@@ -12,8 +12,8 @@
 #               [-Recherche] [-WarningMaj <n>] [-CriticalSecurite <n>]
 #               [-AvecRenommages]
 # AUTEUR      : Développé avec amour par Romain Joire
-# VERSION     : 1.0
-# DATE        : 2026-12-21
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # La recherche des mises à jour applicables (API Microsoft.Update.Session)
 # prend de 20 secondes à plusieurs minutes et interroge WSUS ou Microsoft :
@@ -60,10 +60,10 @@ param(
 Set-StrictMode -Version 2.0
 [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
 
-$OK       = 0
-$WARNING  = 1
-$CRITICAL = 2
-$UNKNOWN  = 3
+$ETAT_OK       = 0
+$ETAT_WARNING  = 1
+$ETAT_CRITICAL = 2
+$ETAT_INCONNU  = 3
 
 # Ecrit la sortie au format Nagios puis termine avec le code correspondant
 function Write-Sortie {
@@ -76,7 +76,7 @@ function Write-Sortie {
     exit $Code
 }
 
-$code = $OK
+$code = $ETAT_OK
 $problemes = @()
 $detail = @()
 
@@ -96,7 +96,7 @@ if ($AvecRenommages) {
     if ($renommages -and $renommages.PendingFileRenameOperations) { $causes += 'renommages de fichiers' }
 }
 $redemarrage = [int]($causes.Count -gt 0)
-if ($redemarrage -eq 1) { Add-Probleme $WARNING ('redemarrage en attente ({0})' -f ($causes -join ', ')) }
+if ($redemarrage -eq 1) { Add-Probleme $ETAT_WARNING ('redemarrage en attente ({0})' -f ($causes -join ', ')) }
 
 # ── Derniere installation reussie ──────────────────────────────────────────
 $age = -1
@@ -121,11 +121,11 @@ if ($age -lt 0) {
     }
 }
 if ($age -lt 0) {
-    Add-Probleme $UNKNOWN 'date de derniere mise a jour introuvable'
+    Add-Probleme $ETAT_INCONNU 'date de derniere mise a jour introuvable'
 } elseif ($age -ge $Critical) {
-    Add-Probleme $CRITICAL "aucune mise a jour installee depuis $age jours"
+    Add-Probleme $ETAT_CRITICAL "aucune mise a jour installee depuis $age jours"
 } elseif ($age -ge $Warning) {
-    Add-Probleme $WARNING "aucune mise a jour installee depuis $age jours"
+    Add-Probleme $ETAT_WARNING "aucune mise a jour installee depuis $age jours"
 }
 
 $perfdata = "'redemarrage_attente'=$redemarrage;1;;0;1 'age_derniere_maj'=${age}d;$Warning;$Critical;0"
@@ -145,17 +145,17 @@ if ($Recherche) {
         }
         $perfdata += " 'maj_applicables'=$nbMaj;$WarningMaj;;0 'maj_securite'=$nbSecurite;;$CriticalSecurite;0"
         if ($CriticalSecurite -gt 0 -and $nbSecurite -ge $CriticalSecurite) {
-            Add-Probleme $CRITICAL "$nbSecurite mise(s) a jour de securite a installer"
+            Add-Probleme $ETAT_CRITICAL "$nbSecurite mise(s) a jour de securite a installer"
         } elseif ($WarningMaj -gt 0 -and $nbMaj -ge $WarningMaj) {
-            Add-Probleme $WARNING "$nbMaj mise(s) a jour a installer dont $nbSecurite de securite"
+            Add-Probleme $ETAT_WARNING "$nbMaj mise(s) a jour a installer dont $nbSecurite de securite"
         }
     } catch {
-        Add-Probleme $UNKNOWN ('recherche Windows Update en echec : {0}' -f $_.Exception.Message)
+        Add-Probleme $ETAT_INCONNU ('recherche Windows Update en echec : {0}' -f $_.Exception.Message)
     }
 }
 
-if ($code -ne $OK) {
+if ($code -ne $ETAT_OK) {
     $etiquette = @{ 1 = 'WARNING'; 2 = 'CRITICAL'; 3 = 'UNKNOWN' }[$code]
     Write-Sortie -Code $code -Ligne ('{0} - Mises a jour Windows : {1}' -f $etiquette, ($problemes -join ' / ')) -Perfdata $perfdata -Detail $detail
 }
-Write-Sortie -Code $OK -Ligne "OK - Mises a jour Windows : derniere installation il y a $age jour(s), aucun redemarrage en attente" -Perfdata $perfdata -Detail $detail
+Write-Sortie -Code $ETAT_OK -Ligne "OK - Mises a jour Windows : derniere installation il y a $age jour(s), aucun redemarrage en attente" -Perfdata $perfdata -Detail $detail

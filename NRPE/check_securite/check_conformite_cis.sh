@@ -7,8 +7,8 @@
 # Description : Vérifie un sous-ensemble de contrôles de durcissement inspirés
 #               des recommandations CIS : montages sensibles, paramètres réseau
 #               du noyau, politique de mots de passe et services superflus
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_conformite_cis.sh [-m <complet|montages|reseau|mots_de_passe|services>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -66,7 +66,7 @@ verifier_sysctl() {
     local valeur
     valeur=$(sysctl -n "$cle" 2>/dev/null)
     [[ -z "$valeur" ]] && return
-    [[ "$valeur" != "$attendu" ]] && ecarts+="${cle}=${valeur} (attendu ${attendu}) ; "
+    [[ "$valeur" != "$attendu" ]] && ecarts+="${cle}=${valeur} (attendu ${attendu}) / "
 }
 
 # Vérifie qu'un point de montage porte une option donnée
@@ -76,7 +76,7 @@ verifier_montage() {
     local ligne
     ligne=$(findmnt -no OPTIONS "$point" 2>/dev/null)
     [[ -z "$ligne" ]] && return
-    echo "$ligne" | grep -qw "$option" || ecarts+="${point} sans ${option} ; "
+    echo "$ligne" | grep -qw "$option" || ecarts+="${point} sans ${option} / "
 }
 
 if [[ "$mode" == "montages" || "$mode" == "complet" ]]; then
@@ -99,14 +99,14 @@ if [[ "$mode" == "mots_de_passe" || "$mode" == "complet" ]]; then
     controles=$((controles + 2))
     if [[ -r /etc/login.defs ]]; then
         duree=$(grep -E '^\s*PASS_MAX_DAYS' /etc/login.defs 2>/dev/null | awk '{print $2}' | head -1)
-        [[ -n "$duree" && "$duree" -gt 365 ]] && ecarts+="PASS_MAX_DAYS=${duree} ; "
+        [[ -n "$duree" && "$duree" -gt 365 ]] && ecarts+="PASS_MAX_DAYS=${duree} / "
         longueur=$(grep -E '^\s*PASS_MIN_LEN' /etc/login.defs 2>/dev/null | awk '{print $2}' | head -1)
-        [[ -n "$longueur" && "$longueur" -lt 8 ]] && ecarts+="PASS_MIN_LEN=${longueur} ; "
+        [[ -n "$longueur" && "$longueur" -lt 8 ]] && ecarts+="PASS_MIN_LEN=${longueur} / "
     fi
     # La complexité moderne se règle dans pwquality, pas dans login.defs
     if [[ -r /etc/security/pwquality.conf ]]; then
         minlen=$(grep -E '^\s*minlen' /etc/security/pwquality.conf 2>/dev/null | cut -d= -f2 | tr -d ' ' | head -1)
-        [[ -n "$minlen" && "$minlen" -lt 8 ]] && ecarts+="pwquality minlen=${minlen} ; "
+        [[ -n "$minlen" && "$minlen" -lt 8 ]] && ecarts+="pwquality minlen=${minlen} / "
     fi
 fi
 
@@ -115,7 +115,7 @@ if [[ "$mode" == "services" || "$mode" == "complet" ]]; then
     if command -v ss >/dev/null 2>&1; then
         # Ports historiquement déconseillés : telnet, rsh, rlogin, tftp, finger
         ouverts=$(timeout "$delai" ss -lntu 2>/dev/null | awk '{print $5}' | grep -oE ':(23|512|513|514|69|79)$' | sort -u | tr -d ':' | paste -sd',' -)
-        [[ -n "$ouverts" ]] && ecarts+="service(s) déconseillé(s) en écoute sur ${ouverts} ; "
+        [[ -n "$ouverts" ]] && ecarts+="service(s) déconseillé(s) en écoute sur ${ouverts} / "
     fi
 fi
 
@@ -128,10 +128,10 @@ nombre=$(echo "$ecarts" | grep -o ';' | wc -l)
 perfdata="'ecarts'=${nombre};${seuil_warning};${seuil_critical};0 'controles'=${controles};;;0"
 
 if [[ "$nombre" -ge "$seuil_critical" ]]; then
-    echo "CRITICAL - ${libelle} : ${nombre}/${controles} écart(s) — $(echo "${ecarts%; }" | cut -c1-160) | ${perfdata}"
+    echo "CRITICAL - ${libelle} : ${nombre}/${controles} écart(s) — $(echo "${ecarts% / }" | cut -c1-160) | ${perfdata}"
     exit $CRITICAL
 elif [[ "$nombre" -ge "$seuil_warning" ]]; then
-    echo "WARNING - ${libelle} : ${nombre}/${controles} écart(s) — $(echo "${ecarts%; }" | cut -c1-160) | ${perfdata}"
+    echo "WARNING - ${libelle} : ${nombre}/${controles} écart(s) — $(echo "${ecarts% / }" | cut -c1-160) | ${perfdata}"
     exit $WARNING
 fi
 echo "OK - ${libelle} : ${controles} contrôle(s) passés, aucun écart | ${perfdata}"

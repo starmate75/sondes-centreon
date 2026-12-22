@@ -5,8 +5,8 @@
 # USAGE       : check_processus_zombie.sh [-w <warn>] [-c <crit>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -118,7 +118,7 @@ perfdata="'zombies'=${nb_zombies};${WARN};${CRIT}"
 
 # Construction du détail des zombies pour le message
 if [[ "${nb_zombies}" -gt 0 ]]; then
-    detail_zombies=$(IFS=', '; echo "${noms_zombies[*]}")
+    detail_zombies=$(printf '%s, ' "${noms_zombies[@]}" | sed 's/, $//')
     if [[ "${nb_zombies}" -gt 5 ]]; then
         detail_zombies="${detail_zombies} (+ $((nb_zombies - 5)) autre(s))"
     fi

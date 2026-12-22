@@ -4,7 +4,7 @@
 # https://www.linkedin.com/in/romain-joire/
 # Nom         : check_version_paquet_rpm.sh
 # Description : Check Centreon - Version d'un paquet RPM
-# Version     : 1.1
+# Version     : 1.2
 # Usage       : ./check_version_paquet_rpm.sh <nom_du_paquet>
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -40,28 +40,35 @@ readonly OK=0
 readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
-if [[ -z "$1" ]]; then
+
+if [[ "${1:-}" == "-h" ]]; then
+    echo "Usage: $(basename "$0") <nom_du_paquet>"
+    exit $UNKNOWN
+fi
+if [[ -z "${1:-}" ]]; then
     echo "UNKNOWN - Aucun paquet spécifié"
     exit $UNKNOWN
 fi
+command -v rpm >/dev/null 2>&1 || { echo "UNKNOWN - Commande 'rpm' introuvable"; exit $UNKNOWN; }
 
 PACKAGE="$1"
 
-# Recherche exacte (la plus fiable)
-VERSION=$(rpm -q --queryformat '%{VERSION}-%{RELEASE}' "$PACKAGE" 2>/dev/null)
-
-if [[ -n "$VERSION" && "$VERSION" != *"n'est pas installé"* ]]; then
-    echo "OK - $PACKAGE $VERSION | 'statut'=0;1;2;0;2"
+# Le code retour seul fait foi : « package X is not installed » sort sur la
+# sortie standard, dans la langue du système
+if VERSION=$(timeout 20 rpm -q --queryformat '%{VERSION}-%{RELEASE} ' "$PACKAGE" 2>/dev/null); then
+    echo "OK - $PACKAGE ${VERSION% } | 'statut'=0;1;2;0;2"
     exit $OK
-else
-    # Recherche approximative (si le nom exact n'existe pas)
-    RESULT=$(rpm -qa --queryformat '%{NAME} %{VERSION}-%{RELEASE}\n' 2>/dev/null | grep -i "^$PACKAGE " | head -1)
-    
-    if [[ -n "$RESULT" ]]; then
-        echo "OK - $RESULT (paquet proche trouvé) | 'statut'=0;1;2;0;2"
-        exit $OK
-    else
-        echo "CRITICAL - Paquet '$PACKAGE' non trouvé | 'statut'=2;1;2;0;2"
-        exit $CRITICAL
-    fi
 fi
+
+# Même nom à la casse près
+if ! LISTE=$(timeout 20 rpm -qa --queryformat '%{NAME} %{VERSION}-%{RELEASE}\n' 2>/dev/null) || [[ -z "$LISTE" ]]; then
+    echo "UNKNOWN - Base RPM illisible"
+    exit $UNKNOWN
+fi
+RESULT=$(awk -v nom="${PACKAGE,,}" 'tolower($1) == nom { print; exit }' <<< "$LISTE")
+if [[ -n "$RESULT" ]]; then
+    echo "OK - $RESULT (paquet proche trouvé) | 'statut'=0;1;2;0;2"
+    exit $OK
+fi
+echo "CRITICAL - Paquet '$PACKAGE' non trouvé | 'statut'=2;1;2;0;2"
+exit $CRITICAL

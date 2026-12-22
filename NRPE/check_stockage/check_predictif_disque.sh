@@ -2,7 +2,7 @@
 # =============================================
 # check_predictif_disque - Prédiction d'espace disque
 # Nom     : "check_predictif_disque.sh"
-# Version : 2.9
+# Version : 2.10
 # Développé avec amour par Romain Joire
 # https://www.linkedin.com/in/romain-joire/
 # =============================================
@@ -74,7 +74,7 @@ while getopts ":p:w:c:d:h:m:f:" opt; do
     esac
 done
 
-[[ -z "$chemin_surveille" ]] && { echo "CRITICAL - Chemin obligatoire (-p)"; exit $CRITICAL; }
+[[ -z "$chemin_surveille" ]] && { echo "UNKNOWN - Chemin obligatoire (-p)"; exit $UNKNOWN; }
 [[ ! -d "$chemin_surveille" ]] && { echo "CRITICAL - Chemin $chemin_surveille introuvable"; exit $CRITICAL; }
 
 # Fichier de cache : -f prioritaire, sinon nom dérivé du chemin surveillé
@@ -86,7 +86,7 @@ date_actuelle=$(date +%s)
 espace_utilise=$(df -kP "$chemin_surveille" | awk 'NR==2 {print $3}')
 espace_total=$(df -kP "$chemin_surveille" | awk 'NR==2 {print $2}')
 
-[[ -z "$espace_utilise" || -z "$espace_total" ]] && { echo "CRITICAL - Impossible de lire l'espace disque"; exit $CRITICAL; }
+[[ -z "$espace_utilise" || -z "$espace_total" ]] && { echo "UNKNOWN - Impossible de lire l'espace disque"; exit $UNKNOWN; }
 [[ "$espace_total" -eq 0 ]] && { echo "UNKNOWN - Taille nulle rapportée pour ${chemin_surveille}"; exit $UNKNOWN; }
 
 # Mise à jour cache

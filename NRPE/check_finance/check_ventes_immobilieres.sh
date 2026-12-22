@@ -16,8 +16,8 @@
 #               Sonde d'information : toujours OK, la liste des ventes est
 #               dans la sortie longue.
 #               Cache : /var/tmp/centreon_dvf_<insee>_<année>.csv (7 jours).
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_ventes_immobilieres.sh -l <lat,lon> -C <insee,…> [-r <mètres>] [-m <mois>] [-T <types>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -105,7 +105,9 @@ for insee in "${liste[@]}"; do
     for (( annee = annee_courante; annee >= annee_courante - 3 && trouves < 2; annee-- )); do
         cache="/var/tmp/centreon_dvf_${insee}_${annee}.csv"
         if [[ ! -s "$cache" || $(( $(date +%s) - $(stat -c %Y "$cache") )) -gt $DUREE_CACHE ]]; then
-            if curl -sfL --max-time "$timeout" -o "${cache}.$$" "${SOURCE}/${annee}/communes/${dept}/${insee}.csv" 2>/dev/null && head -c 11 "${cache}.$$" | /usr/bin/grep -q '^id_mutation'; then
+            # Budget commun à tous les fichiers : Centreon coupe la sonde à 60 s
+            reste=$(( 45 - SECONDS )); (( reste > timeout )) && reste=$timeout
+            if (( reste > 0 )) && curl -sfL --max-time "$reste" -o "${cache}.$$" "${SOURCE}/${annee}/communes/${dept}/${insee}.csv" 2>/dev/null && head -c 11 "${cache}.$$" | /usr/bin/grep -q '^id_mutation'; then
                 mv -f "${cache}.$$" "$cache"
             else
                 rm -f "${cache}.$$"

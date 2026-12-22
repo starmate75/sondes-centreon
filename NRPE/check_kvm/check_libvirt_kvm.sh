@@ -5,8 +5,8 @@
 # USAGE       : check_libvirt_kvm.sh [-n <vm_name>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -63,6 +63,16 @@ while getopts "n:t:h" opt; do
     esac
 done
 
+# Les états (« running », « shut off ») sont traduits dans la langue du système ;
+# C.UTF-8 et non C, qui mutilerait les noms accentués
+export LC_ALL=C.UTF-8
+
+# Sans URI, virsh lancé par un autre utilisateur que root lirait sa session
+# personnelle, vide, et non les VM de l'hôte
+virsh_ro() {
+    timeout "${TIMEOUT}" virsh -r -c "${LIBVIRT_DEFAULT_URI:-qemu:///system}" "$@" 2>/dev/null
+}
+
 # Vérification que virsh est disponible
 if ! command -v virsh &>/dev/null; then
     echo "UNKNOWN - virsh introuvable dans le PATH (libvirt-clients non installé)"
@@ -70,7 +80,7 @@ if ! command -v virsh &>/dev/null; then
 fi
 
 # Vérification que libvirtd est accessible
-if ! timeout "${TIMEOUT}" virsh list --all &>/dev/null 2>&1; then
+if ! liste_vms=$(virsh_ro list --all); then
     echo "CRITICAL - Impossible de se connecter à libvirtd (service arrêté ou permissions insuffisantes)"
     exit "${CRITICAL}"
 fi
@@ -78,14 +88,12 @@ fi
 # Surveillance d'une VM spécifique
 if [[ -n "${NOM_VM}" ]]; then
     # Vérification de l'existence de la VM
-    info_vm=$(timeout "${TIMEOUT}" virsh dominfo "${NOM_VM}" 2>/dev/null || true)
+    statut_vm=$(virsh_ro domstate "${NOM_VM}" | head -1)
 
-    if [[ -z "${info_vm}" ]]; then
+    if [[ -z "${statut_vm}" ]]; then
         echo "CRITICAL - La VM '${NOM_VM}' n'existe pas dans libvirt"
         exit "${CRITICAL}"
     fi
-
-    statut_vm=$(awk 'tolower($0) ~ /state:/ {print $2; exit}' <<< "${info_vm}" || echo "unknown")
 
     case "${statut_vm}" in
         running)
@@ -96,7 +104,7 @@ if [[ -n "${NOM_VM}" ]]; then
             echo "WARNING - VM '${NOM_VM}' est en pause | 'vms_running'=0 'vms_stopped'=0 'vms_paused'=1"
             exit "${WARNING}"
             ;;
-        shut\ off|shutoff)
+        "shut off")
             echo "CRITICAL - VM '${NOM_VM}' est arrêtée (état : shut off) | 'vms_running'=0 'vms_stopped'=1 'vms_paused'=0"
             exit "${CRITICAL}"
             ;;
@@ -112,20 +120,15 @@ vms_running=0
 vms_stopped=0
 vms_paused=0
 vms_other=0
+vms_plantees=0
 vms_problemes=()
 
 while IFS= read -r ligne; do
     [[ -z "${ligne}" ]] && continue
-    # Format : Id | Name | State
-    id=$(echo "${ligne}" | awk '{print $1}')
-    [[ "${id}" == "Id" ]] && continue   # Ignorer l'en-tête
-    [[ "${id}" == "----" ]] && continue # Ignorer le séparateur
-
-    # Extraction du nom et de l'état
-    nom=$(echo "${ligne}" | awk '{print $2}')
-    statut=$(echo "${ligne}" | awk '{$1=$2=""; print $0}' | tr -d ' ')
-
-    [[ -z "${nom}" ]] && continue
+    # « Id  Nom  État » : deux espaces au moins séparent les colonnes, un nom peut en contenir
+    [[ "${ligne}" =~ ^\ *(-|[0-9]+)\ +(.*[^\ ])\ \ +([a-z][a-z\ ]*[a-z])\ *$ ]] || continue
+    nom="${BASH_REMATCH[2]}"
+    statut="${BASH_REMATCH[3]}"
 
     case "${statut}" in
         running)
@@ -135,21 +138,29 @@ while IFS= read -r ligne; do
             vms_paused=$(( vms_paused + 1 ))
             vms_problemes+=("${nom} [en pause]")
             ;;
-        "shutoff"|"shut off")
+        "shut off")
             vms_stopped=$(( vms_stopped + 1 ))
+            ;;
+        crashed)
+            vms_plantees=$(( vms_plantees + 1 ))
+            vms_problemes+=("${nom} [plantée]")
             ;;
         *)
             vms_other=$(( vms_other + 1 ))
             vms_problemes+=("${nom} [${statut}]")
             ;;
     esac
-done < <(timeout "${TIMEOUT}" virsh list --all 2>/dev/null | tail -n +3 || true)
+done < <(tail -n +3 <<< "${liste_vms}")
 
 perfdata="'vms_running'=${vms_running} 'vms_stopped'=${vms_stopped} 'vms_paused'=${vms_paused}"
 
 # Évaluation du résultat
+if [[ "${vms_plantees}" -gt 0 ]]; then
+    echo "CRITICAL - KVM : ${vms_plantees} VM(s) plantée(s) : $(printf '%s, ' "${vms_problemes[@]}" | sed 's/, $//') | ${perfdata}"
+    exit "${CRITICAL}"
+fi
 if [[ "${vms_paused}" -gt 0 ]] || [[ "${vms_other}" -gt 0 ]]; then
-    liste_problemes=$(IFS=', '; echo "${vms_problemes[*]}")
+    liste_problemes=$(printf '%s, ' "${vms_problemes[@]}" | sed 's/, $//')
     echo "WARNING - KVM : ${vms_running} VM(s) active(s), ${vms_stopped} arrêtée(s), problèmes : ${liste_problemes} | ${perfdata}"
     exit "${WARNING}"
 fi

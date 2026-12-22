@@ -7,8 +7,8 @@
 # Description : Contrôle la posture Docker du bastion SSH : état, isolation
 #               (privilèges, capacités, réseau), ports publiés, montages et
 #               fraîcheur de l'image.
-# Date        : 2026-07-31
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bastion_ssh_conteneur.sh -H <hote> [-a <jours_image>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
@@ -195,12 +195,12 @@ nb_avertissements=${#avertissements[@]}
 perfdata="'anomalies'=${nb_anomalies};;1;0; 'redemarrages'=${redemarrages};${redemarrages_max};;0; 'age_image_jours'=${age_jours};${age_warning};${age_critical};0;"
 
 if [[ ${nb_anomalies} -gt 0 ]]; then
-    echo "CRITICAL - Posture du conteneur bastion dégradée (${nb_anomalies}) : $(IFS='; '; echo "${anomalies[*]}") | ${perfdata}"
+    echo "CRITICAL - Posture du conteneur bastion dégradée (${nb_anomalies}) : $(printf '%s / ' "${anomalies[@]}" | sed 's, / $,,') | ${perfdata}"
     exit $CRITICAL
 fi
 
 if [[ ${nb_avertissements} -gt 0 ]]; then
-    echo "WARNING - Conteneur bastion à surveiller (${nb_avertissements}) : $(IFS='; '; echo "${avertissements[*]}") | ${perfdata}"
+    echo "WARNING - Conteneur bastion à surveiller (${nb_avertissements}) : $(printf '%s / ' "${avertissements[@]}" | sed 's, / $,,') | ${perfdata}"
     exit $WARNING
 fi
 

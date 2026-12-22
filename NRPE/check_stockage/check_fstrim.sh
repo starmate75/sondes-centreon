@@ -5,8 +5,8 @@
 # USAGE       : check_fstrim.sh [-w <warn_jours>] [-c <crit_jours>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -42,7 +42,9 @@ CRITICAL=2
 UNKNOWN=3
 
 # Valeurs par défaut
-WARN_JOURS=7
+# fstrim.timer est hebdomadaire : à 7 jours, l'alerte tomberait juste avant chaque passage
+WARN_JOURS=8
+readonly DELAI=12
 CRIT_JOURS=14
 
 # Affiche l'aide
@@ -78,21 +80,23 @@ fi
 
 # Chercher le dernier succès de fstrim.service dans le journal
 # On cherche les lignes avec "trimmed" ou "Successful"
-derniere_entree=$(journalctl -u fstrim.service --no-pager -q \
+derniere_entree=$(timeout "${DELAI}" journalctl -u fstrim.service --no-pager -q \
     -o short-iso 2>/dev/null | tail -20 | grep -iE "trimmed|Successful|fstrim" | tail -1)
 
 # Si aucune entrée n'est trouvée via fstrim.service, chercher les appels directs à fstrim
 if [[ -z "${derniere_entree}" ]]; then
-    derniere_entree=$(journalctl --no-pager -q -o short-iso 2>/dev/null \
-        | grep -i "fstrim" | tail -1)
+    derniere_entree=$(timeout "${DELAI}" journalctl -t fstrim --no-pager -q -o short-iso 2>/dev/null | tail -1)
 fi
 
 if [[ -z "${derniere_entree}" ]]; then
     # Vérifier si le service fstrim.timer est activé
-    if systemctl is-enabled fstrim.timer &>/dev/null; then
-        echo "WARNING - fstrim.timer est activé mais aucun TRIM enregistré dans les journaux | 'age_trim_jours'=999;${WARN_JOURS};${CRIT_JOURS}"
+    if [[ -z "$(timeout "${DELAI}" journalctl -q -n 1 --no-pager _PID=1 2>/dev/null)" ]]; then
+        echo "UNKNOWN - Journal illisible par $(id -un) (groupe systemd-journal requis)"
+    elif timeout "${DELAI}" systemctl is-enabled fstrim.timer &>/dev/null; then
+        echo "WARNING - fstrim.timer est activé mais aucun TRIM enregistré dans les journaux"
+        exit "${WARNING}"
     else
-        echo "UNKNOWN - Aucun enregistrement de TRIM trouvé dans journalctl (fstrim.timer désactivé ?) | 'age_trim_jours'=999;${WARN_JOURS};${CRIT_JOURS}"
+        echo "UNKNOWN - Aucun enregistrement de TRIM trouvé dans journalctl (fstrim.timer désactivé ?)"
     fi
     exit "${UNKNOWN}"
 fi

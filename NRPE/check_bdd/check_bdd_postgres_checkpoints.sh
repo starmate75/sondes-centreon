@@ -8,8 +8,8 @@
 #               contrôles : part des checkpoints forcés par le volume de WAL
 #               (max_wal_size trop petit), fréquence des checkpoints et
 #               écritures faites par les processus clients
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_postgres_checkpoints.sh <hote> [-p <port>]
 #               [-d <base>] [-C <credentials>] [-w <%>] [-c <%>]
 #               [-n <checkpoints>] [-t <timeout>] [-h]
@@ -123,6 +123,7 @@ requete() {
 
 # Sort en CRITICAL avec la première ligne d'erreur de psql
 echec_connexion() {
+    [[ -z "$1" ]] && set -- "aucune réponse dans le délai imparti"
     echo "CRITICAL - PostgreSQL ${hote}:${port} : $(head -1 <<< "$1" | sed -E 's/^(psql: )?(error: )?//' | cut -c1-150)"
     exit $CRITICAL
 }
@@ -154,6 +155,7 @@ else
            FROM pg_stat_bgwriter b"
 fi
 resultat=$(requete "$base" "$sql") || echec_connexion "$resultat"
+[[ -n "$resultat" ]] || { echo "UNKNOWN - PostgreSQL ${hote}:${port} : réponse vide"; exit $UNKNOWN; }
 IFS="$SEP" read -r maintenant planifies demandes tampons fsync_clients max_wal timeout_cp <<< "$resultat"
 
 nom_hote=$(tr -c 'A-Za-z0-9._-' '_' <<< "$hote")

@@ -12,8 +12,8 @@
 # USAGE       : check_services_auto.ps1 [-Exclure <regex>] [-Inclure <regex>]
 #               [-SansExclusionsDefaut] [-DelaiBoot <minutes>]
 # AUTEUR      : Développé avec amour par Romain Joire
-# VERSION     : 1.0
-# DATE        : 2026-12-21
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # Le contrôle « tous les services automatiques démarrés » des plugins
 # classiques est inutilisable tel quel : sur un Windows récent, une dizaine de
@@ -59,9 +59,9 @@ Set-StrictMode -Version 2.0
 # decimale casse le parsing de la perfdata cote broker
 [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
 
-$OK       = 0
-$CRITICAL = 2
-$UNKNOWN  = 3
+$ETAT_OK       = 0
+$ETAT_CRITICAL = 2
+$ETAT_INCONNU  = 3
 
 # Services Auto qui s'arretent d'eux-memes apres leur passage
 $EXCLUSIONS_DEFAUT = '^(gupdate|gupdatem|edgeupdate|edgeupdatem|MicrosoftEdgeElevationService|GoogleUpdater.*|RemoteRegistry|sppsvc|MapsBroker|TrustedInstaller|tiledatamodelsvc|clr_optimization_.*|wuauserv|BITS|UsoSvc|WaaSMedicSvc|ShellHWDetection|sysmain|CDPSvc|OneSyncSvc.*|CDPUserSvc.*|WpnUserService.*|DoSvc|Intel.*Update.*)$'
@@ -80,7 +80,7 @@ function Write-Sortie {
 try {
     $services = @(Get-CimInstance -ClassName Win32_Service -Filter "StartMode='Auto'" -ErrorAction Stop)
 } catch {
-    Write-Sortie -Code $UNKNOWN -Ligne ("UNKNOWN - Lecture des services impossible : {0}" -f $_.Exception.Message)
+    Write-Sortie -Code $ETAT_INCONNU -Ligne ("UNKNOWN - Lecture des services impossible : {0}" -f $_.Exception.Message)
 }
 
 $demarrage = (Get-CimInstance -ClassName Win32_OperatingSystem).LastBootUpTime
@@ -108,7 +108,7 @@ $perfdata = "'services_arretes'=$nb;;1;0 'services_auto'=$total;;;0 'ignores'=$i
 
 if ($nb -gt 0) {
     $noms = ($arretes | ForEach-Object { ($_ -split ' ')[0] }) -join ', '
-    Write-Sortie -Code $CRITICAL -Ligne "CRITICAL - $nb service(s) automatique(s) arrete(s) : $noms" -Perfdata $perfdata -Detail @($arretes)
+    Write-Sortie -Code $ETAT_CRITICAL -Ligne "CRITICAL - $nb service(s) automatique(s) arrete(s) : $noms" -Perfdata $perfdata -Detail @($arretes)
 }
 
-Write-Sortie -Code $OK -Ligne "OK - $total services automatiques, tous demarres ($ignores arret(s) normal(aux) ignore(s))" -Perfdata $perfdata
+Write-Sortie -Code $ETAT_OK -Ligne "OK - $total services automatiques, tous demarres ($ignores arret(s) normal(aux) ignore(s))" -Perfdata $perfdata

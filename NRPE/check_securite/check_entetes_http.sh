@@ -6,8 +6,8 @@
 # Nom         : check_entetes_http.sh
 # Description : Vérifie la présence des en-têtes de sécurité HTTP d'un site et
 #               signale ceux qui divulguent des informations sur le serveur
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_entetes_http.sh -u <url> [-m <securite|divulgation>]
 #               [-r <entetes_requis>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-k] [-t <timeout>] [-h]
@@ -86,16 +86,16 @@ if [[ "$mode" == "divulgation" ]]; then
         valeur=$(echo "$ligne" | cut -d: -f2- | sed 's/^ *//' | cut -c1-40)
         # Un numéro de version dans l'en-tête facilite le ciblage d'exploits connus
         if echo "$valeur" | grep -qE '[0-9]+\.[0-9]+'; then
-            bavards+="${nom}=${valeur} ; "
+            bavards+="${nom}=${valeur} / "
         fi
     done <<< "$(echo "$entetes_minuscules" | grep -E '^(server|x-powered-by|x-aspnet-version|x-generator):')"
 
     nombre=$(echo "$bavards" | grep -o ';' | wc -l)
     perfdata="'entetes_bavards'=${nombre};${seuil_warning};${seuil_critical};0"
     if [[ "$nombre" -ge "$seuil_critical" ]]; then
-        echo "CRITICAL - ${libelle} : ${nombre} en-tête(s) divulguent une version — ${bavards%; } | ${perfdata}"; exit $CRITICAL
+        echo "CRITICAL - ${libelle} : ${nombre} en-tête(s) divulguent une version — ${bavards% / } | ${perfdata}"; exit $CRITICAL
     elif [[ "$nombre" -ge "$seuil_warning" ]]; then
-        echo "WARNING - ${libelle} : ${nombre} en-tête(s) divulguent une version — ${bavards%; } | ${perfdata}"; exit $WARNING
+        echo "WARNING - ${libelle} : ${nombre} en-tête(s) divulguent une version — ${bavards% / } | ${perfdata}"; exit $WARNING
     fi
     echo "OK - ${libelle} : aucun en-tête ne divulgue de version | ${perfdata}"
     exit $OK

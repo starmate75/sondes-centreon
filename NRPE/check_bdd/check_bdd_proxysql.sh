@@ -8,8 +8,8 @@
 #               d'administration : état des serveurs MySQL de chaque groupe
 #               d'hôtes (ONLINE, SHUNNED, OFFLINE), groupe sans serveur
 #               disponible, erreurs de connexion vers les serveurs et latence
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_proxysql.sh <hote> [-p <port>] [-C <credentials>]
 #               [-g <groupes>] [-l <ms>] [-L <ms>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -142,6 +142,7 @@ requete() {
 
 # Sort en CRITICAL avec la première ligne d'erreur du client
 echec_connexion() {
+    [[ -z "$1" ]] && set -- "aucune réponse dans le délai imparti"
     echo "CRITICAL - ${moteur:-${libelle_moteur:-MySQL}} ${hote}${port_affiche} : $( (grep -m1 '^ERROR' <<< "$1" || head -1 <<< "$1") | sed -E 's/^(mysql|mariadb|ERROR [0-9]+ \([0-9A-Z]+\)): ?//; s/^ERROR [0-9]+ \([0-9A-Z]+\)( at line [0-9]+)?: //' | cut -c1-150)"
     exit $CRITICAL
 }

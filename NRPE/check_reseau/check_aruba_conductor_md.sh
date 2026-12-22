@@ -1,6 +1,8 @@
 #!/bin/bash
 #
-# check_aruba_conductor_md.sh - v1.0
+# Nom         : check_aruba_conductor_md.sh
+# Description : État des contrôleurs gérés vus par un Aruba Mobility Conductor
+# Version     : 1.0
 #
 # Supervision des contrôleurs gérés (managed devices) vus par un Aruba
 # Mobility Master / Mobility Conductor, via la table wlsxSysExtSwitchListTable

@@ -5,8 +5,8 @@
 # USAGE       : check_apt_repo.sh [-w <heures>] [-c <heures>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXIT CODES  : 0=OK, 1=WARNING, 2=CRITICAL, 3=UNKNOWN
 # EXEMPLES    :
@@ -93,31 +93,21 @@ if [[ ! -d "${CACHE_APT}" ]]; then
 fi
 
 # --- Détermination de l'âge du cache APT ---
-# On cherche le fichier le plus récent dans /var/lib/apt/lists/
-# (les fichiers *_Packages ou *_Release sont mis à jour lors d'un apt-get update)
-fichier_recent=$(find "${CACHE_APT}" -maxdepth 1 -type f -name "*_InRelease" -o -name "*_Release" 2>/dev/null \
-    | xargs ls -t 2>/dev/null \
-    | head -1)
-
-# Si aucun fichier InRelease/Release, tenter avec les fichiers Packages
-if [[ -z "${fichier_recent}" ]]; then
-    fichier_recent=$(find "${CACHE_APT}" -maxdepth 1 -type f -name "*_Packages" 2>/dev/null \
-        | xargs ls -t 2>/dev/null \
-        | head -1)
-fi
-
-# Si toujours rien, le cache est probablement vide (apt update jamais lancé)
-if [[ -z "${fichier_recent}" ]]; then
-    echo "CRITICAL - Cache APT vide — aucun fichier de liste trouvé dans ${CACHE_APT}. Exécuter 'apt-get update' | 'age_cache_h'=99999;${seuil_warning};${seuil_critical};0;"
+if [[ -z "$(find "${CACHE_APT}" -maxdepth 1 -type f \( -name '*Release' -o -name '*_Packages*' \) -print -quit 2>/dev/null)" ]]; then
+    echo "CRITICAL - Cache APT vide — aucun fichier de liste trouvé dans ${CACHE_APT}. Exécuter 'apt-get update'"
     exit "${CRITICAL}"
 fi
 
-# Timestamp de dernière modification en secondes depuis epoch
+# Les listes portent la date de publication du dépôt, pas celle du téléchargement :
+# un dépôt stable paraîtrait périmé. update-success-stamp est écrit par chaque mise à
+# jour réussie ; à défaut (paquet absent), partial/ change à chaque apt-get update
+fichier_recent="/var/lib/apt/periodic/update-success-stamp"
+[[ -e "${fichier_recent}" ]] || fichier_recent="${CACHE_APT}/partial"
 ts_fichier=$(stat -c '%Y' "${fichier_recent}" 2>/dev/null)
 ts_maintenant=$(date +%s)
 
 if [[ -z "${ts_fichier}" ]]; then
-    echo "UNKNOWN - Impossible de récupérer la date de modification de ${fichier_recent}"
+    echo "UNKNOWN - Date de la dernière mise à jour des listes APT illisible"
     exit "${UNKNOWN}"
 fi
 

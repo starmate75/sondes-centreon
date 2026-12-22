@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_scale_cpu.sh
 # Description : Supervise l'utilisation CPU moyenne des nœuds Scale Computing
-# Date        : 2026-05-13
-# Version     : 3.2
+# Date        : 2026-12-22
+# Version     : 3.3
 # Usage       : ./check_scale_cpu.sh -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -161,10 +161,10 @@ fi
 
 cpu_percent=$(printf "%.2f" "$cpu_percent")
 
-if (( $(echo "$cpu_percent >= $seuil_critique" | bc -l) )); then
+if LC_ALL=C awk -v a="$cpu_percent" -v b="$seuil_critique" 'BEGIN { exit !(a + 0 >= b + 0) }'; then
     echo "CRITICAL - CPU ${cpu_percent}% sur ${ip_cluster} | 'cpu'=${cpu_percent}%;${seuil_warning};${seuil_critique};0;100"
     exit $STATE_CRITICAL
-elif (( $(echo "$cpu_percent >= $seuil_warning" | bc -l) )); then
+elif LC_ALL=C awk -v a="$cpu_percent" -v b="$seuil_warning" 'BEGIN { exit !(a + 0 >= b + 0) }'; then
     echo "WARNING - CPU ${cpu_percent}% sur ${ip_cluster} | 'cpu'=${cpu_percent}%;${seuil_warning};${seuil_critique};0;100"
     exit $STATE_WARNING
 else

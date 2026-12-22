@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_hue_batterie_globale.sh
 # Description : Surveille le niveau de batterie des capteurs Philips Hue
-# Date        : 2026-05-19
-# Version     : 1.3
+# Date        : 2026-12-22
+# Version     : 1.4
 # MODIF       : 2026-07-13 - Ajout du nombre de batteries concernées dans la sortie
 # Usage       : ./check_hue_batterie_globale.sh -H <bridge_ip> -T <token> [-w <warning>] [-c <critical>]
 # =============================================================================
@@ -90,9 +90,17 @@ if [[ -z "${HOST}" || -z "${TOKEN}" ]]; then
     usage
 fi
 
-RESPONSE=$(curl -s --max-time "${TIMEOUT}" "http://${HOST}/api/${TOKEN}/sensors" 2>/dev/null)
+command -v jq &>/dev/null || { echo "UNKNOWN - jq n'est pas installé sur ce système"; exit $STATE_UNKNOWN; }
 
-if ! echo "$RESPONSE" | jq empty 2>/dev/null; then
+RESPONSE=$(curl -s --max-time "${TIMEOUT}" "http://${HOST}/api/${TOKEN}/sensors" 2>/dev/null)
+CURL_EXIT=$?
+if [[ $CURL_EXIT -ne 0 ]]; then
+    echo "UNKNOWN - Impossible de joindre le bridge Hue - code curl: $CURL_EXIT"
+    exit $STATE_UNKNOWN
+fi
+
+# « jq -e . » et non « jq empty », qui accepte une réponse vide
+if ! echo "$RESPONSE" | jq -e . &>/dev/null; then
     echo "UNKNOWN - Réponse invalide du bridge Hue"
     exit $STATE_UNKNOWN
 fi
@@ -138,12 +146,10 @@ while read -r encoded; do
 
     total=$(( total + 1 ))
 
-    IS_CRIT=$(echo "$BATTERY <= $CRIT_THRESHOLD" | bc)
-    IS_WARN=$(echo "$BATTERY <= $WARN_THRESHOLD" | bc)
-
-    if [[ "$IS_CRIT" -eq 1 ]]; then
+    BATTERY=${BATTERY%.*}
+    if (( BATTERY <= CRIT_THRESHOLD )); then
         ko_crit+=("${ROOM_NAME} (${BATTERY}%)")
-    elif [[ "$IS_WARN" -eq 1 ]]; then
+    elif (( BATTERY <= WARN_THRESHOLD )); then
         ko_warn+=("${ROOM_NAME} (${BATTERY}%)")
     fi
 
@@ -159,17 +165,22 @@ done < <(echo "$RESPONSE" | jq -r '
     | @base64
 ')
 
+if [[ $total -eq 0 ]]; then
+    echo "UNKNOWN - Aucun équipement sur batterie rendu par le bridge Hue"
+    exit $STATE_UNKNOWN
+fi
+
 if [[ ${#ko_crit[@]} -eq 0 && ${#ko_warn[@]} -eq 0 ]]; then
     echo "OK - ${total} équipements, toutes les batteries OK (seuils: W<=${WARN_THRESHOLD}% / C<=${CRIT_THRESHOLD}%) | 'statut'=0;1;2;0;2"
     exit $STATE_OK
 elif [[ ${#ko_crit[@]} -gt 0 ]]; then
     nb_crit=${#ko_crit[@]}
-    MSG="${nb_crit} Batterie$([[ $nb_crit -gt 1 ]] && echo s) faible$([[ $nb_crit -gt 1 ]] && echo s) : $(IFS=', '; echo "${ko_crit[*]}")"
-    [[ ${#ko_warn[@]} -gt 0 ]] && MSG="${MSG} / WARNING (${#ko_warn[@]}) : $(IFS=', '; echo "${ko_warn[*]}")"
+    MSG="${nb_crit} Batterie$([[ $nb_crit -gt 1 ]] && echo s) faible$([[ $nb_crit -gt 1 ]] && echo s) : $(printf '%s, ' "${ko_crit[@]}" | sed 's/, $//')"
+    [[ ${#ko_warn[@]} -gt 0 ]] && MSG="${MSG} / WARNING (${#ko_warn[@]}) : $(printf '%s, ' "${ko_warn[@]}" | sed 's/, $//')"
     echo "CRITICAL - ${MSG} | 'statut'=2;1;2;0;2"
     exit $STATE_CRITICAL
 else
     nb_warn=${#ko_warn[@]}
-    echo "WARNING - ${nb_warn} Batterie$([[ $nb_warn -gt 1 ]] && echo s) faible$([[ $nb_warn -gt 1 ]] && echo s) : $(IFS=', '; echo "${ko_warn[*]}") | 'statut'=1;1;2;0;2"
+    echo "WARNING - ${nb_warn} Batterie$([[ $nb_warn -gt 1 ]] && echo s) faible$([[ $nb_warn -gt 1 ]] && echo s) : $(printf '%s, ' "${ko_warn[@]}" | sed 's/, $//') | 'statut'=1;1;2;0;2"
     exit $STATE_WARNING
 fi

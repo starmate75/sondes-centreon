@@ -8,8 +8,8 @@
 #               Cluster) : état du membre local, membres en ligne du groupe,
 #               présence d'un primaire, files de certification et
 #               d'application, et membres attendus
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_mysql_group_replication.sh <hote> [-p <port>]
 #               [-C <credentials>] [-n <membres>] [-w <transactions>]
 #               [-c <transactions>] [-t <timeout>] [-h]
@@ -133,6 +133,7 @@ requete() {
 
 # Sort en CRITICAL avec la première ligne d'erreur du client
 echec_connexion() {
+    [[ -z "$1" ]] && set -- "aucune réponse dans le délai imparti"
     echo "CRITICAL - ${moteur:-${libelle_moteur:-MySQL}} ${hote}${port_affiche} : $( (grep -m1 '^ERROR' <<< "$1" || head -1 <<< "$1") | sed -E 's/^(mysql|mariadb|ERROR [0-9]+ \([0-9A-Z]+\)): ?//; s/^ERROR [0-9]+ \([0-9A-Z]+\)( at line [0-9]+)?: //' | cut -c1-150)"
     exit $CRITICAL
 }
@@ -140,6 +141,7 @@ echec_connexion() {
 port_affiche=":${port}"
 [[ "$hote" == /* ]] && port_affiche=""
 version_texte=$(requete "SELECT VERSION()") || echec_connexion "$version_texte"
+[[ "$version_texte" =~ ^[0-9]+\. ]] || { echo "UNKNOWN - ${hote}${port_affiche} : réponse inattendue à SELECT VERSION()"; exit $UNKNOWN; }
 moteur="MySQL"
 [[ "$version_texte" == *MariaDB* ]] && moteur="MariaDB"
 

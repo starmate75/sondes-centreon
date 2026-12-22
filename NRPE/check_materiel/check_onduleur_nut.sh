@@ -6,8 +6,8 @@
 #               [-c <crit_charge>] [-W <warn_autonomie>] [-C <crit_autonomie>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -50,7 +50,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 
 # Valeurs par défaut
 WARN_CHARGE=50
@@ -113,7 +113,8 @@ if [[ -z "${upsc_output}" ]]; then
 fi
 
 # Extraction des valeurs
-statut=$(awk      '/^ups\.status:/      {print $2; exit}' <<< "${upsc_output}")
+# Plusieurs indicateurs peuvent se suivre : « OL CHRG », « OB DISCHRG LB », « OL RB »
+statut=$(sed -n 's/^ups\.status: *//p' <<< "${upsc_output}" | head -1)
 charge=$(awk      '/^battery\.charge:/  {print $2; exit}' <<< "${upsc_output}")
 autonomie_s=$(awk '/^battery\.runtime:/ {print $2; exit}' <<< "${upsc_output}")
 tension=$(awk     '/^output\.voltage:/  {print $2; exit}' <<< "${upsc_output}")
@@ -126,17 +127,29 @@ fi
 # Conversion autonomie secondes → minutes
 autonomie_min=0
 if [[ -n "${autonomie_s}" ]]; then
-    autonomie_min=$(( autonomie_s / 60 ))
+    autonomie_min=$(( ${autonomie_s%%[.,]*} / 60 ))
 fi
 
+charge=${charge%%[.,]*}
 charge=${charge:-0}
 tension=${tension:-0}
 
 # Construction du message perfdata
 perfdata="'charge_pct'=${charge}%;${WARN_CHARGE};${CRIT_CHARGE};0;100 'autonomie_min'=${autonomie_min};${WARN_AUTO};${CRIT_AUTO};0; 'tension_v'=${tension}"
 
+# Vrai si l'indicateur figure dans le statut
+indicateur() {
+    [[ " ${statut} " == *" $1 "* ]]
+}
+
+# Batterie faible (LB) : arrêt imminent si le secteur est coupé
+if indicateur LB; then
+    echo "CRITICAL - Batterie faible ! Statut: ${statut}, Charge: ${charge}%, Autonomie: ${autonomie_min}min | ${perfdata}"
+    exit $CRITICAL
+fi
+
 # Sur batterie (OB) = sur batterie secteur coupé
-if echo "${statut}" | grep -q "OB"; then
+if indicateur OB; then
     # Évaluation seuils charge
     if (( charge < CRIT_CHARGE )); then
         echo "CRITICAL - Sur batterie ! Charge critique : ${charge}% (autonomie: ${autonomie_min}min, statut: ${statut}) | ${perfdata}"
@@ -156,15 +169,18 @@ if echo "${statut}" | grep -q "OB"; then
     fi
 fi
 
-# Batterie faible (LB)
-if echo "${statut}" | grep -q "LB"; then
-    echo "CRITICAL - Batterie faible ! Statut: ${statut}, Charge: ${charge}%, Autonomie: ${autonomie_min}min | ${perfdata}"
-    exit $CRITICAL
-fi
+# Onduleur éteint, en surcharge, en dérivation, ou batterie à remplacer :
+# la charge n'est plus protégée, même secteur présent
+for anomalie in "OFF:sortie coupée" "OVER:surcharge" "BYPASS:en dérivation, charge non protégée" "RB:batterie à remplacer" "ALARM:alarme active"; do
+    if indicateur "${anomalie%%:*}"; then
+        echo "WARNING - Onduleur : ${anomalie#*:} (statut: ${statut}, charge: ${charge}%) | ${perfdata}"
+        exit $WARNING
+    fi
+done
 
 # Secteur présent (OL = On Line)
-if echo "${statut}" | grep -q "OL"; then
-    echo "OK - Sur secteur | Statut: ${statut}, Charge: ${charge}%, Autonomie: ${autonomie_min}min, Tension: ${tension}V | ${perfdata}"
+if indicateur OL; then
+    echo "OK - Sur secteur, statut: ${statut}, Charge: ${charge}%, Autonomie: ${autonomie_min}min, Tension: ${tension}V | ${perfdata}"
     exit $OK
 fi
 

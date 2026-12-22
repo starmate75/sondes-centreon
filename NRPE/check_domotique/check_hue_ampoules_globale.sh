@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_hue_ampoules_globale.sh
 # Description : Vérifie la joignabilité des ampoules Philips Hue
-# Date        : 2026-05-19
-# Version     : 2.2
+# Date        : 2026-12-22
+# Version     : 2.3
 # Usage       : ./check_hue_ampoules_globale.sh -H <bridge_ip> -T <token> [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -74,6 +74,8 @@ if [[ -z "${HOST}" || -z "${TOKEN}" ]]; then
     usage
 fi
 
+command -v jq &>/dev/null || { echo "UNKNOWN - jq n'est pas installé sur ce système"; exit $STATE_UNKNOWN; }
+
 REPONSE=$(curl -s --max-time "${TIMEOUT}" "http://${HOST}/api/${TOKEN}/lights" 2>/dev/null)
 CURL_EXIT=$?
 
@@ -82,13 +84,19 @@ if [[ $CURL_EXIT -ne 0 ]]; then
     exit $STATE_UNKNOWN
 fi
 
-if ! echo "$REPONSE" | jq empty 2>/dev/null; then
+# « jq -e . » et non « jq empty », qui accepte une réponse vide
+if ! echo "$REPONSE" | jq -e . &>/dev/null; then
     echo "UNKNOWN - Réponse invalide du bridge Hue (JSON malformé)"
     exit $STATE_UNKNOWN
 fi
 
 if echo "$REPONSE" | jq -e '.[0].error' &>/dev/null; then
     echo "UNKNOWN - Erreur API Hue : $(echo "$REPONSE" | jq -r '.[0].error.description')"
+    exit $STATE_UNKNOWN
+fi
+
+if [[ "$(echo "$REPONSE" | jq 'length')" == "0" ]]; then
+    echo "UNKNOWN - Aucune ampoule rendue par le bridge Hue"
     exit $STATE_UNKNOWN
 fi
 

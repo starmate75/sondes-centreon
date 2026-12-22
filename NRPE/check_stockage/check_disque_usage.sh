@@ -5,8 +5,8 @@
 # USAGE       : check_disque_usage.sh [-m <mounts>] [-x <exclude>] [-w <warn>] [-c <crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -166,12 +166,12 @@ fi
 case "${statut_global}" in
     "${CRITICAL}")
         message="CRITICAL - Partitions critiques:${msg_critique}"
-        [[ -n "${msg_warning}" ]] && message="${message} | Warning:${msg_warning}"
-        [[ -n "${msg_ok}" ]]      && message="${message} | OK:${msg_ok}"
+        [[ -n "${msg_warning}" ]] && message="${message} / Warning:${msg_warning}"
+        [[ -n "${msg_ok}" ]]      && message="${message} / OK:${msg_ok}"
         ;;
     "${WARNING}")
         message="WARNING - Partitions en warning:${msg_warning}"
-        [[ -n "${msg_ok}" ]]      && message="${message} | OK:${msg_ok}"
+        [[ -n "${msg_ok}" ]]      && message="${message} / OK:${msg_ok}"
         ;;
     *)
         message="OK - Toutes les partitions sont dans les seuils:${msg_ok}"

@@ -6,8 +6,8 @@
 #               [-c <crit>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # CONFIGURATION : Credentials AWS
 #
@@ -66,7 +66,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 readonly CREDENTIALS_FILE="/etc/centreon/aws_credentials.conf"
 
 # Valeurs par défaut
@@ -125,25 +125,35 @@ if ! timeout "${TIMEOUT}" aws sts get-caller-identity --region "${REGION}" &>/de
     exit $CRITICAL
 fi
 
+# Un appel refusé ou interrompu n'est pas un compte nul
+refus_api() {
+    echo "UNKNOWN - Appel AWS sans réponse exploitable en ${REGION} (droit $1 manquant ou délai de ${TIMEOUT}s dépassé)"
+    exit $UNKNOWN
+}
+
 # --- Mode : instances EC2 ---
 if [[ "${MODE}" == "instances" ]]; then
     running=$(timeout "${TIMEOUT}" aws ec2 describe-instances \
         --region "${REGION}" \
         --filters "Name=instance-state-name,Values=running" \
         --query "length(Reservations[].Instances[])" \
-        --output text 2>/dev/null) || running=0
+        --output text 2>/dev/null) || running=""
 
     stopped=$(timeout "${TIMEOUT}" aws ec2 describe-instances \
         --region "${REGION}" \
         --filters "Name=instance-state-name,Values=stopped" \
         --query "length(Reservations[].Instances[])" \
-        --output text 2>/dev/null) || stopped=0
+        --output text 2>/dev/null) || stopped=""
 
     terminated=$(timeout "${TIMEOUT}" aws ec2 describe-instances \
         --region "${REGION}" \
         --filters "Name=instance-state-name,Values=terminated" \
         --query "length(Reservations[].Instances[])" \
-        --output text 2>/dev/null) || terminated=0
+        --output text 2>/dev/null) || terminated=""
+
+    for nombre in "${running}" "${stopped}" "${terminated}"; do
+        [[ "${nombre}" =~ ^[0-9]+$ ]] || refus_api "ec2:DescribeInstances"
+    done
 
     perfdata="'instances_running'=${running} 'instances_stopped'=${stopped} 'instances_terminated'=${terminated}"
     echo "OK - EC2 (${REGION}) : ${running} actives, ${stopped} arrêtées, ${terminated} terminées | ${perfdata}"
@@ -156,7 +166,9 @@ if [[ "${MODE}" == "volumes" ]]; then
         --region "${REGION}" \
         --filters "Name=status,Values=available" \
         --query "length(Volumes[])" \
-        --output text 2>/dev/null) || volumes_libres=0
+        --output text 2>/dev/null) || volumes_libres=""
+
+    [[ "${volumes_libres}" =~ ^[0-9]+$ ]] || refus_api "ec2:DescribeVolumes"
 
     perfdata="'volumes_non_attaches'=${volumes_libres};${WARN};${CRIT};0;"
 
@@ -187,6 +199,7 @@ if [[ "${MODE}" == "s3" ]]; then
 
     taille_octets=$(awk '/Total Size:/    {print $3; exit}' <<< "${s3_output}") || taille_octets=0
     nb_objets=$(awk     '/Total Objects:/ {print $3; exit}' <<< "${s3_output}") || nb_objets=0
+    [[ "${taille_octets}" =~ ^[0-9]+$ ]] || refus_api "s3:ListBucket"
     taille_mb=$(( ${taille_octets:-0} / 1024 / 1024 ))
 
     perfdata="'taille_mb'=${taille_mb};${WARN};${CRIT};0; 'nb_objets'=${nb_objets:-0}"
@@ -223,8 +236,9 @@ if [[ "${MODE}" == "cloudwatch" ]]; then
         --period 300 \
         --statistics Average \
         --query "Datapoints[0].Average" \
-        --output text 2>/dev/null) || latence="None"
+        --output text 2>/dev/null) || latence="echec"
 
+    [[ "${latence}" == "echec" ]] && refus_api "cloudwatch:GetMetricStatistics"
     if [[ "${latence}" == "None" ]] || [[ -z "${latence}" ]]; then
         echo "OK - Aucune donnée CloudWatch pour ALB ${BUCKET} (pas de trafic ?) | 'latence_ms'=0;${WARN};${CRIT}"
         exit $OK

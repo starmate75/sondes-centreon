@@ -7,8 +7,8 @@
 # Description : Évalue la qualité d'une configuration TLS : protocoles obsolètes
 #               encore acceptés, taille de clé, algorithme de signature et
 #               complétude de la chaîne de certification
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_tls_qualite.sh -H <hote> [-P <port>] [-m <protocoles|cle|chaine|complet>]
 #               [-S <nom_sni>] [-w <bits>] [-c <bits>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -93,7 +93,7 @@ if [[ "$mode" == "protocoles" || "$mode" == "complet" ]]; then
         sortie=$(negocier "-${protocole}")
         # Un protocole obsolète accepté est une faille de configuration
         if echo "$sortie" | grep -q 'BEGIN CERTIFICATE'; then
-            problemes+="${protocole} accepté ; "
+            problemes+="${protocole} accepté / "
             score=$((score + 1))
         fi
     done
@@ -119,14 +119,14 @@ if [[ "$mode" == "cle" || "$mode" == "complet" ]]; then
 
     if [[ -n "$bits" ]]; then
         if [[ "$bits" -le "$seuil_critical_effectif" ]]; then
-            problemes+="clé ${famille} de ${bits} bits ; "
+            problemes+="clé ${famille} de ${bits} bits / "
             score=$((score + 2))
         elif [[ "$bits" -lt "$seuil_warning_effectif" ]]; then
-            avertissements+="clé ${famille} de ${bits} bits ; "
+            avertissements+="clé ${famille} de ${bits} bits / "
         fi
     fi
     if echo "$signature" | grep -qiE 'sha1|md5'; then
-        problemes+="signature ${signature} ; "
+        problemes+="signature ${signature} / "
         score=$((score + 2))
     fi
 fi
@@ -136,9 +136,9 @@ if [[ "$mode" == "chaine" || "$mode" == "complet" ]]; then
     if [[ -n "$verification" ]] && ! echo "$verification" | grep -q '^0 (ok)'; then
         # Une chaîne incomplète casse les clients qui n'ont pas l'intermédiaire en cache
         if echo "$verification" | grep -qiE 'self.signed|unable to get local issuer'; then
-            avertissements+="chaîne : ${verification} ; "
+            avertissements+="chaîne : ${verification} / "
         else
-            problemes+="chaîne : ${verification} ; "
+            problemes+="chaîne : ${verification} / "
             score=$((score + 1))
         fi
     fi
@@ -152,11 +152,11 @@ chiffrement=$(echo "$base" | grep -m1 -oE 'Cipher is [A-Za-z0-9_-]+' | sed 's/Ci
 perfdata="'problemes'=${score};1;2;0 'taille_cle'=${bits:-0}b;;;0"
 
 if [[ -n "$problemes" ]]; then
-    echo "CRITICAL - ${libelle} : ${problemes%; } (négocié ${protocole_negocie:-?} / ${chiffrement:-?}) | ${perfdata}"
+    echo "CRITICAL - ${libelle} : ${problemes% / } (négocié ${protocole_negocie:-?} / ${chiffrement:-?}) | ${perfdata}"
     exit $CRITICAL
 fi
 if [[ -n "$avertissements" ]]; then
-    echo "WARNING - ${libelle} : ${avertissements%; } (négocié ${protocole_negocie:-?} / ${chiffrement:-?}) | ${perfdata}"
+    echo "WARNING - ${libelle} : ${avertissements% / } (négocié ${protocole_negocie:-?} / ${chiffrement:-?}) | ${perfdata}"
     exit $WARNING
 fi
 detail_cle=""

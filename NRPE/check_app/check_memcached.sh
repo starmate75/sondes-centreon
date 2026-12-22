@@ -7,8 +7,8 @@
 # Description : Interroge un serveur Memcached : taux de succès du cache,
 #               occupation mémoire, évictions et connexions. Un cache qui évince
 #               en permanence coûte plus qu'il ne rapporte
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_memcached.sh -m <hit_ratio|memoire|evictions|connexions>
 #               [-H <hote>] [-P <port>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -71,6 +71,7 @@ else
 fi
 
 [[ -z "$statistiques" ]] && { echo "CRITICAL - ${libelle} : ${hote}:${port} ne répond pas"; exit $CRITICAL; }
+grep -q '^STAT ' <<< "$statistiques" || { echo "UNKNOWN - ${libelle} : ${hote}:${port} ne répond pas comme un Memcached (authentification SASL ?)"; exit $UNKNOWN; }
 
 valeur() { echo "$statistiques" | awk -v cle="$1" '$1 == "STAT" && $2 == cle { print $3 }' | tr -d '\r' | head -1; }
 
