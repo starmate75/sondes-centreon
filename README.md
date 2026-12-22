@@ -43,14 +43,16 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 
 | Domaine | Sondes | Contenu |
 |---|---:|---|
+| `check_administration` — Administration | 7 | Entreprises, TVA, BODACC, marchés publics, rappels de produits et jours fériés. |
 | `check_app` — Applicatifs | 55 | Automatisation, exécution, IA locale, impression et licences. |
-| `check_bdd` — Bases de données | 52 | PostgreSQL, MariaDB, Oracle, SQL Server, MongoDB, Redis, Elasticsearch, et leurs réplications. |
+| `check_bdd` — Bases de données | 53 | PostgreSQL, MariaDB, Oracle, SQL Server, MongoDB, Redis, Elasticsearch, et leurs réplications. |
 | `check_centreon` — Centreon | 18 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, pollers, prédictif. |
-| `check_cloud` — Multi-cloud | 8 | Une même sonde chez AWS, Azure et GCP : coûts et budget, quotas, buckets publics, ressources orphelines. |
+| `check_cloud` — Multi-cloud | 11 | Une même sonde chez AWS, Azure et GCP : coûts et budget, quotas, buckets publics, ressources orphelines. |
 | `check_collaboration` — check_collaboration | 10 |  |
 | `check_conteneur` — Registres et versions | 39 | Registres d'images et retard des conteneurs sur leur version amont, tous moteurs. |
-| `check_devops` — DevOps | 38 | Les autres outils de l'usine logicielle. |
+| `check_devops` — DevOps | 39 | Les autres outils de l'usine logicielle. |
 | `check_domotique` — Domotique | 8 | Philips Hue et Google Home. |
+| `check_energie` — Énergie | 3 | Tempo, prix de gros de l'électricité et intensité carbone du réseau français. |
 | `check_environnement` — Environnement et open data | 30 | Météo-France, Vigicrues, Géorisques, qualité de l'air : l'open data public mis sous surveillance. |
 | `check_fichier` — Fichiers | 8 | Âge, présence, nombre, taille, dépôts git. |
 | `check_finance` — Finance | 2 | Cours et marché immobilier, sur les données ouvertes. |
@@ -59,22 +61,23 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_kvm` — QEMU/KVM | 30 | Hôte KVM, démons libvirt, domaines, stockage, réseaux, QEMU et images qcow2. |
 | `check_materiel` — Matériel | 12 | IPMI, Redfish, RAID, onduleurs, GPU, imprimantes. |
 | `check_mediatheque` — Médiathèque | 3 | La chaîne *arr, Prowlarr et Android TV, supervisées de bout en bout. |
-| `check_messagerie` — Messagerie | 15 | SMTP et IMAP de bout en bout, SPF/DKIM/DMARC, listes noires, Rspamd, Zimbra. |
+| `check_messagerie` — Messagerie | 17 | SMTP et IMAP de bout en bout, SPF/DKIM/DMARC, listes noires, Rspamd, Zimbra. |
 | `check_nas` — NAS Synology | 10 | Cluster, conteneurs, tâches planifiées, exposition et tentatives de connexion. |
-| `check_observabilite` — Observabilité | 29 | Les autres outils de supervision et de journalisation. |
-| `check_paquets` — Paquets et mises à jour | 10 | APT, DNF, dépôts, phasage, versions attendues. |
+| `check_observabilite` — Observabilité | 33 | Les autres outils de supervision et de journalisation. |
+| `check_paquets` — Paquets et mises à jour | 11 | APT, DNF, dépôts, phasage, versions attendues. |
 | `check_processus` — Processus et services | 9 | Processus, services systemd, cron, zombies. |
-| `check_reseau` — Réseau | 32 | Routage BGP/OSPF, VPN, DNS, NTP, Wi-Fi, qualité de liaison. |
+| `check_reseau` — Réseau | 34 | Routage BGP/OSPF, VPN, DNS, NTP, Wi-Fi, qualité de liaison. |
+| `check_saas` — Twilio, Telegram et Tailscale | 37 | SMS, robots et réseau privé : solde, livraison des messages, clés expirées. |
 | `check_sauvegarde` — Sauvegardes | 8 | Borg, Restic, Bareos, Veeam, et la seule preuve qui compte : la restauration. |
 | `check_scale` — Scale Computing HC3 | 40 | Une gamme complète écrite sur l'API d'un hyperviseur hyperconvergé. |
-| `check_securite` — Sécurité | 29 | Conformité CIS, intégrité, bastion SSH, TLS, sudoers, vulnérabilités. |
+| `check_securite` — Sécurité | 36 | Conformité CIS, intégrité, bastion SSH, TLS, sudoers, vulnérabilités. |
 | `check_sewan` — Téléphonie Sewan | 48 | Une supervision complète bâtie sur l'API GraphQL d'un opérateur de téléphonie. |
 | `check_stockage` — Stockage | 21 | Disques, LVM, ZFS, Ceph, multipath, baies NetApp et Pure, projections de saturation. |
 | `check_systeme` — Système | 20 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, horloge. |
 | `check_telephonie` — Téléphonie | 3 | Asterisk, SIP et STUN/TURN. |
-| `check_transport` — Transports | 7 | Trains, bus GTFS temps réel, routes nationales, prix des carburants. |
+| `check_transport` — Transports | 8 | Trains, bus GTFS temps réel, routes nationales, prix des carburants. |
 | `check_virtualisation` — Virtualisation | 9 | Les autres hyperviseurs. |
-| `check_web` — Sites web | 23 | Certificats, domaines, URL, plan du site, WebSocket et intégrité. |
+| `check_web` — Sites web | 26 | Certificats, domaines, URL, plan du site, WebSocket et intégrité. |
 
 ## Utilisation
 
