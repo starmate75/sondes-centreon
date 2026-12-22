@@ -11,8 +11,8 @@
 #               dont trop peu d'agents sont connectés est signalé avant qu'il
 #               ne bascule. Deux requêtes : la liste des groupes puis le
 #               comptage des agents connectés, tous groupes en une passe.
-# Date        : 2026-08-31
-# Version     : 1.4
+# Date        : 2026-12-22
+# Version     : 1.5
 # Usage       : ./check_sewan_groupes_appels.sh [-o <organizationId>] [-C <conf>] [-w <taux>] [-t <sec>] [-e <groupes>] [-O <HH:MM-HH:MM>] [-J <jours>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -224,7 +224,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(printf '%s' "$corps" | curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(printf '%s' "$corps" | curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data-binary @- \
@@ -365,22 +370,22 @@ while IFS=$'\x1f' read -r id agents loggues; do
     if (( loggues == 0 )); then
         (( nb_muets++ )); (( nb_coupes++ )); pire=$STATE_CRITICAL
         pire_taux=100; pire_groupe="${nom}@${site}"
-        (( nb_m_aff < MAX_DETAIL )) && { detail_muets+="${nom}@${site}(0/${agents}); "; (( nb_m_aff++ )); }
+        (( nb_m_aff < MAX_DETAIL )) && { detail_muets+="${nom}@${site}(0/${agents}) / "; (( nb_m_aff++ )); }
         continue
     fi
     taux=$(awk -v l="$loggues" -v a="$agents" 'BEGIN { printf "%.0f", (a - l) * 100 / a }')
     (( taux > pire_taux )) && { pire_taux="$taux"; pire_groupe="${nom}@${site}"; }
     if (( taux >= seuil_critical )); then
         (( nb_coupes++ )); pire=$STATE_CRITICAL
-        (( nb_d_aff < MAX_DETAIL )) && { detail_degrades+="${nom}@${site}(${loggues}/${agents}, ${taux}% absents); "; (( nb_d_aff++ )); }
+        (( nb_d_aff < MAX_DETAIL )) && { detail_degrades+="${nom}@${site}(${loggues}/${agents}, ${taux}% absents) / "; (( nb_d_aff++ )); }
     elif (( taux >= seuil_warning )); then
         (( nb_degrades++ )); (( pire < STATE_WARNING )) && pire=$STATE_WARNING
-        (( nb_d_aff < MAX_DETAIL )) && { detail_degrades+="${nom}@${site}(${loggues}/${agents}, ${taux}% absents); "; (( nb_d_aff++ )); }
+        (( nb_d_aff < MAX_DETAIL )) && { detail_degrades+="${nom}@${site}(${loggues}/${agents}, ${taux}% absents) / "; (( nb_d_aff++ )); }
     fi
 done <<< "$comptages"
 
-(( nb_muets    > nb_m_aff )) && detail_muets+="(+$(( nb_muets - nb_m_aff )) autres) "
-(( nb_degrades > nb_d_aff )) && detail_degrades+="(+$(( nb_degrades - nb_d_aff )) autres) "
+(( nb_muets    > nb_m_aff )) && detail_muets+="(+$(( nb_muets - nb_m_aff )) autres) / "
+(( nb_degrades > nb_d_aff )) && detail_degrades+="(+$(( nb_degrades - nb_d_aff )) autres) / "
 
 if (( nb_analyses == 0 )); then
     echo "UNKNOWN - Comptage des agents indisponible pour les ${nb_groupes} groupe(s) retourné(s)"
@@ -391,9 +396,9 @@ taux_global=$(awk -v l="$total_loggues" -v a="$total_agents" 'BEGIN { printf "%.
 perf="'groupes_total'=${nb_analyses};;;0 'indisponibles'=${nb_muets};;;0 'degrades'=${nb_degrades};;;0 'coupes'=${nb_coupes};;;0 'agents_total'=${total_agents};;;0 'agents_connectes'=${total_loggues};;;0 'taux_pire_groupe'=${pire_taux}%;${seuil_warning};${seuil_critical};0;100 'taux_connectes'=${taux_global}%;;;0;100"
 
 if (( pire == STATE_CRITICAL )); then
-    alerter "$STATE_CRITICAL" "${nb_coupes}/${nb_analyses} groupe(s) avec au moins ${seuil_critical}% d'agents non connectés -> ${detail_muets}${detail_degrades}| ${perf}"
+    alerter "$STATE_CRITICAL" "${nb_coupes}/${nb_analyses} groupe(s) avec au moins ${seuil_critical}% d'agents non connectés -> ${detail_muets}${detail_degrades% / } | ${perf}"
 elif (( pire == STATE_WARNING )); then
-    alerter "$STATE_WARNING" "${nb_degrades}/${nb_analyses} groupe(s) avec au moins ${seuil_warning}% d'agents non connectés -> ${detail_degrades}| ${perf}"
+    alerter "$STATE_WARNING" "${nb_degrades}/${nb_analyses} groupe(s) avec au moins ${seuil_warning}% d'agents non connectés -> ${detail_degrades% / } | ${perf}"
 else
     echo "OK - ${nb_analyses} groupe(s) d'appels, ${total_loggues}/${total_agents} agent(s) connecté(s) (${taux_global}%)$( [[ -n "$pire_groupe" ]] && echo ", pire groupe ${pire_groupe} à ${pire_taux}% d absents") | ${perf}"
     exit $STATE_OK

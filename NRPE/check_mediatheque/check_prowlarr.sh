@@ -8,8 +8,8 @@
 #               [-R] [-i <minutes>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.2
-# DATE        : 2026-10-09
+# VERSION     : 1.3
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -232,6 +232,10 @@ if ! echo "${SANTE}" | jq -e . &>/dev/null; then
     echo "UNKNOWN - Réponse illisible de Prowlarr"
     exit $UNKNOWN
 fi
+if ! echo "${INDEXEURS}" | jq -e 'type == "array"' &>/dev/null; then
+    echo "UNKNOWN - Liste des indexeurs de Prowlarr illisible"
+    exit $UNKNOWN
+fi
 
 # Relance : le test des indexeurs ne part que si l'un d'eux est réellement en
 # cause, le rafraîchissement de la santé dès qu'une alerte traîne (il est gratuit).
@@ -256,7 +260,7 @@ if [[ "${NB_HS}" -gt 0 ]]; then
              | .indexerId as $i | (($idx[] | select(.id==$i) | .name) // ("id " + ($i|tostring)))]
         | join(", ")' 2>/dev/null)
 fi
-MESSAGES=$(echo "${SANTE}" | jq -r '[.[] | .message] | join(" ; ")' 2>/dev/null)
+MESSAGES=$(echo "${SANTE}" | jq -r '[.[] | .message] | join(" / ")' 2>/dev/null)
 
 PERFDATA="'indexeurs_hs'=${NB_HS};${WARN};${CRIT};0 'indexeurs_actifs'=${NB_ACTIFS} 'indexeurs_traces_echec'=${NB_TRACES} 'alertes_sante'=${NB_ALERTES} 'alertes_erreur'=${NB_ERREURS}"
 
@@ -275,6 +279,9 @@ elif [[ "${NB_HS}" -ge "${WARN}" ]] || [[ "${NB_ALERTES}" -gt 0 ]]; then
         SORTIE="WARNING - ${NB_ALERTES} alerte(s) de santé${RELANCE_FAITE} : ${MESSAGES}"
     fi
     echo "$(echo "${SORTIE}" | cut -c1-300) | ${PERFDATA}"
+    exit $WARNING
+elif [[ "${NB_ACTIFS}" -eq 0 ]]; then
+    echo "WARNING - Aucun indexeur actif dans Prowlarr | ${PERFDATA}"
     exit $WARNING
 else
     echo "OK - ${NB_ACTIFS} indexeur(s) actif(s), aucun en quarantaine, aucune alerte${RELANCE_FAITE} | ${PERFDATA}"

@@ -6,8 +6,8 @@
 #               [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.1
-# DATE        : 2026-07-06
+# VERSION     : 1.2
+# DATE        : 2026-12-22
 # MODIF 1.1   : latence + totaux lus via `centenginestats` (le parsing du log ne
 #               fonctionne plus en 25.10 : plus de ligne "latency" dans centengine.log,
 #               et les hôtes sont dans hosts.cfg, pas hosts/*.cfg). Alerte sur la
@@ -40,7 +40,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.1"
+readonly VERSION="1.2"
 readonly CENGINESTATS="/usr/sbin/centenginestats"
 
 WARN=5
@@ -99,9 +99,11 @@ total_svc=$(echo "${stats}" | grep "Total Services" | grep -oE '[0-9]+' | head -
 total_hosts=$(echo "${stats}" | grep "Total Hosts" | grep -oE '[0-9]+' | head -1)
 
 # Valeurs par défaut si extraction impossible
-latence_svc=${latence_svc:-0}
+if [[ -z "${latence_svc}" || -z "${total_svc}" ]]; then
+    echo "UNKNOWN - Latence des services absente de la sortie de centenginestats"
+    exit $UNKNOWN
+fi
 latence_host=${latence_host:-0}
-total_svc=${total_svc:-0}
 total_hosts=${total_hosts:-0}
 
 perfdata="'latency_svc'=${latence_svc}s;${WARN};${CRIT};0; 'latency_host'=${latence_host}s 'hosts'=${total_hosts} 'services'=${total_svc}"

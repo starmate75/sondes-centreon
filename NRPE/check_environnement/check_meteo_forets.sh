@@ -13,8 +13,8 @@
 #               un bulletin de plus de 36 h est signalé et laisse OK.
 #               Complète check_risque_incendie.sh (indice calculé au point).
 #               Cache : /var/tmp/centreon_meteo_forets.csv (1 h).
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_meteo_forets.sh [-d <département>] [-w <niveau>] [-c <niveau>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -81,13 +81,23 @@ cle=$(sed -n 's/^MF_CLE=//p' "$CREDENTIALS")
 [[ -n "$cle" ]] || { echo "UNKNOWN - MF_CLE absente de ${CREDENTIALS}"; exit $UNKNOWN; }
 
 if [[ ! -s "$CACHE" || $(( $(date +%s) - $(stat -c %Y "$CACHE") )) -gt $DUREE_CACHE ]]; then
-    csv=$(curl -s --max-time "$timeout" -H "apikey: ${cle}" "${API}/carte/encours" 2>/dev/null)
-    if [[ "$csv" == reference_time\;* ]]; then
+    csv=$(curl -s --max-time "$timeout" -w '\n%{http_code}' -H "apikey: ${cle}" "${API}/carte/encours" 2>/dev/null)
+    code_http=${csv##*$'\n'}
+    csv=${csv%$'\n'*}
+    if [[ "$code_http" == 40[13] ]]; then
+        echo "UNKNOWN - Clé Météo-France refusée par l'API Météo des forêts (HTTP ${code_http})"
+        exit $UNKNOWN
+    elif [[ "$csv" == reference_time\;* ]]; then
         printf '%s\n' "$csv" > "${CACHE}.$$" && mv -f "${CACHE}.$$" "$CACHE"
     elif [[ ! -s "$CACHE" ]]; then
         echo "UNKNOWN - API Météo des forêts injoignable ou réponse inattendue"
         exit $UNKNOWN
     fi
+fi
+# Aucun bulletin d'octobre à mai : un cache ancien n'est anormal qu'en saison
+if (( $(date +%s) - $(stat -c %Y "$CACHE") > 86400 )) && [[ "$(date +%m)" == 0[6-9] ]]; then
+    echo "UNKNOWN - API Météo des forêts muette depuis le $(date -d "@$(stat -c %Y "$CACHE")" '+%d/%m %Hh%M')"
+    exit $UNKNOWN
 fi
 
 # reference_time;dep_code;niveau_j1;niveau_j2;dep_nom

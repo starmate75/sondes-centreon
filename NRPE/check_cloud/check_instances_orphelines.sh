@@ -7,8 +7,8 @@
 # Description : Recense les ressources cloud facturées sans être utilisées :
 #               volumes détachés, adresses IP réservées non associées et
 #               instantanés sans volume d'origine
-# Date        : 2026-08-06
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_instances_orphelines.sh -F <aws|azure> -m <volumes|adresses|instantanes>
 #               [-r <region>] [-j <jours>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -27,7 +27,7 @@ jours=90
 seuil_warning=1
 seuil_critical=10
 libelle="Ressources orphelines"
-delai=90
+delai=50
 
 afficher_aide() {
     cat <<AIDE
@@ -43,7 +43,7 @@ Usage: $(basename "$0") -F <fournisseur> [options]
   -w  Seuil warning (défaut 1)
   -c  Seuil critical (défaut 10)
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 90)
+  -t  Délai maximum en secondes (défaut 50)
 
 Ces ressources continuent d'être facturées alors qu'elles ne servent plus.
 AIDE
@@ -140,8 +140,9 @@ case "$famille" in
                 [[ $code -ne 0 ]] && { echo "CRITICAL - ${libelle} : API Azure inaccessible"; exit $CRITICAL; }
                 limite=$(date -d "${jours} days ago" +%s)
                 nombre=$(echo "$sortie" | TZ=UTC jq -r --arg limite "$limite" \
-                    '[.[]? | select((.timeCreated | sub("\\.[0-9]+"; "") | fromdateiso8601) < ($limite | tonumber))] | length' 2>/dev/null)
-                noms=$(echo "$sortie" | jq -r '[.[]?.name] | join(" ")' | cut -c1-150)
+                    '[.[]? | select((.timeCreated | .[0:19] + "Z" | fromdateiso8601) < ($limite | tonumber))] | length' 2>/dev/null)
+                noms=$(echo "$sortie" | TZ=UTC jq -r --arg limite "$limite" \
+                    '[.[]? | select((.timeCreated | .[0:19] + "Z" | fromdateiso8601) < ($limite | tonumber)) | .name] | join(" ")' 2>/dev/null | cut -c1-150)
                 sujet="instantané(s) de plus de ${jours} jours"
                 metrique="instantanes_anciens"
                 ;;
@@ -155,7 +156,7 @@ case "$famille" in
         ;;
 esac
 
-nombre=${nombre:-0}
+[[ "$nombre" =~ ^[0-9]+$ ]] || { echo "UNKNOWN - ${libelle} : réponse ${famille} illisible ($(echo "$sortie" | head -1 | cut -c1-120))"; exit $UNKNOWN; }
 perfdata="'${metrique}'=${nombre};${seuil_warning};${seuil_critical};0"
 
 if [[ "$nombre" -ge "$seuil_critical" ]]; then

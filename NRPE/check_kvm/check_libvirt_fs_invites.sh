@@ -8,7 +8,7 @@
 #               des invités, depuis l'hyperviseur, par l'agent invité QEMU :
 #               aucun agent de supervision ni accès réseau dans les machines
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_fs_invites.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <pct>] [-c <pct>] [-e <regex_montage>]
 #               [-t <délai>] [-h]
@@ -158,7 +158,11 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
 }
 
@@ -201,6 +205,7 @@ for dom in "${domaines[@]}"; do
     (( vus > 0 )) && nb_invites=$(( nb_invites + 1 ))
 done
 
+(( nb_invites == 0 && ${#domaines[@]} > 0 )) && signaler $UNKNOWN "aucun système de fichiers lisible sur ${#domaines[@]} domaine(s) actif(s), agent invité absent ou muet"
 prefixe="Systèmes de fichiers des invités ${uri}"
 perfdata="'systemes_de_fichiers'=${nb_fs};;;0 'pire_occupation'=${pire}%;${fs_warning};${fs_critical};0;100${perf}"
 texte_ok="${nb_fs} système(s) de fichiers dans ${nb_invites} invité(s), pire ${pire} %${pire_nom:+ (${pire_nom})}"

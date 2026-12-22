@@ -9,7 +9,7 @@
 #               disques des domaines peuvent encore réclamer face à la place
 #               réellement libre), calculé par support physique
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_pools.sh [-U <uri>] [-p <regex>] [-w <pct>]
 #               [-c <pct>] [-o <pct>] [-t <délai>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -202,18 +202,18 @@ while IFS= read -r pool; do
     [[ -n "$filtre" && ! "$pool" =~ $filtre ]] && continue
     nb=$(( nb + 1 ))
     vs_doux info pool-info "$pool" --bytes || { signaler $WARNING "pool ${pool} illisible ($(erreur_virsh "$info"))"; continue; }
-    etat=$(awk -F': +' '/^State:/ { print $2 }' <<< "$info")
-    if [[ "$etat" != "running" ]]; then
-        case $etat in
-            inactive) etat="inactif" ;;
-            building) etat="en construction" ;;
-            degraded) etat="dégradé" ;;
-            inaccessible) etat="inaccessible" ;;
+    etat_pool=$(awk -F': +' '/^State:/ { print $2 }' <<< "$info")
+    if [[ "$etat_pool" != "running" ]]; then
+        case $etat_pool in
+            inactive) etat_pool="inactif" ;;
+            building) etat_pool="en construction" ;;
+            degraded) etat_pool="dégradé" ;;
+            inaccessible) etat_pool="inaccessible" ;;
         esac
         if grep -qxF -- "$pool" <<< "$autostart"; then
-            signaler $CRITICAL "pool ${pool} ${etat:-inactif} alors qu'il est en autostart (volumes inaccessibles)"
+            signaler $CRITICAL "pool ${pool} ${etat_pool:-inactif} alors qu'il est en autostart (volumes inaccessibles)"
         else
-            signaler $WARNING "pool ${pool} ${etat:-inactif}"
+            signaler $WARNING "pool ${pool} ${etat_pool:-inactif}"
         fi
         continue
     fi

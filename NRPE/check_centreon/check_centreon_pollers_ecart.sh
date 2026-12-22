@@ -7,8 +7,8 @@
 # Description : Compare les pollers entre eux : latence de contrôle, retard
 #               d'exécution, déséquilibre du nombre d'hôtes et pollers dont les
 #               données ne remontent plus au central
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_centreon_pollers_ecart.sh -m <latence|equilibre|remontee>
 #               [-P <poller>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -142,8 +142,9 @@ case "$mode" in
               FROM (
                 SELECT i.name AS nom
                   FROM centreon_storage.instances i
-                 WHERE i.deleted = 0 AND i.running = 1
-                   AND i.last_alive < UNIX_TIMESTAMP() - 600
+                 -- running = 0 : moteur arrêté proprement, donc muet lui aussi
+                 WHERE i.deleted = 0
+                   AND (i.running = 0 OR i.last_alive < UNIX_TIMESTAMP() - 600)
                  LIMIT 100
               ) AS muets;")
         IFS=$'\t' read -r nombre noms <<< "$(echo "$sortie" | head -1)"

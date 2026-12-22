@@ -7,8 +7,8 @@
 # Description : Supervise une baie Pure Storage FlashArray via son API REST :
 #               occupation et taux de réduction, composants matériels en défaut
 #               et réplications en retard
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_pure_storage.sh -H <baie> -T <jeton_api>
 #               -m <capacite|materiel|replication> [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -127,6 +127,7 @@ case "$mode" in
         reponse=$(interroger "/hardware"); verifier "$reponse"
 
         total=$(echo "$reponse" | jq -r '[.items[]?] | length')
+        [[ "${total:-0}" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun composant retourné par la baie"; exit $UNKNOWN; }
         en_defaut=$(echo "$reponse" | jq -r '[.items[]? | select(.status != "ok" and .status != "not_installed" and .status != null)] | length')
         noms=$(echo "$reponse" | jq -r '[.items[]? | select(.status != "ok" and .status != "not_installed" and .status != null) | .name + "(" + .status + ")"] | join(" ")' | cut -c1-150)
 

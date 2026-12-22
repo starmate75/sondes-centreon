@@ -9,7 +9,7 @@
 #               l'hôte, état après un redémarrage (domaines en autostart),
 #               domaine plus large que l'hôte, processus QEMU en swap
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_kvm_surallocation.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <ratio_vcpu>] [-c <ratio_vcpu>]
 #               [-W <mem_pct>] [-C <mem_pct>] [-t <délai>] [-h]
@@ -203,8 +203,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 prefixe="Surallocation $(uname -n)"
@@ -247,7 +257,7 @@ while IFS= read -r dom; do
     [[ -z "$dom" ]] && continue
     [[ -n "$filtre" && ! "$dom" =~ $filtre ]] && continue
     [[ -n "$exclusion" && "$dom" =~ $exclusion ]] && continue
-    vs_doux xml dumpxml --inactive "$dom" || continue
+    vs_doux xml dumpxml --inactive "$dom" || { illisible "$dom" "$xml"; continue; }
     v=$(texte_xml "$xml" vcpu)
     m=$(en_kio "$(texte_xml "$xml" memory)" "$(attribut_xml "$xml" memory unit)")
     vcpu_reboot=$(( vcpu_reboot + ${v:-0} ))

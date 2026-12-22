@@ -13,8 +13,8 @@
 #               lundi matin, que la supervision classique trouve parfaitement sain.
 #               L'API rend state=DISABLED quand AUCUN mode forcé n'est posé — le groupe
 #               suit son calendrier — et non quand le groupe est fermé.
-# Date        : 2026-09-01
-# Version     : 1.4
+# Date        : 2026-12-22
+# Version     : 1.5
 # Usage       : ./check_sewan_groupes_appels_mode_force.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -159,7 +159,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -310,18 +315,18 @@ while IFS=$'\x1f' read -r id etat expiration destination type_dest; do
 
     if [[ -z "$expiration" ]]; then
         (( nb_permanents++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} $(decrire_forcage "$type_dest" "$destination") sans échéance; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} $(decrire_forcage "$type_dest" "$destination") sans échéance / "; (( nb_aff++ )); }
         continue
     fi
     epoch_exp=$(date -d "$expiration" +%s 2>/dev/null) || epoch_exp=""
     if [[ -z "$epoch_exp" ]]; then
         (( nb_permanents++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} $(decrire_forcage "$type_dest" "$destination"), échéance illisible; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} $(decrire_forcage "$type_dest" "$destination"), échéance illisible / "; (( nb_aff++ )); }
         continue
     fi
     if (( epoch_exp <= maintenant )); then
         (( nb_expires++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} $(decrire_forcage "$type_dest" "$destination"), échéance dépassée depuis $(( (maintenant - epoch_exp) / 3600 ))h; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} $(decrire_forcage "$type_dest" "$destination"), échéance dépassée depuis $(( (maintenant - epoch_exp) / 3600 ))h / "; (( nb_aff++ )); }
     fi
 done < <(jq -r '
     [ .id, (.valeur.state // ""), (.valeur.expirationTimestamp // ""),
@@ -329,16 +334,16 @@ done < <(jq -r '
     | map(if . == null then "" else tostring end) | join("\u001f")' "$resultats" 2>/dev/null)
 
 anomalies=$(( nb_permanents + nb_expires ))
-(( anomalies > nb_aff )) && detail+="(+$(( anomalies - nb_aff )) autres) "
+(( anomalies > nb_aff )) && detail+="(+$(( anomalies - nb_aff )) autres) / "
 
 perf="'groupes'=${nb_examines};;;0 'modes_forces_actifs'=${nb_forces};;;0 'sans_echeance'=${nb_permanents};;;0 'echeance_depassee'=${nb_expires};;;0 'anomalies'=${anomalies};${seuil_warning};${seuil_critical};0"
 libelle="mode(s) forcé(s) que rien ne lèvera"
 
 if (( anomalies >= seuil_critical )); then
-    echo "CRITICAL - ${anomalies} ${libelle} sur ${nb_examines} groupe(s) d'appels -> ${detail}| ${perf}"
+    echo "CRITICAL - ${anomalies} ${libelle} sur ${nb_examines} groupe(s) d'appels -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( anomalies >= seuil_warning )); then
-    echo "WARNING - ${anomalies} ${libelle} sur ${nb_examines} groupe(s) d'appels -> ${detail}| ${perf}"
+    echo "WARNING - ${anomalies} ${libelle} sur ${nb_examines} groupe(s) d'appels -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 fi
 if (( nb_forces == 0 )); then

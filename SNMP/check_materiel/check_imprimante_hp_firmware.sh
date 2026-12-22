@@ -19,8 +19,8 @@
 #               Le jeton d'accès est mis en cache pendant sa validité, partagé
 #               avec check_imprimante_hp_journal.sh : chaque connexion inscrit
 #               « Admin Login Successful » au journal de l'imprimante.
-# Date        : 2026-10-24
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_imprimante_hp_firmware.sh -H <ip> [-w <jours>] [-c <jours>] [-d <répertoire>] [-t <timeout>] [-n]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
@@ -196,7 +196,7 @@ appeler_cdm GET /cdm/firmwareUpdate/v2/configuration json_config
 version_actuelle=$(jq -r '.firmwareVersion // empty' <<< "$json_identite" 2>/dev/null)
 modele=$(jq -r '.makeAndModel.name // .makeAndModel.base // "imprimante HP"' <<< "$json_identite" 2>/dev/null)
 [[ -z "$version_actuelle" ]] && { echo "UNKNOWN - Version du micrologiciel introuvable (/cdm/system/v1/identity)"; exit $STATE_UNKNOWN; }
-maj_auto=$(jq -r '.autoUpdateEnabled // empty' <<< "$json_config" 2>/dev/null)
+maj_auto=$(jq -r '.autoUpdateEnabled | select(. != null)' <<< "$json_config" 2>/dev/null)
 
 # ── Recherche d'une nouvelle version ───────────────────────────────────────
 # PATCH state=processing = bouton « Rechercher » de l'EWS ; la recherche

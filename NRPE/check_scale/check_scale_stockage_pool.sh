@@ -10,8 +10,8 @@
 #               condition.scribe.redundancyWarning) — contrairement au champ
 #               "isOK", qui n'indique que la validité du polling interne et
 #               non l'état du défaut.
-# Date        : 2026-07-23
-# Version     : 4.3
+# Date        : 2026-12-22
+# Version     : 4.4
 # Usage       : ./check_scale_stockage_pool.sh -H <ip_cluster> [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -192,6 +192,6 @@ if [[ -z "$resultat" ]]; then
     exit $STATE_OK
 fi
 
-liste_defauts=$(echo "$resultat" | paste -sd ';' -)
+liste_defauts=$(echo "$resultat" | paste -sd $'\x1f' - | sed 's/\x1f/ \/ /g')
 echo "CRITICAL - Redondance du pool de stockage dégradée sur ${ip_cluster} : ${liste_defauts}"
 exit $STATE_CRITICAL

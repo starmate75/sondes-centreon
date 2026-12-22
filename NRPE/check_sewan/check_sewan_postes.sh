@@ -10,8 +10,8 @@
 #               endpoint SIP remonte pour son compte VoIP. Lit l'instantané
 #               produit par collecte_sewan_endpoints.sh : aucun appel API,
 #               donc aucun risque de saturer l'API sur un gros parc.
-# Date        : 2026-08-31
-# Version     : 1.4
+# Date        : 2026-12-22
+# Version     : 1.5
 # Usage       : ./check_sewan_postes.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-P] [-F <min>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -244,11 +244,11 @@ while IFS=$'\x1f' read -r login site nb_endpoints modeles; do
     else
         (( nb_muets++ ))
         muets_par_site[$site]=$(( ${muets_par_site[$site]:-0} + 1 ))
-        (( nb_aff < MAX_DETAIL )) && { detail_muets+="${login}@${site}${modeles:+ (${modeles})}; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail_muets+="${login}@${site}${modeles:+ (${modeles})} / "; (( nb_aff++ )); }
     fi
 done <<< "$lignes"
 
-(( nb_muets > nb_aff )) && detail_muets+="(+$(( nb_muets - nb_aff )) autres) "
+(( nb_muets > nb_aff )) && detail_muets+="(+$(( nb_muets - nb_aff )) autres) / "
 
 if (( nb_total == 0 )); then
     echo "UNKNOWN - Aucun poste physique dans l'instantané (parc 100% softphone ou collecte incomplète)"
@@ -275,10 +275,10 @@ for site in "${!postes_par_site[@]}"; do
     (( taux_site > pire_taux )) && { pire_taux="$taux_site"; pire_site="$site"; }
     if (( taux_site >= seuil_critical )); then
         (( nb_sites_coupes++ ))
-        detail_sites+="${site} ${muets_site}/${total_site} (${taux_site}%); "
+        detail_sites+="${site} ${muets_site}/${total_site} (${taux_site}%) / "
     elif (( taux_site >= seuil_warning )); then
         (( nb_sites_degrades++ ))
-        detail_sites+="${site} ${muets_site}/${total_site} (${taux_site}%); "
+        detail_sites+="${site} ${muets_site}/${total_site} (${taux_site}%) / "
     fi
 done
 

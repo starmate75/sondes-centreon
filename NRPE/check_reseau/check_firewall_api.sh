@@ -7,8 +7,8 @@
 # Description : Supervise un pare-feu par son API REST, sans SNMP : sessions en
 #               cours, état du cluster de haute disponibilité, tunnels VPN et
 #               échéance des licences. Prend en charge Fortinet et OPNsense
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_firewall_api.sh -H <pare-feu> -T <jeton> -F <fortinet|opnsense>
 #               -m <sessions|ha|vpn|licence> [-S <secret>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -98,11 +98,17 @@ case "$famille" in
     fortinet)
         case "$mode" in
             sessions)
-                [[ -z "$seuil_warning"  ]] && seuil_warning=80
-                [[ -z "$seuil_critical" ]] && seuil_critical=90
+                # FortiOS ne publie pas le maximum du modèle : seuils en nombre de sessions
                 reponse=$(interroger "/api/v2/monitor/system/resource/usage?scope=global"); verifier "$reponse"
-                sessions=$(echo "$reponse" | jq -r '.results.session[0].current // 0')
-                echo "OK - ${libelle} : ${sessions} session(s) active(s) | 'sessions'=${sessions};${seuil_warning};${seuil_critical};0"
+                sessions=$(echo "$reponse" | jq -r '.results.session[0].current // empty' 2>/dev/null)
+                [[ "$sessions" =~ ^[0-9]+$ ]] || { echo "UNKNOWN - ${libelle} : compteur de sessions non publié"; exit $UNKNOWN; }
+                perfdata="'sessions'=${sessions};${seuil_warning};${seuil_critical};0"
+                if [[ -n "$seuil_critical" && "$sessions" -ge "$seuil_critical" ]]; then
+                    echo "CRITICAL - ${libelle} : ${sessions} session(s) active(s) | ${perfdata}"; exit $CRITICAL
+                elif [[ -n "$seuil_warning" && "$sessions" -ge "$seuil_warning" ]]; then
+                    echo "WARNING - ${libelle} : ${sessions} session(s) active(s) | ${perfdata}"; exit $WARNING
+                fi
+                echo "OK - ${libelle} : ${sessions} session(s) active(s) | ${perfdata}"
                 exit $OK
                 ;;
             ha)
@@ -113,10 +119,10 @@ case "$famille" in
                     exit $UNKNOWN
                 fi
                 # Un cluster amputé d'un membre ne bascule plus
-                hors_service=$(echo "$reponse" | jq -r '[.results[]? | select(.is_alive == false)] | length')
-                perfdata="'membres'=${membres};;;0 'membres_hors_service'=${hors_service:-0};;;0"
-                if [[ "${hors_service:-0}" -gt 0 ]]; then
-                    echo "CRITICAL - ${libelle} : ${hors_service}/${membres} membre(s) du cluster injoignable(s) | ${perfdata}"
+                # Un membre perdu disparaît de la liste au lieu d'y figurer en défaut
+                perfdata="'membres'=${membres};;;0"
+                if [[ "$membres" -lt 2 ]]; then
+                    echo "CRITICAL - ${libelle} : un seul membre actif dans le cluster, redondance perdue | ${perfdata}"
                     exit $CRITICAL
                 fi
                 echo "OK - ${libelle} : ${membres} membre(s) du cluster actifs | ${perfdata}"
@@ -128,8 +134,8 @@ case "$famille" in
                 reponse=$(interroger "/api/v2/monitor/vpn/ipsec"); verifier "$reponse"
                 total=$(echo "$reponse" | jq -r '.results | length // 0')
                 [[ "${total:-0}" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun tunnel IPsec déclaré"; exit $UNKNOWN; }
-                bas=$(echo "$reponse" | jq -r '[.results[]? | select((.proxyid[]?.status // "up") != "up")] | length')
-                noms=$(echo "$reponse" | jq -r '[.results[]? | select((.proxyid[]?.status // "up") != "up") | .name] | join(" ")' | cut -c1-140)
+                bas=$(echo "$reponse" | jq -r '[.results[]? | select(any(.proxyid[]?; .status != "up"))] | length')
+                noms=$(echo "$reponse" | jq -r '[.results[]? | select(any(.proxyid[]?; .status != "up")) | .name] | join(" ")' | cut -c1-140)
                 perfdata="'tunnels_bas'=${bas:-0};${seuil_warning};${seuil_critical};0 'tunnels'=${total};;;0"
 
                 if [[ "${bas:-0}" -ge "$seuil_critical" ]]; then
@@ -168,10 +174,17 @@ case "$famille" in
             sessions)
                 [[ -z "$seuil_warning"  ]] && seuil_warning=80
                 [[ -z "$seuil_critical" ]] && seuil_critical=90
-                reponse=$(interroger "/api/diagnostics/firewall/pfStatistics"); verifier "$reponse"
-                sessions=$(echo "$reponse" | jq -r '.. | .current? // empty' | head -1)
-                [[ -z "$sessions" ]] && { echo "UNKNOWN - ${libelle} : compteur de sessions non publié"; exit $UNKNOWN; }
-                echo "OK - ${libelle} : ${sessions} session(s) active(s) | 'sessions'=${sessions};${seuil_warning};${seuil_critical};0"
+                reponse=$(interroger "/api/diagnostics/firewall/pf_states"); verifier "$reponse"
+                IFS='|' read -r sessions limite <<< "$(echo "$reponse" | jq -r '"\(.current // "")|\(.limit // "")"' 2>/dev/null)"
+                [[ "$sessions" =~ ^[0-9]+$ && "$limite" =~ ^[1-9][0-9]*$ ]] || { echo "UNKNOWN - ${libelle} : table d'états non publiée"; exit $UNKNOWN; }
+                taux=$(LC_ALL=C awk -v s="$sessions" -v l="$limite" 'BEGIN{ printf "%.1f", s*100/l }')
+                perfdata="'occupation'=${taux}%;${seuil_warning};${seuil_critical};0;100 'sessions'=${sessions};;;0;${limite}"
+                if awk -v v="$taux" -v s="$seuil_critical" 'BEGIN{ exit !(v >= s) }'; then
+                    echo "CRITICAL - ${libelle} : ${sessions}/${limite} états (${taux}%) | ${perfdata}"; exit $CRITICAL
+                elif awk -v v="$taux" -v s="$seuil_warning" 'BEGIN{ exit !(v >= s) }'; then
+                    echo "WARNING - ${libelle} : ${sessions}/${limite} états (${taux}%) | ${perfdata}"; exit $WARNING
+                fi
+                echo "OK - ${libelle} : ${sessions}/${limite} états (${taux}%) | ${perfdata}"
                 exit $OK
                 ;;
             vpn)

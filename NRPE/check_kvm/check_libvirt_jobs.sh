@@ -9,7 +9,7 @@
 #               et tirages de blocs ; travaux trop longs, figés, migration
 #               qui ne converge pas, miroir prêt qui attend son pivot
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_jobs.sh [-U <uri>] [-d <regex>] [-x <regex>]
 #               [-w <min>] [-c <min>] [-i <itérations>] [-r <min>]
 #               [-t <délai>] [-h]
@@ -172,8 +172,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 fichier_etat="/var/tmp/check_libvirt_jobs_$(id -u)_$(tr -c 'a-zA-Z0-9' '_' <<< "$uri").etat"
@@ -214,7 +224,7 @@ octets() { LC_ALL=C awk '{ v = $1; u = $2; m = 1
 choisir_domaines actifs
 nb_travaux=0; nb_blocs=0; resume=()
 for dom in "${domaines[@]}"; do
-    vs_doux info domjobinfo "$dom" || continue
+    vs_doux info domjobinfo "$dom" || { illisible "$dom" "$info"; continue; }
     type=$(champ "Job type")
     if [[ -n "$type" && "$type" != "None" ]]; then
         nb_travaux=$(( nb_travaux + 1 ))
@@ -246,7 +256,7 @@ for dom in "${domaines[@]}"; do
     fi
 
     # Travaux de bloc : un par disque au plus, miroir prêt lu dans le XML vivant
-    vs_doux xml dumpxml "$dom" || continue
+    vs_doux xml dumpxml "$dom" || { illisible "$dom" "$xml"; continue; }
     while IFS= read -r disque; do
         [[ -z "$disque" ]] && continue
         vs_doux brut blockjob "$dom" "$disque" --raw || continue

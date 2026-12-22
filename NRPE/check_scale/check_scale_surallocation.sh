@@ -15,8 +15,8 @@
 #               n'écrivent pas : le pool peut alors se remplir d'un coup.
 #               Les lecteurs CD/disquette, NVRAM, vTPM et les disques en
 #               lecture seule (montages de snapshot) sont exclus.
-# Date        : 2026-10-07
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_scale_surallocation.sh -H <ip_cluster> [-w <pct>] [-c <pct>] [-r <facteur>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -203,7 +203,7 @@ taux=$(( provisionne * 100 / utilisable ))
 reste_a_ecrire=$(( provisionne - ecrit ))
 
 perfdata="'taux_provisionnement'=${taux}%;${seuil_warning};${seuil_critique};0 'provisionne_go'=${provisionne};;;0 'ecrit_go'=${ecrit};;;0 'utilisable_go'=${utilisable};;;0 'libre_go'=${libre};;;0"
-message="${provisionne} Go provisionnés (${nb_vdisques} disques virtuels) pour ${utilisable} Go utilisables (facteur ${facteur_replication}), soit ${taux} % ; ${ecrit} Go écrits, ${libre} Go libres"
+message="${provisionne} Go provisionnés (${nb_vdisques} disques virtuels) pour ${utilisable} Go utilisables (facteur ${facteur_replication}), soit ${taux} %, ${ecrit} Go écrits, ${libre} Go libres"
 (( reste_a_ecrire > libre )) && message+=" — si les VMs remplissaient leurs disques, il manquerait $(( reste_a_ecrire - libre )) Go"
 
 if (( taux >= seuil_critique )); then

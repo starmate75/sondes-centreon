@@ -19,8 +19,8 @@
 #               et -C 420 : environ 820 requêtes par jour. Si PRIM refuse
 #               (quota épuisé), le cache de moins de 30 min sert encore.
 #               Cache : /var/tmp/prim_passages_<zone>.json
-# Date        : 2026-10-08
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_passages_idfm.sh -z <id_zone_arret> -l <id_ligne> [-n <nb>] [-w <min>] [-c <min>] [-A <min>] [-C <s>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -96,7 +96,7 @@ source "$CREDS_FILE"
 cache="/var/tmp/prim_passages_${zone}.json"
 age() { [[ -s "$cache" ]] && echo $(( $(date +%s) - $(stat -c %Y "$cache") )) || echo 999999; }
 exec 9>"${cache}.lock"
-flock -w 40 9 || { echo "UNKNOWN - Verrou du cache PRIM de la zone ${zone} non obtenu en 40 s"; exit $UNKNOWN; }
+flock -w 20 9 || { echo "UNKNOWN - Verrou du cache PRIM de la zone ${zone} non obtenu en 20 s"; exit $UNKNOWN; }
 note=""
 if (( $(age) > duree_cache )); then
     reponse=$(curl -s --max-time "$timeout" -H "apikey: ${PRIM_CLE}" "${API}?MonitoringRef=STIF:StopArea:SP:${zone}:" 2>/dev/null)

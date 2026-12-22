@@ -7,8 +7,8 @@
 # Description : Surveille les adjacences OSPF d'un routeur Linux sous FRR depuis
 #               la machine elle-même : voisins hors état Full et routes apprises.
 #               Équivalent NRPE de check_ospf.sh
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_ospf_frr.sh [-m <voisins|routes>] [-n <nb_attendu>]
 #               [-V <vrf>] [-6] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -74,11 +74,13 @@ prefixe_vrf=""
 if [[ "$mode" == "routes" ]]; then
     [[ -z "$seuil_warning"  ]] && seuil_warning=1
     [[ -z "$seuil_critical" ]] && seuil_critical=0
-    sortie=$(timeout "$delai" vtysh -c "show ${prefixe_vrf}ip route ospf json" 2>&1)
+    famille_ip="ip"
+    [[ $ipv6 -eq 1 ]] && famille_ip="ipv6"
+    sortie=$(timeout "$delai" vtysh -c "show ${famille_ip} route ${prefixe_vrf}${protocole} json" 2>&1)
     if ! echo "$sortie" | jq -e . >/dev/null 2>&1; then
         # FRR n'expose pas toujours cette vue en JSON : repli sur le comptage texte
-        sortie=$(timeout "$delai" vtysh -c "show ${prefixe_vrf}ip route ospf" 2>&1)
-        if echo "$sortie" | grep -qiE 'permission denied|cannot connect'; then
+        sortie=$(timeout "$delai" vtysh -c "show ${famille_ip} route ${prefixe_vrf}${protocole}" 2>&1)
+        if echo "$sortie" | grep -qiE 'permission denied|cannot connect|failed to connect'; then
             echo "UNKNOWN - ${libelle} : vtysh inaccessible (droits ou démon arrêté)"
             exit $UNKNOWN
         fi
@@ -101,8 +103,11 @@ fi
 [[ "$mode" != "voisins" ]] && { echo "UNKNOWN - Mode inconnu : ${mode} (voisins, routes)"; exit $UNKNOWN; }
 [[ -z "$seuil_warning"  ]] && seuil_warning=1
 [[ -z "$seuil_critical" ]] && seuil_critical=1
+commande_voisins="ip ospf ${prefixe_vrf}"
+[[ $ipv6 -eq 1 ]] && commande_voisins="ipv6 ospf6 ${prefixe_vrf}"
+commande_voisins="${commande_voisins% }"
 
-sortie=$(timeout "$delai" vtysh -c "show ${prefixe_vrf}${protocole} neighbor json" 2>&1)
+sortie=$(timeout "$delai" vtysh -c "show ${commande_voisins} neighbor json" 2>&1)
 code=$?
 [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
 if echo "$sortie" | grep -qiE 'permission denied|cannot connect|no such'; then
@@ -116,8 +121,10 @@ fi
 
 # FRR indexe les voisins par identifiant de routeur, chacun portant une liste
 etats=$(echo "$sortie" | jq -r '
-    (.neighbors // {}) | to_entries[] | .key as $routeur |
-    (.value[]? | [$routeur, (.state // .nbrState // "?")] | @tsv)' 2>/dev/null)
+    # OSPFv2 : objet { routeur: [voisins] } ; OSPFv3 : tableau de voisins
+    [ .. | objects | select(has("neighbors")) | .neighbors ] | first // {} |
+    if type == "array" then .[] | [(.neighborId // "?"), (.state // .nbrState // "?")]
+    else to_entries[] | .key as $routeur | .value[]? | [$routeur, (.nbrState // .state // "?")] end | @tsv' 2>/dev/null)
 
 [[ -z "$etats" ]] && { echo "CRITICAL - ${libelle} : aucune adjacence ${protocole} établie | 'adjacences'=0;;;0"; exit $CRITICAL; }
 

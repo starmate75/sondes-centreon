@@ -6,8 +6,8 @@
 #               [-c <crit_toner>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -47,12 +47,13 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 
 # OIDs Printer MIB (RFC 3805)
 readonly OID_PRINTER_STATUS="1.3.6.1.2.1.25.3.5.1.1.1"
-readonly OID_TONER_MAX="1.3.6.1.2.1.43.11.1.1.8.1.1"
-readonly OID_TONER_CURRENT="1.3.6.1.2.1.43.11.1.1.9.1.1"
+readonly OID_TONER_MAX="1.3.6.1.2.1.43.11.1.1.8.1"
+readonly OID_TONER_CURRENT="1.3.6.1.2.1.43.11.1.1.9.1"
+readonly OID_TONER_NOM="1.3.6.1.2.1.43.11.1.1.6.1"
 readonly OID_INPUT_STATUS="1.3.6.1.2.1.43.8.2.1.10.1.1"
 readonly OID_INPUT_MAX="1.3.6.1.2.1.43.8.2.1.9.1.1"
 readonly OID_INPUT_CURRENT="1.3.6.1.2.1.43.8.2.1.10.1.1"
@@ -101,7 +102,7 @@ fi
 
 # Statut imprimante (hrPrinterStatus)
 # 1=other 2=unknown 3=idle 4=printing 5=warmup
-printer_status=$(timeout "${TIMEOUT}" snmpget -v2c -c "${COMMUNITY}" -OvqU \
+printer_status=$(timeout "${TIMEOUT}" snmpget -v2c -c "${COMMUNITY}" -OvqUe \
     "${HOST}" "${OID_PRINTER_STATUS}" 2>/dev/null) || {
     echo "CRITICAL - Imprimante inaccessible via SNMP (${HOST})"
     exit $CRITICAL
@@ -118,33 +119,47 @@ case "${printer_status}" in
     *) statut_txt="Code: ${printer_status}" ;;
 esac
 
-# Niveau toner
-toner_max=$(timeout "${TIMEOUT}" snmpget -v2c -c "${COMMUNITY}" -OvqU \
-    "${HOST}" "${OID_TONER_MAX}" 2>/dev/null | tr -d ' ') || toner_max="-1"
-toner_current=$(timeout "${TIMEOUT}" snmpget -v2c -c "${COMMUNITY}" -OvqU \
-    "${HOST}" "${OID_TONER_CURRENT}" 2>/dev/null | tr -d ' ') || toner_current="-1"
-
-toner_pct="-1"
-toner_info="toner non mesurable"
-if [[ "${toner_max}" =~ ^[0-9]+$ ]] && [[ "${toner_current}" =~ ^[0-9]+$ ]] && (( toner_max > 0 )); then
-    toner_pct=$(( toner_current * 100 / toner_max ))
-    toner_info="Toner: ${toner_pct}%"
-elif [[ "${toner_current}" == "-2" ]]; then
-    toner_info="Toner: capacité inconnue"
-fi
+# Tous les consommables (une ligne par cartouche, tambour ou bac de récupération) :
+# le plus bas décide. La MIB donne pour un bac la place restante, même lecture donc.
+lire_colonne() {
+    timeout "${TIMEOUT}" snmpwalk -v2c -c "${COMMUNITY}" -OnqU "${HOST}" "$1" 2>/dev/null \
+        | sed -E 's/^[^ ]*\.([0-9]+) +"?([^"]*)"?$/\1|\2/'
+}
+toner_pct=""
+toner_info="Consommables: niveau non publié"
+nb_consommables=0
+declare -A capacites=() noms=()
+while IFS='|' read -r index valeur; do [[ -n "${index}" ]] && capacites[$index]="${valeur// /}"; done <<< "$(lire_colonne "${OID_TONER_MAX}")"
+while IFS='|' read -r index valeur; do [[ -n "${index}" ]] && noms[$index]="${valeur}"; done <<< "$(lire_colonne "${OID_TONER_NOM}")"
+while IFS='|' read -r index niveau; do
+    niveau="${niveau// /}"
+    [[ -z "${index}" ]] && continue
+    # Niveaux négatifs : -2 inconnu, -3 « il en reste » sans quantité
+    [[ "${niveau}" =~ ^[0-9]+$ && "${capacites[$index]:-}" =~ ^[1-9][0-9]*$ ]] || continue
+    nb_consommables=$(( nb_consommables + 1 ))
+    pct=$(( niveau * 100 / capacites[$index] ))
+    if [[ -z "${toner_pct}" ]] || (( pct < toner_pct )); then
+        toner_pct=${pct}
+        nom="${noms[$index]:-consommable ${index}}"
+        toner_info="${nom:0:40}: ${pct}%"
+    fi
+done <<< "$(lire_colonne "${OID_TONER_CURRENT}")"
+(( nb_consommables > 1 )) && toner_info+=" (le plus bas de ${nb_consommables})"
 
 # Niveau papier (première cassette)
-papier_max=$(timeout "${TIMEOUT}" snmpget -v2c -c "${COMMUNITY}" -OvqU \
+papier_max=$(timeout "${TIMEOUT}" snmpget -v2c -c "${COMMUNITY}" -OvqUe \
     "${HOST}" "${OID_INPUT_MAX}" 2>/dev/null | tr -d ' ') || papier_max="-1"
-papier_current=$(timeout "${TIMEOUT}" snmpget -v2c -c "${COMMUNITY}" -OvqU \
+papier_current=$(timeout "${TIMEOUT}" snmpget -v2c -c "${COMMUNITY}" -OvqUe \
     "${HOST}" "${OID_INPUT_CURRENT}" 2>/dev/null | tr -d ' ') || papier_current="-1"
 
-papier_pct="-1"
+papier_pct=""
 if [[ "${papier_max}" =~ ^[0-9]+$ ]] && [[ "${papier_current}" =~ ^[0-9]+$ ]] && (( papier_max > 0 )); then
     papier_pct=$(( papier_current * 100 / papier_max ))
 fi
 
-perfdata="'toner_pct'=${toner_pct}%;${WARN};${CRIT};0;100 'papier_pct'=${papier_pct}%"
+perfdata=""
+[[ -n "${toner_pct}" ]] && perfdata+="'toner_pct'=${toner_pct}%;${WARN}:;${CRIT}:;0;100 "
+[[ -n "${papier_pct}" ]] && perfdata+="'papier_pct'=${papier_pct}%;;;0;100"
 
 # Évaluation des seuils toner
 if [[ "${toner_pct}" =~ ^[0-9]+$ ]]; then
@@ -157,5 +172,11 @@ if [[ "${toner_pct}" =~ ^[0-9]+$ ]]; then
     fi
 fi
 
-echo "OK - Statut: ${statut_txt}, ${toner_info}, Papier: ${papier_pct}% | ${perfdata}"
+papier_info="non publié"
+[[ -n "${papier_pct}" ]] && papier_info="${papier_pct}%"
+if [[ -z "${toner_pct}" ]]; then
+    echo "UNKNOWN - Statut: ${statut_txt}, ${toner_info}, Papier: ${papier_info} | ${perfdata}"
+    exit $UNKNOWN
+fi
+echo "OK - Statut: ${statut_txt}, ${toner_info}, Papier: ${papier_info} | ${perfdata}"
 exit $OK

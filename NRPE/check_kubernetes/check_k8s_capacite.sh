@@ -7,8 +7,8 @@
 # Description : Surveille la capacité d'un cluster Kubernetes : réservations CPU
 #               et mémoire (requests) et nombre de pods par nœud rapportés à
 #               l'allouable, autoscalers (HPA) saturés ou privés de métriques
-# Date        : 2026-10-18
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_k8s_capacite.sh -m <cpu|memoire|pods|hpa>
 #               [-k <kubeconfig>] [-C <contexte>] [-E <regex_exclusion>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -160,7 +160,7 @@ case "$mode" in
         lignes=$(echo "$sortie" | jq -r --arg exclusion "$exclusion" --arg sep "$SEP" '.items[]
             | select($exclusion == "" or ((.metadata.name | test($exclusion)) | not))
             | [ (.metadata.namespace + "/" + .metadata.name),
-                ([.status.conditions[]? | select((.type == "ScalingActive" or .type == "AbleToScale") and .status == "False") | .reason] | join(",")),
+                ([.status.conditions[]? | select((.type == "ScalingActive" or .type == "AbleToScale") and .status == "False" and .reason != "ScalingDisabled") | .reason] | join(",")),
                 ([.status.conditions[]? | select(.type == "ScalingLimited" and .status == "True" and .reason == "TooManyReplicas")] | length > 0 | tostring),
                 (.status.currentReplicas // 0), .spec.maxReplicas ]
             | map(tostring) | join($sep)')

@@ -9,7 +9,7 @@
 #               descripteurs de fichiers proches de la limite, threads
 #               bloqués en attente non interruptible (stockage figé)
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_qemu_processus.sh [-U <uri>] [-d <regex>] [-x <regex>]
 #               [-w <Mio>] [-c <Mio>] [-f <pct>] [-F <pct>] [-t <délai>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -202,8 +202,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 fichier_etat="/var/tmp/check_qemu_processus_$(tr -c 'a-zA-Z0-9' '_' <<< "$uri").etat"
@@ -239,7 +249,7 @@ pire_surplus=0; pire_surplus_nom=""; pire_fd=0; total_threads=0; perf=""
 for dom in "${domaines[@]}"; do
     pid=$(pid_qemu "$dom")
     [[ -z "$pid" || ! -r "/proc/${pid}/status" ]] && continue
-    vs_doux xml dumpxml "$dom" || continue
+    vs_doux xml dumpxml "$dom" || { illisible "$dom" "$xml"; continue; }
     unite=$(attribut_xml "$xml" memory unit)
     ram_kio=$(en_kio "$(texte_xml "$xml" memory)" "${unite:-KiB}")
     rss=$(awk '/^VmRSS:/ { print $2 }' "/proc/${pid}/status")

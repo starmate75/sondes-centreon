@@ -7,8 +7,8 @@
 # Description : Vérifie les mises à jour DSM depuis le NAS lui-même, sans SNMP :
 #               version installée, disponibilité d'une mise à jour et paquets
 #               à mettre à jour. Équivalent NRPE de check_synology_dsm_update
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_synology_dsm_update_local.sh -m <version|maj|paquets>
 #               [-V <version_attendue>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -115,23 +115,25 @@ case "$mode" in
             exit $UNKNOWN
         fi
 
-        etat=$(echo "$sortie" | grep -oE '[A-Z_]{5,}' | head -1)
-        perfdata="'maj_disponible'=$([[ "$etat" == "UPGRADE_CHECKNEWDSM" ]] && echo 1 || echo 0);;;0;1"
-
-        case "$etat" in
-            UPGRADE_CHECKNEWDSM)
-                echo "WARNING - ${libelle} : une mise à jour DSM est disponible (version installée ${version_installee}) | ${perfdata}"
-                exit $WARNING
-                ;;
-            ""|*NO*|*LATEST*|*UP_TO_DATE*)
-                echo "OK - ${libelle} : ${version_installee}, aucune mise à jour en attente | ${perfdata}"
-                exit $OK
-                ;;
-            *)
-                echo "UNKNOWN - ${libelle} : état de mise à jour non reconnu (${etat}) sur ${version_installee}"
-                exit $UNKNOWN
-                ;;
-        esac
+        # UPGRADE_CHECKNEWDSM est l'en-tête de la réponse, présent dans tous les
+        # cas : seule la ligne « Available update: » signale une mise à jour
+        if ! echo "$sortie" | grep -q 'UPGRADE_CHECKNEWDSM'; then
+            echo "UNKNOWN - ${libelle} : réponse de synoupgrade non reconnue ($(echo "$sortie" | head -1 | cut -c1-100)) sur ${version_installee}"
+            exit $UNKNOWN
+        fi
+        disponible=$(echo "$sortie" | grep -i -m1 'available update' | sed -E 's/^[^:]*: *//; s/,.*//')
+        perfdata="'maj_disponible'=$([[ -n "$disponible" ]] && echo 1 || echo 0);;;0;1"
+        if [[ -n "$disponible" ]]; then
+            echo "WARNING - ${libelle} : ${disponible} disponible (version installée ${version_installee}) | ${perfdata}"
+            exit $WARNING
+        fi
+        reste=$(echo "$sortie" | grep -v 'UPGRADE_CHECKNEWDSM' | grep -m1 .)
+        if [[ -n "$reste" ]]; then
+            echo "UNKNOWN - ${libelle} : réponse de synoupgrade non reconnue (${reste:0:100}) sur ${version_installee}"
+            exit $UNKNOWN
+        fi
+        echo "OK - ${libelle} : ${version_installee}, aucune mise à jour en attente | ${perfdata}"
+        exit $OK
         ;;
 
     *)

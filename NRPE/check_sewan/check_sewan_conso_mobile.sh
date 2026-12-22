@@ -11,8 +11,8 @@
 #               téléphonique globale : le hors-forfait data d'une flotte mobile
 #               n'y apparaît pas, et c'est pourtant lui qui fait les factures
 #               surprises après un déplacement à l'étranger.
-# Date        : 2026-09-01
-# Version     : 1.4
+# Date        : 2026-12-22
+# Version     : 1.5
 # Usage       : ./check_sewan_conso_mobile.sh [-o <entityId>] [-C <conf>] [-w <pct>] [-c <pct>] [-M <montant>] [-P <montant>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -159,7 +159,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -243,7 +248,7 @@ while IFS=$'\x1f' read -r type montant quantite _; do
     quantite_unite[$type]=$(awk -v a="${quantite_unite[$type]:-0}" -v b="$quantite" 'BEGIN { printf "%.0f", a + b }')
 done <<< "$lignes_courant"
 for type in "${!quantite_unite[@]}"; do
-    detail_types+="${type} ${montant_unite[$type]}€/${quantite_unite[$type]}; "
+    detail_types+="${type} ${montant_unite[$type]}€/${quantite_unite[$type]} / "
     perf_types+="'conso_${type}'=${montant_unite[$type]};;;0 'quantite_${type}'=${quantite_unite[$type]};;;0 "
 done
 
@@ -255,7 +260,7 @@ fi
 # Sewan peut ne communiquer que des quantités (montants vides) : comparer des montants
 # nuls rendrait un OK vide de sens, la sonde publie alors les quantités sans verdict.
 if [[ "$montant_courant" == "0.00" ]]; then
-    echo "OK - Montants non communiqués par Sewan sur le mois en cours, quantités consommées : ${detail_types}| 'conso_mois'=0.00;;;0 ${perf_types}"
+    echo "OK - Montants non communiqués par Sewan sur le mois en cours, quantités consommées : ${detail_types% / } | 'conso_mois'=0.00;;;0 ${perf_types}"
     exit $STATE_OK
 fi
 
@@ -282,7 +287,7 @@ perf="'conso_mois'=${montant_courant};;;0 'conso_reference'=${reference};;;0 'ec
 # base font des variations de plusieurs centaines de pour cent.
 sous_plancher=$(awk -v c="$montant_courant" -v p="$plancher" 'BEGIN { print (c < p) ? 1 : 0 }')
 if (( sous_plancher == 1 )); then
-    echo "OK - Consommation mobile trop faible pour juger d un ecart : ${montant_courant} € au ${jour_courant} du mois (référence prorata ${reference} €) -> ${detail_types}| ${perf}"
+    echo "OK - Consommation mobile trop faible pour juger d un ecart : ${montant_courant} € au ${jour_courant} du mois (référence prorata ${reference} €) -> ${detail_types% / } | ${perf}"
     exit $STATE_OK
 fi
 
@@ -293,8 +298,8 @@ depasse_plafond=0
 (( depasse_plafond == 1 )) && verdict="c"
 
 case "$verdict" in
-    c) echo "CRITICAL - Consommation mobile ${montant_courant} € au ${jour_courant} du mois, ${ecart}% au-dessus du prorata (${reference} €) -> ${detail_types}| ${perf}"; exit $STATE_CRITICAL ;;
-    w) echo "WARNING - Consommation mobile ${montant_courant} € au ${jour_courant} du mois, ${ecart}% au-dessus du prorata (${reference} €) -> ${detail_types}| ${perf}"; exit $STATE_WARNING ;;
+    c) echo "CRITICAL - Consommation mobile ${montant_courant} € au ${jour_courant} du mois, ${ecart}% au-dessus du prorata (${reference} €) -> ${detail_types% / } | ${perf}"; exit $STATE_CRITICAL ;;
+    w) echo "WARNING - Consommation mobile ${montant_courant} € au ${jour_courant} du mois, ${ecart}% au-dessus du prorata (${reference} €) -> ${detail_types% / } | ${perf}"; exit $STATE_WARNING ;;
 esac
-echo "OK - Consommation mobile ${montant_courant} € au ${jour_courant} du mois (prorata attendu ${reference} €, écart ${ecart}%) -> ${detail_types}| ${perf}"
+echo "OK - Consommation mobile ${montant_courant} € au ${jour_courant} du mois (prorata attendu ${reference} €, écart ${ecart}%) -> ${detail_types% / } | ${perf}"
 exit $STATE_OK

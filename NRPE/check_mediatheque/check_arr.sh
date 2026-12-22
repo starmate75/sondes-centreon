@@ -9,8 +9,8 @@
 #               [-t <timeout>] [-R] [-i <minutes>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.2
-# DATE        : 2026-10-09
+# VERSION     : 1.3
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -259,17 +259,16 @@ fi
 FILE=$(interroger "queue?pageSize=200")
 RACINES=$(interroger "rootfolder")
 
-MESSAGES=$(echo "${SANTE}" | jq -r '[.[] | .message] | join(" ; ")' 2>/dev/null)
+MESSAGES=$(echo "${SANTE}" | jq -r '[.[] | .message] | join(" / ")' 2>/dev/null)
 # Un téléchargement en warning/error reste en file indéfiniment sans intervention
 NB_BLOQUES=$(echo "${FILE}" | jq '[.records[]? | select(.trackedDownloadStatus=="warning" or .trackedDownloadStatus=="error" or .status=="failed")] | length' 2>/dev/null)
 NB_FILE=$(echo "${FILE}" | jq '.totalRecords // 0' 2>/dev/null)
-DISQUE_GO=$(echo "${RACINES}" | jq '([.[]? | .freeSpace] | min // 0) / 1073741824 | floor' 2>/dev/null)
+DISQUE_GO=$(echo "${RACINES}" | jq '[.[].freeSpace | numbers] | min | values / 1073741824 | floor' 2>/dev/null)
 
 [[ -z "${NB_BLOQUES}" ]] && NB_BLOQUES=0
 [[ -z "${NB_FILE}"    ]] && NB_FILE=0
-[[ -z "${DISQUE_GO}"  ]] && DISQUE_GO=0
 
-PERFDATA="'alertes_sante'=${NB_ALERTES};${WARN};${CRIT};0 'alertes_erreur'=${NB_ERREURS} 'indexeurs_hs'=${NB_HS} 'indexeurs_traces_echec'=${NB_TRACES} 'telechargements_bloques'=${NB_BLOQUES} 'file_attente'=${NB_FILE} 'espace_libre'=${DISQUE_GO}GB;${DISQUE_MINI};;0"
+PERFDATA="'alertes_sante'=${NB_ALERTES};${WARN};${CRIT};0 'alertes_erreur'=${NB_ERREURS} 'indexeurs_hs'=${NB_HS} 'indexeurs_traces_echec'=${NB_TRACES} 'telechargements_bloques'=${NB_BLOQUES} 'file_attente'=${NB_FILE}${DISQUE_GO:+ 'espace_libre'=${DISQUE_GO}GB;${DISQUE_MINI};;0}"
 
 if [[ "${NB_ERREURS}" -gt 0 ]] || [[ "${NB_ALERTES}" -ge "${CRIT}" ]]; then
     SORTIE="CRITICAL - ${APPLICATION} : ${NB_ALERTES} alerte(s) dont ${NB_ERREURS} en erreur${RELANCE_FAITE} : ${MESSAGES}"
@@ -279,13 +278,16 @@ elif [[ "${NB_ALERTES}" -ge "${WARN}" ]]; then
     SORTIE="WARNING - ${APPLICATION} : ${NB_ALERTES} alerte(s) de santé${RELANCE_FAITE} : ${MESSAGES}"
     echo "$(echo "${SORTIE}" | cut -c1-300) | ${PERFDATA}"
     exit $WARNING
-elif [[ "${DISQUE_GO}" -lt "${DISQUE_MINI}" ]]; then
+elif [[ -n "${DISQUE_GO}" && "${DISQUE_GO}" -lt "${DISQUE_MINI}" ]]; then
     echo "WARNING - ${APPLICATION} : plus que ${DISQUE_GO} Go libres sur le dossier racine le plus rempli | ${PERFDATA}"
     exit $WARNING
+elif [[ -z "${DISQUE_GO}" ]] || ! echo "${FILE}" | jq -e '.records' &>/dev/null; then
+    echo "UNKNOWN - ${APPLICATION} : aucune alerte de santé, mais file d'attente ou dossiers racine illisibles | ${PERFDATA}"
+    exit $UNKNOWN
 elif [[ "${NB_BLOQUES}" -gt 0 ]]; then
     echo "WARNING - ${APPLICATION} : ${NB_BLOQUES} téléchargement(s) bloqué(s) sur ${NB_FILE} en file | ${PERFDATA}"
     exit $WARNING
 else
-    echo "OK - ${APPLICATION} : aucune alerte, ${NB_FILE} en file, ${DISQUE_GO} Go libres${RELANCE_FAITE} | ${PERFDATA}"
+    echo "OK - ${APPLICATION} : aucune alerte, ${NB_FILE} en file, ${DISQUE_GO:-?} Go libres${RELANCE_FAITE} | ${PERFDATA}"
     exit $OK
 fi

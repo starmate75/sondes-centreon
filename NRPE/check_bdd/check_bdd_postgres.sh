@@ -6,7 +6,7 @@
 # Nom         : check_bdd_postgres.sh
 # Description : Vérifie la disponibilité et le temps de réponse de PostgreSQL (connexion directe)
 # Date        : 2026-12-22
-# Version     : 2.2
+# Version     : 2.3
 # Usage       : ./check_bdd_postgres.sh -H <host> -p <port> -u <user> -P <pass> -d <db>
 #               [-t <timeout>] [-w <warn>] [-c <crit>]
 # =============================================================================
@@ -70,7 +70,7 @@ afficher_aide() {
     echo "  0 = OK       Connexion réussie dans les seuils"
     echo "  1 = WARNING  Temps de réponse élevé"
     echo "  2 = CRITICAL Connexion refusée ou temps de réponse dépassant le seuil critique"
-    echo "  3 = UNKNOWN  Client psql absent, timeout dépassé, ou erreur inattendue"
+    echo "  3 = UNKNOWN  Client psql absent ou erreur inattendue"
     exit $OK
 }
 
@@ -127,8 +127,8 @@ PERFDATA="'response_time'=${RESPONSE_TIME}s;${warn_time};${crit_time};0"
 
 # ── Analyse du résultat ────────────────────────────────────────────────────
 if [[ $PSQL_EXIT -eq 124 ]]; then
-    echo "UNKNOWN - Timeout connexion PostgreSQL (${db_timeout}s dépassé) sur $db_host:$db_port | $PERFDATA"
-    exit $UNKNOWN
+    echo "CRITICAL - Timeout connexion PostgreSQL (${db_timeout}s dépassé) sur $db_host:$db_port | $PERFDATA"
+    exit $CRITICAL
 elif [[ $PSQL_EXIT -ne 0 ]]; then
     if echo "$cmd_stderr" | grep -qi "connection refused\|could not connect\|refused"; then
         echo "CRITICAL - Connexion refusée par PostgreSQL sur $db_host:$db_port | $PERFDATA"

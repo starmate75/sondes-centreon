@@ -11,8 +11,8 @@
 # USAGE       : check_fichiers_ouverts_processus.sh [-p <pid>] [-n <nom>] [-w <warn%>] [-c <crit%>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.2
-# DATE        : 2026-05-19
+# VERSION     : 1.3
+# DATE        : 2026-12-22
 # =============================================================================
 # EXIT CODES  : 0=OK, 1=WARNING, 2=CRITICAL, 3=UNKNOWN
 # EXEMPLES D'UTILISATION :
@@ -20,7 +20,7 @@
 #   Surveillance système globale (sans argument) :
 #   ./check_fichiers_ouverts_processus.sh -w 80 -c 90
 #
-#   Surveillance par nom de processus (FDs cumulés si plusieurs instances) :
+#   Surveillance par nom de processus (instance la plus proche de sa limite) :
 #   ./check_fichiers_ouverts_processus.sh -n nginx -w 70 -c 85
 #   ./check_fichiers_ouverts_processus.sh -n php-fpm -w 80 -c 90
 #
@@ -63,7 +63,7 @@ afficher_aide() {
     echo "Options :"
     echo "  -p <pid>      PID du processus à surveiller"
     echo "  -n <nom>      Nom du processus à surveiller (résolution automatique du PID)"
-    echo "                Si plusieurs instances : FDs cumulés de toutes les instances"
+    echo "                Si plusieurs instances : la plus proche de sa limite"
     echo "  -w <warn%>    Seuil warning en pourcentage (défaut: 80)"
     echo "  -c <crit%>    Seuil critical en pourcentage (défaut: 90)"
     echo "  -t <timeout>  Délai d'expiration en secondes (défaut: 10)"
@@ -96,8 +96,8 @@ if [[ -n "${nom_process}" ]]; then
         exit $UNKNOWN
     fi
 
-    # Récupère tous les PIDs correspondant au nom exact
-    liste_pids=$(pgrep -x "${nom_process}" 2>/dev/null) || true
+    # Nom exact, que le noyau tronque à 15 caractères
+    liste_pids=$(pgrep -x "${nom_process:0:15}" 2>/dev/null) || true
 
     if [[ -z "${liste_pids}" ]]; then
         echo "UNKNOWN - Processus '${nom_process}' introuvable (aucune instance en cours d'exécution)"
@@ -106,46 +106,38 @@ if [[ -n "${nom_process}" ]]; then
 
     nb_instances=$(echo "${liste_pids}" | wc -l)
 
-    # Somme des FDs ouverts pour toutes les instances
-    fd_open=0
-    fd_max=0
-    pid_principal=""
-
+    # Chaque instance a sa propre limite : on retient la plus proche de la sienne
+    ratio=-1
+    illisibles=0
     while IFS= read -r p; do
-        [[ -z "${p}" ]] && continue
-        [[ ! -d "/proc/${p}" ]] && continue
-
-        # PID principal = le plus récent (dernier de la liste pgrep)
-        pid_principal="${p}"
-
-        # Compte les FDs de cette instance
-        fds=$(timeout "${TIMEOUT}" ls -1 "/proc/${p}/fd/" 2>/dev/null | wc -l) || true
-        fd_open=$(( fd_open + ${fds:-0} ))
-
-        # Récupère la limite max de cette instance (on prend la première valeur valide)
-        if [[ "${fd_max}" -eq 0 ]]; then
-            limite=$(awk '/Max open files/ {print $4; exit}' "/proc/${p}/limits" 2>/dev/null) || true
-            if [[ "${limite}" == "unlimited" || -z "${limite}" ]]; then
-                limite=$(cat /proc/sys/fs/file-max 2>/dev/null || echo "1048576")
-            fi
-            fd_max="${limite:-1048576}"
+        [[ -z "${p}" || ! -d "/proc/${p}" ]] && continue
+        if ! fds=$(timeout "${TIMEOUT}" ls -1 "/proc/${p}/fd/" 2>/dev/null); then
+            [[ -d "/proc/${p}" ]] && illisibles=$(( illisibles + 1 ))
+            continue
+        fi
+        nb_fds=$(grep -c . <<< "${fds}")
+        limite=$(awk '/Max open files/ {print $4; exit}' "/proc/${p}/limits" 2>/dev/null)
+        [[ "${limite}" =~ ^[1-9][0-9]*$ ]] || limite=$(cat /proc/sys/fs/file-max 2>/dev/null || echo "1048576")
+        ratio_instance=$(( nb_fds * 100 / limite ))
+        if [[ "${ratio_instance}" -gt "${ratio}" ]]; then
+            ratio="${ratio_instance}"
+            fd_open="${nb_fds}"
+            fd_max="${limite}"
+            pid_principal="${p}"
         fi
     done <<< "${liste_pids}"
 
-    # Ajuste la limite max pour plusieurs instances (cumul théorique)
-    if [[ "${nb_instances}" -gt 1 ]]; then
-        fd_max=$(( fd_max * nb_instances ))
-        contexte="processus '${nom_process}' (${nb_instances} instances)"
-    else
-        contexte="processus '${nom_process}' (PID ${pid_principal})"
-    fi
-
-    if [[ "${fd_max}" -eq 0 ]]; then
-        echo "UNKNOWN - Impossible de déterminer la limite de FDs pour '${nom_process}'"
+    if [[ "${illisibles}" -gt 0 ]] && [[ "${ratio}" -lt "${CRIT}" ]]; then
+        echo "UNKNOWN - Descripteurs de ${illisibles}/${nb_instances} instance(s) de '${nom_process}' illisibles : exécuter la sonde en root (sudo)"
         exit $UNKNOWN
     fi
-
-    ratio=$(( fd_open * 100 / fd_max ))
+    if [[ "${ratio}" -lt 0 ]]; then
+        echo "UNKNOWN - Processus '${nom_process}' arrêté pendant la mesure"
+        exit $UNKNOWN
+    fi
+    contexte="processus '${nom_process}' (PID ${pid_principal}"
+    [[ "${nb_instances}" -gt 1 ]] && contexte+=", le plus chargé de ${nb_instances} instances"
+    contexte+=")"
     perfdata="'fd_usage_pct'=${ratio}%;${WARN};${CRIT} 'fd_open'=${fd_open} 'fd_max'=${fd_max}"
 
 elif [[ -n "${pid}" ]]; then
@@ -155,8 +147,11 @@ elif [[ -n "${pid}" ]]; then
     fi
 
     nom_process=$(cat "/proc/${pid}/comm" 2>/dev/null || echo "inconnu")
-    fd_open=$(timeout "${TIMEOUT}" ls -1 "/proc/${pid}/fd/" 2>/dev/null | wc -l) || true
-    fd_open=${fd_open:-0}
+    if ! fds=$(timeout "${TIMEOUT}" ls -1 "/proc/${pid}/fd/" 2>/dev/null); then
+        echo "UNKNOWN - Descripteurs du PID ${pid} illisibles : exécuter la sonde en root (sudo)"
+        exit $UNKNOWN
+    fi
+    fd_open=$(grep -c . <<< "${fds}")
 
     fd_max=$(awk '/Max open files/ {print $4; exit}' "/proc/${pid}/limits" 2>/dev/null) || true
     if [[ "${fd_max}" == "unlimited" || -z "${fd_max}" ]]; then

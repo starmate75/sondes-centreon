@@ -6,8 +6,8 @@
 # Nom         : check_ceph.sh
 # Description : Supervise un cluster Ceph : santé globale, OSD hors service,
 #               groupes de placement dégradés et occupation des pools
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_ceph.sh -m <sante|osd|pg|occupation> [-C <conf>] [-k <cle>]
 #               [-i <identifiant>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -87,7 +87,7 @@ case "$mode" in
     sante)
         sortie=$(interroger status); verifier "$sortie" $?
         etat=$(echo "$sortie" | jq -r '.health.status // "INCONNU"')
-        messages=$(echo "$sortie" | jq -r '[.health.checks | to_entries[]? | .key + ": " + (.value.summary.message // "")] | join(" ; ")' 2>/dev/null | cut -c1-160)
+        messages=$(echo "$sortie" | jq -r '[.health.checks | to_entries[]? | .key + ": " + (.value.summary.message // "")] | join(" / ")' 2>/dev/null | cut -c1-160)
         osd_actifs=$(echo "$sortie" | jq -r '.osdmap.num_up_osds // .osdmap.osdmap.num_up_osds // 0')
         osd_total=$(echo "$sortie" | jq -r '.osdmap.num_osds // .osdmap.osdmap.num_osds // 0')
         perfdata="'osd_actifs'=${osd_actifs};;;0;${osd_total} 'osd_total'=${osd_total};;;0"
@@ -105,6 +105,7 @@ case "$mode" in
         [[ -z "$seuil_critical" ]] && seuil_critical=2
         sortie=$(interroger osd tree); verifier "$sortie" $?
         total=$(echo "$sortie" | jq -r '[.nodes[]? | select(.type == "osd")] | length')
+        [[ "${total:-0}" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun OSD retourné par le cluster"; exit $UNKNOWN; }
         hors_service=$(echo "$sortie" | jq -r '[.nodes[]? | select(.type == "osd" and .status != "up")] | length')
         noms=$(echo "$sortie" | jq -r '[.nodes[]? | select(.type == "osd" and .status != "up") | .name] | join(" ")' | cut -c1-140)
 
@@ -124,6 +125,7 @@ case "$mode" in
         sortie=$(interroger pg stat); verifier "$sortie" $?
         total=$(echo "$sortie" | jq -r '.num_pgs // 0')
         # Tout ce qui n'est pas active+clean mérite attention
+        [[ "${total:-0}" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun PG retourné par le cluster"; exit $UNKNOWN; }
         degrades=$(echo "$sortie" | jq -r '[.num_pg_by_state[]? | select(.name | test("degraded|undersized|incomplete|stale|inconsistent|down")) | .num] | add // 0')
         etats=$(echo "$sortie" | jq -r '[.num_pg_by_state[]? | .name + ":" + (.num|tostring)] | join(" ")' | cut -c1-140)
 

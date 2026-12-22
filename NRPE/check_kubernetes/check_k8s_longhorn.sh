@@ -7,8 +7,8 @@
 # Description : Surveille le stockage répliqué Longhorn d'un cluster Kubernetes :
 #               volumes dégradés ou en panne, nœuds et disques de stockage
 #               indisponibles, espace disque et capacité planifiable
-# Date        : 2026-10-18
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_k8s_longhorn.sh -m <volumes|noeuds|espace|planification>
 #               [-n <namespace>] [-k <kubeconfig>] [-C <contexte>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -163,7 +163,7 @@ case "$mode" in
             | [ .metadata.name,
                 ([.status.conditions[]? | select(.type == "Ready") | .status] | first // "Unknown"),
                 ([.status.conditions[]? | select(.type == "Schedulable") | .status] | first // "Unknown"),
-                (.spec.allowScheduling // true | tostring),
+                (if .spec.allowScheduling == false then "false" else "true" end),
                 ([.status.diskStatus // {} | to_entries[]
                   | select([.value.conditions[]? | select(.status != "True")] | length > 0) | .key] | join(",")) ]
             | join($sep)')

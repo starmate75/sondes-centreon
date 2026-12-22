@@ -7,8 +7,8 @@
 # Description : Envoie un message par SMTP puis vérifie sa réception en IMAP, et
 #               mesure le temps de bout en bout. Répond à « le courrier passe-t-il
 #               vraiment ? », là où un contrôle de port ne dit rien de la chaîne
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_mail_bout_en_bout.sh -S <smtp> -I <imap> -f <expediteur>
 #               -d <destinataire> -u <utilisateur> -p <motdepasse>
 #               [-P <port_smtp>] [-Q <port_imap>] [-a <attente>] [-w <warn>]
@@ -29,11 +29,11 @@ utilisateur=""
 motdepasse=""
 port_smtp=587
 port_imap=993
-attente_max=60
-seuil_warning=30
-seuil_critical=60
+attente_max=40
+seuil_warning=20
+seuil_critical=40
 libelle="Chaîne de messagerie"
-delai=120
+delai=15
 
 afficher_aide() {
     cat <<AIDE
@@ -47,11 +47,11 @@ Usage: $(basename "$0") -S <smtp> -I <imap> -f <expediteur> -d <destinataire> -u
   -p  Mot de passe (obligatoire)
   -P  Port SMTP (défaut 587, STARTTLS)
   -Q  Port IMAP (défaut 993, TLS)
-  -a  Attente maximale de réception, en secondes (défaut 60)
-  -w  Seuil warning sur le délai d'acheminement (défaut 30)
-  -c  Seuil critical (défaut 60)
+  -a  Attente maximale de réception, en secondes (défaut 40)
+  -w  Seuil warning sur le délai d'acheminement (défaut 20)
+  -c  Seuil critical (défaut 40)
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum global, en secondes (défaut 120)
+  -t  Délai maximum de l'envoi SMTP, en secondes (défaut 15)
 
 Le message porte un identifiant unique pour être retrouvé sans ambiguïté, et
 il est supprimé de la boîte après vérification.
@@ -114,7 +114,7 @@ trouve=0
 identifiant_message=""
 while [[ $(( $(date +%s) - debut )) -lt "$attente_max" ]]; do
     sleep 5
-    recherche=$(timeout 30 curl -s -S --max-time 30 \
+    recherche=$(timeout 8 curl -s -S --max-time 8 \
         --url "imaps://${serveur_imap}:${port_imap}/INBOX" \
         --user "${utilisateur}:${motdepasse}" \
         --request "SEARCH HEADER Subject ${identifiant}" 2>/dev/null)
@@ -134,11 +134,11 @@ if [[ "$trouve" -eq 0 ]]; then
 fi
 
 # Nettoyage : le message de contrôle ne doit pas s'accumuler dans la boîte
-timeout 30 curl -s --max-time 30 \
+timeout 5 curl -s --max-time 5 \
     --url "imaps://${serveur_imap}:${port_imap}/INBOX" \
     --user "${utilisateur}:${motdepasse}" \
     --request "STORE ${identifiant_message} +Flags \\Deleted" >/dev/null 2>&1
-timeout 30 curl -s --max-time 30 \
+timeout 5 curl -s --max-time 5 \
     --url "imaps://${serveur_imap}:${port_imap}/INBOX" \
     --user "${utilisateur}:${motdepasse}" --request "EXPUNGE" >/dev/null 2>&1
 

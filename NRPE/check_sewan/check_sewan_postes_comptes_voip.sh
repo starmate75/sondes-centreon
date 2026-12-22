@@ -14,8 +14,8 @@
 #               l'inventaire direct demande des dizaines de requêtes paginées et
 #               risque le timeout du moteur — et bascule sur l'API sinon, ce qui
 #               la rend autonome sur un petit parc.
-# Date        : 2026-08-31
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_sewan_postes_comptes_voip.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-d <rep>] [-A] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -177,7 +177,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(printf '%s' "$corps" | curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(printf '%s' "$corps" | curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data-binary @- \
@@ -313,13 +318,13 @@ while IFS=$'\x1f' read -r type login site statut actif softphone nb_appareils nb
 
     if [[ "$nb_erreurs" =~ ^[0-9]+$ ]] && (( nb_erreurs > 0 )); then
         (( nb_en_erreur++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${login}@${site} erreur:${messages}; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${login}@${site} erreur:${messages} / "; (( nb_aff++ )); }
         continue
     fi
     # Un softphone n'a pas de matériel déclaré : l'absence d'appareil n'y est pas une anomalie
     if [[ "$softphone" != "1" ]] && [[ "$nb_appareils" =~ ^[0-9]+$ ]] && (( nb_appareils == 0 )); then
         (( nb_sans_appareil++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${login}@${site} sans appareil; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${login}@${site} sans appareil / "; (( nb_aff++ )); }
     fi
 done <<< "$comptes"
 
@@ -329,15 +334,15 @@ if (( nb_total == 0 )); then
 fi
 
 nb_anomalies=$(( nb_en_erreur + nb_sans_appareil ))
-(( nb_anomalies > nb_aff )) && detail+="(+$(( nb_anomalies - nb_aff )) autres) "
+(( nb_anomalies > nb_aff )) && detail+="(+$(( nb_anomalies - nb_aff )) autres) / "
 
 perf="'comptes_total'=${nb_total};;;0 'actifs'=${nb_actifs};;;0 'inactifs'=${nb_inactifs};;;0 'softphones'=${nb_softphones};;;0 'sans_appareil'=${nb_sans_appareil};;;0 'en_erreur'=${nb_en_erreur};;;0"
 
 if (( nb_anomalies >= seuil_critical )); then
-    echo "CRITICAL - ${nb_anomalies} compte(s) VoIP en anomalie sur ${nb_actifs} actifs (${nb_en_erreur} en erreur, ${nb_sans_appareil} sans appareil) -> ${detail}| ${perf}"
+    echo "CRITICAL - ${nb_anomalies} compte(s) VoIP en anomalie sur ${nb_actifs} actifs (${nb_en_erreur} en erreur, ${nb_sans_appareil} sans appareil) -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( nb_anomalies >= seuil_warning )); then
-    echo "WARNING - ${nb_anomalies} compte(s) VoIP en anomalie sur ${nb_actifs} actifs (${nb_en_erreur} en erreur, ${nb_sans_appareil} sans appareil) -> ${detail}| ${perf}"
+    echo "WARNING - ${nb_anomalies} compte(s) VoIP en anomalie sur ${nb_actifs} actifs (${nb_en_erreur} en erreur, ${nb_sans_appareil} sans appareil) -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 else
     echo "OK - ${nb_actifs} compte(s) VoIP actif(s) sur ${nb_total} (${nb_softphones} softphone(s), ${nb_inactifs} désactivé(s)) [${source_donnees}] | ${perf}"

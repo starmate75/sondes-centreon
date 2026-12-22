@@ -10,7 +10,7 @@
 #               redémarrera pas après la prochaine mise à jour de QEMU, ou
 #               plus jamais
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_qemu_machine_type.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-v <versions>] [-t <délai>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -187,8 +187,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 # Types de machine connus, par architecture : « arch type obsolète(0|1) »,
@@ -214,7 +224,7 @@ choisir_domaines tous
 vs actifs list --name
 nb_obsoletes=0; nb_absents=0; retard_pire=0
 for dom in "${domaines[@]}"; do
-    vs_doux xml dumpxml --inactive "$dom" || continue
+    vs_doux xml dumpxml --inactive "$dom" || { illisible "$dom" "$xml"; continue; }
     arch=$(attribut_xml "$xml" type arch)
     machine=$(attribut_xml "$xml" type machine)
     [[ -z "$machine" ]] && continue

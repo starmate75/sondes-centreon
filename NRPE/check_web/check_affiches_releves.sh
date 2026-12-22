@@ -12,8 +12,8 @@
 #               longtemps (DYMO éteinte, rouleau vide). Les relevés tournent depuis
 #               le 21/12/2026 dans le conteneur affiches-taches du NAS, toujours
 #               allumé (auparavant sur poste-admin, éteint la nuit).
-# Date        : 2026-12-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_affiches_releves.sh [-U <url>] [-P <h1-h2>] [-M <minute>]
 #                 [-w <min>] [-c <min>] [-W <min>] [-C <min>] [-F <min>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -135,7 +135,7 @@ fi
 
 case $code in
     "$OK") echo "OK - Relevés à jour (arrivages $(date -d "$arrivages" '+%H:%M' 2>/dev/null), étiquettes $(date -d "$etiquettes" '+%H:%M' 2>/dev/null), ${file} en file) | ${perf}" ;;
-    "$WARNING") echo "WARNING - $(IFS=';'; echo "${messages[*]}" | sed 's/;/ ; /g') | ${perf}" ;;
-    *) echo "CRITICAL - $(IFS=';'; echo "${messages[*]}" | sed 's/;/ ; /g') | ${perf}" ;;
+    "$WARNING") echo "WARNING - $(IFS=';'; echo "${messages[*]}" | sed 's|;| / |g') | ${perf}" ;;
+    *) echo "CRITICAL - $(IFS=';'; echo "${messages[*]}" | sed 's|;| / |g') | ${perf}" ;;
 esac
 exit $code

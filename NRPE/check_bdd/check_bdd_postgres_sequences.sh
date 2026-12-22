@@ -9,7 +9,7 @@
 #               alimentent (une séquence bigint qui remplit une colonne
 #               integer s'épuise à 2^31)
 # Date        : 2026-12-22
-# Version     : 1.1
+# Version     : 1.2
 # Usage       : ./check_bdd_postgres_sequences.sh <hote> [-p <port>] [-d <base>]
 #               [-b <base_unique>] [-C <credentials>] [-w <%>] [-c <%>]
 #               [-t <timeout>] [-h]
@@ -142,7 +142,11 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
 }
 

@@ -20,8 +20,8 @@
 #               interrogée en direct à chaque contrôle, elle approchait ou dépassait les
 #               60 s au bout desquels le moteur Centreon coupe un check. -L interroge
 #               l'API en direct.
-# Date        : 2026-09-01
-# Version     : 1.8
+# Date        : 2026-12-22
+# Version     : 1.9
 # Usage       : ./check_sewan_organisation_identites.sh [-o <organizationId>] [-C <conf>] [-p <pages>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -195,7 +195,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -355,7 +360,7 @@ while IFS=$'\x1f' read -r id nom courriel type site; do
         (( nb_audites++ ))
         if [[ -z "$courriel" ]]; then
             (( nb_sans_courriel++ ))
-            (( nb_aff < MAX_DETAIL )) && { detail+="${nom:-$id}${site:+@${site}}; "; (( nb_aff++ )); }
+            (( nb_aff < MAX_DETAIL )) && { detail+="${nom:-$id}${site:+@${site}} / "; (( nb_aff++ )); }
         fi
     fi
 done < <(jq -r '
@@ -367,7 +372,7 @@ if (( nb_lus == 0 )); then
     exit $STATE_UNKNOWN
 fi
 
-(( nb_sans_courriel > nb_aff )) && detail+="(+$(( nb_sans_courriel - nb_aff )) autres) "
+(( nb_sans_courriel > nb_aff )) && detail+="(+$(( nb_sans_courriel - nb_aff )) autres) / "
 # USER = compte cree par ligne ou par equipement, RESOURCE = compte de fonction
 # (accueil, routeur 4G), SSO = personne reelle qui se connecte au portail. Chez
 # le client la quasi-totalite sont des comptes techniques, d ou l absence de courriel.
@@ -400,10 +405,10 @@ ventilation="${ventilation%, }"
 perf="'identites'=${nb_lus};;;0 'identites_declarees'=${total_declare};;;0 'auditees'=${nb_audites};;;0 'auditees_sans_courriel'=${nb_sans_courriel};${seuil_warning};${seuil_critical};0 'sans_courriel_tous_types'=${nb_sans_courriel_total};;;0 'sans_site'=${nb_sans_site};;;0${perf_types}"
 
 if (( nb_sans_courriel >= seuil_critical )); then
-    echo "CRITICAL - ${nb_sans_courriel}/${nb_audites} identité(s) ${types_audites} sans adresse de courriel sur ${perimetre} -> ${detail}| ${perf}"
+    echo "CRITICAL - ${nb_sans_courriel}/${nb_audites} identité(s) ${types_audites} sans adresse de courriel sur ${perimetre} -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( nb_sans_courriel >= seuil_warning )); then
-    echo "WARNING - ${nb_sans_courriel}/${nb_audites} identité(s) ${types_audites} sans adresse de courriel sur ${perimetre} -> ${detail}| ${perf}"
+    echo "WARNING - ${nb_sans_courriel}/${nb_audites} identité(s) ${types_audites} sans adresse de courriel sur ${perimetre} -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 fi
 echo "OK - ${nb_lus} identité(s) sur ${perimetre} -> ${ventilation} ; les ${nb_audites} identité(s) ${types_audites} ont toutes une adresse de courriel | ${perf}"

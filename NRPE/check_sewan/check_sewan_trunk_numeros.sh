@@ -9,8 +9,8 @@
 #               de transition du portage. Un numéro qui y stagne ne sonne pas et
 #               personne ne le voit — le trunk, lui, reste vert. Signale aussi les
 #               sites de trunk sortis de l'état ACTIVE.
-# Date        : 2026-09-01
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_sewan_trunk_numeros.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -155,7 +155,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -286,7 +291,7 @@ while IFS=$'\x1f' read -r id statut numero pays; do
     [[ -z "$id" ]] && continue
     if [[ "$statut" == "__SITE__" ]]; then
         (( nb_sites_ko++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${nom_trunk[$id]:-$id} site ${numero}(${pays}); "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${nom_trunk[$id]:-$id} site ${numero}(${pays}) / "; (( nb_aff++ )); }
         continue
     fi
     (( nb_numeros++ ))
@@ -294,7 +299,7 @@ while IFS=$'\x1f' read -r id statut numero pays; do
         (( nb_routes++ ))
     else
         (( nb_transit++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${numero}(${statut}) sur ${nom_trunk[$id]:-$id}; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${numero}(${statut}) sur ${nom_trunk[$id]:-$id} / "; (( nb_aff++ )); }
     fi
 done < <(jq -r '
     .id as $trunk
@@ -312,16 +317,16 @@ if (( nb_numeros == 0 )); then
 fi
 
 anomalies=$(( nb_transit + nb_sites_ko ))
-(( anomalies > nb_aff )) && detail+="(+$(( anomalies - nb_aff )) autres) "
+(( anomalies > nb_aff )) && detail+="(+$(( anomalies - nb_aff )) autres) / "
 
 taux=$(awk -v t="$nb_transit" -v n="$nb_numeros" 'BEGIN { printf "%.1f", (n > 0 ? t * 100 / n : 0) }')
 perf="'numeros_total'=${nb_numeros};;;0 'numeros_routes'=${nb_routes};;;0 'numeros_en_transition'=${nb_transit};${seuil_warning};${seuil_critical};0 'sites_trunk_degrades'=${nb_sites_ko};;;0 'taux_transition'=${taux}%;;;0;100"
 
 if (( anomalies >= seuil_critical )); then
-    echo "CRITICAL - ${anomalies} anomalie(s) de routage sur ${nb_numeros} numéro(s) -> ${detail}| ${perf}"
+    echo "CRITICAL - ${anomalies} anomalie(s) de routage sur ${nb_numeros} numéro(s) -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( anomalies >= seuil_warning )); then
-    echo "WARNING - ${anomalies} anomalie(s) de routage sur ${nb_numeros} numéro(s) -> ${detail}| ${perf}"
+    echo "WARNING - ${anomalies} anomalie(s) de routage sur ${nb_numeros} numéro(s) -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 fi
 echo "OK - ${nb_routes}/${nb_numeros} numéro(s) routé(s) sur ${nb_trunks} trunk(s) actif(s) | ${perf}"

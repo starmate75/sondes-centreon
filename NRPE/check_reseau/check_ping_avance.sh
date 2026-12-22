@@ -5,8 +5,8 @@
 # USAGE       : check_ping_avance.sh -H <host> [-w <warn_ms>] [-c <crit_ms>] [-W <warn_loss%>] [-C <crit_loss%>] [-n <nb_pings>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -94,7 +94,7 @@ if [[ -z "${hote}" ]]; then
 fi
 
 # --- Exécution du ping avec timeout ---
-sortie_ping=$(timeout "${TIMEOUT}" ping -c "${NB_PINGS}" -q "${hote}" 2>&1)
+sortie_ping=$(LC_ALL=C timeout "${TIMEOUT}" ping -c "${NB_PINGS}" -q "${hote}" 2>&1)
 code_retour=$?
 
 # Timeout expiré
@@ -111,7 +111,7 @@ fi
 
 # --- Extraction du taux de perte de paquets ---
 # Ligne exemple : "10 packets transmitted, 10 received, 0% packet loss"
-perte=$(echo "${sortie_ping}" | grep "packet loss" | grep -oE '[0-9]+%' | tr -d '%')
+perte=$(echo "${sortie_ping}" | grep "packet loss" | grep -oE '[0-9.]+%' | tr -d '%')
 if [[ -z "${perte}" ]]; then
     perte=100
 fi
@@ -135,18 +135,12 @@ fi
 
 # --- Calcul du jitter : (max - min) / 2 ---
 # Utilisation de bc pour l'arithmétique flottante
-if command -v bc > /dev/null 2>&1 && [[ -n "${latence_min}" ]] && [[ -n "${latence_max}" ]]; then
-    jitter=$(echo "scale=3; (${latence_max} - ${latence_min}) / 2" | bc 2>/dev/null || echo "0")
-else
-    jitter=0
-fi
+jitter=$(LC_ALL=C awk -v a="${latence_min:-0}" -v b="${latence_max:-0}" 'BEGIN { printf "%.3f", (b - a) / 2 }')
 
 # Valeurs entières pour les comparaisons de seuils
-latence_entiere=$(echo "${latence_moyenne}" | cut -d'.' -f1)
-if [[ -z "${latence_entiere}" ]]; then latence_entiere=0; fi
 
 # --- Construction des perfdata ---
-perfdata="latency=${latence_moyenne}ms;${WARN};${CRIT} jitter=${jitter}ms loss=${perte}%;${PL_WARN};${PL_CRIT}"
+perfdata="'latency'=${latence_moyenne}ms;${WARN};${CRIT} 'jitter'=${jitter}ms 'loss'=${perte}%;${PL_WARN};${PL_CRIT}"
 
 # --- Message de statut ---
 message="Hôte=${hote} Latence=${latence_moyenne}ms Jitter=${jitter}ms Perte=${perte}%"
@@ -155,18 +149,20 @@ message="Hôte=${hote} Latence=${latence_moyenne}ms Jitter=${jitter}ms Perte=${p
 statut=${OK}
 raisons=()
 
-if [[ "${perte}" -ge "${PL_CRIT}" ]]; then
+# Les pertes et latences sont décimales (« 33.3333% »)
+au_moins() { LC_ALL=C awk -v v="$1" -v s="$2" 'BEGIN { exit !(v + 0 >= s + 0) }'; }
+if au_moins "${perte}" "${PL_CRIT}"; then
     statut=${CRITICAL}
     raisons+=("Perte paquets CRITIQUE : ${perte}% >= ${PL_CRIT}%")
-elif [[ "${perte}" -ge "${PL_WARN}" ]]; then
+elif au_moins "${perte}" "${PL_WARN}"; then
     [[ "${statut}" -lt "${WARNING}" ]] && statut=${WARNING}
     raisons+=("Perte paquets WARNING : ${perte}% >= ${PL_WARN}%")
 fi
 
-if [[ "${latence_entiere}" -ge "${CRIT}" ]]; then
+if au_moins "${latence_moyenne}" "${CRIT}"; then
     statut=${CRITICAL}
     raisons+=("Latence CRITIQUE : ${latence_moyenne}ms >= ${CRIT}ms")
-elif [[ "${latence_entiere}" -ge "${WARN}" ]]; then
+elif au_moins "${latence_moyenne}" "${WARN}"; then
     [[ "${statut}" -lt "${WARNING}" ]] && statut=${WARNING}
     raisons+=("Latence WARNING : ${latence_moyenne}ms >= ${WARN}ms")
 fi

@@ -13,8 +13,8 @@
 #               [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.7
-# DATE        : 2026-11-06
+# VERSION     : 1.8
+# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -562,7 +562,7 @@ mode_kodi_erreurs() {
     principales=$(echo "${lignes}" \
         | sed -E 's/^[0-9-]+ [0-9:.]+ T:[0-9]+ +(error|fatal) <[^>]*>: //; s/[0-9]+/N/g' \
         | sort | uniq -c | sort -rn | head -3 \
-        | awk '{n = $1; $1 = ""; sub(/^ /, ""); printf "%s%s (%d)", (NR > 1 ? " ; " : ""), substr($0, 1, 70), n}')
+        | awk '{n = $1; $1 = ""; sub(/^ /, ""); printf "%s%s (%d)", (NR > 1 ? " / " : ""), substr($0, 1, 70), n}')
 
     evaluer "${nb}" "Kodi : ${nb} erreur(s) dont ${nb_fatal} fatale(s) sur ${FENETRE} h : ${principales}" "${perfdata}"
 }
@@ -950,7 +950,7 @@ mode_kodi_addons() {
 # seul le dernier import de chaque élément étant gardé (les mises à niveau
 # remplacent le fichier précédent, qui n'existe plus)
 imports_arr() {
-    local appli="$1" cible="$2" depuis="$3" cle filtre
+    local appli="$1" cible="$2" depuis="$3" cle filtre reponse
     # shellcheck source=/dev/null
     [[ -r "${CREDENTIALS_ARR}" ]] && source "${CREDENTIALS_ARR}"
     if [[ "${appli}" == "radarr" ]]; then
@@ -961,9 +961,10 @@ imports_arr() {
         filtre='group_by(.episodeId) | map(max_by(.date)) | .[] | [.date, .data.importedPath, ((.series.title // "série") + " S" + (.episode.seasonNumber | tostring) + "E" + (.episode.episodeNumber | tostring))] | @tsv'
     fi
     [[ -z "${cle}" ]] && return 1
-    curl -sS -m 20 -H "X-Api-Key: ${cle}" \
-        "http://${cible}/api/v3/history/since?date=${depuis}&eventType=downloadFolderImported&includeMovie=true&includeSeries=true&includeEpisode=true" 2>/dev/null \
-        | jq -r "${filtre}" 2>/dev/null \
+    reponse=$(curl -sS -m 20 -H "X-Api-Key: ${cle}" \
+        "http://${cible}/api/v3/history/since?date=${depuis}&eventType=downloadFolderImported&includeMovie=true&includeSeries=true&includeEpisode=true" 2>/dev/null)
+    jq -e 'type == "array"' <<< "${reponse}" &>/dev/null || return 1
+    jq -r "${filtre}" <<< "${reponse}" 2>/dev/null \
         | while IFS=$'\t' read -r quand fichier libelle; do
               printf '%s\t%s\t%s\n' "$(date -d "${quand}" +%s)" "${fichier##*/}" "${libelle}"
           done
@@ -980,7 +981,7 @@ mode_kodi_bibliotheque() {
     if [[ -w "${ETAT_DIR}" ]]; then dossier="${ETAT_DIR}"; else dossier="/tmp"; fi
     cache="${dossier}/check_androidtv_adb_${HOST}_${base}"
     if [[ ! -s "${cache}" ]] || [[ "$(cat "${cache}.meta" 2>/dev/null)" != "${meta}" ]]; then
-        if ! timeout 120 adb -s "${CIBLE}" pull "${dossier_bases}/${base}" "${cache}.tmp" >/dev/null 2>&1; then
+        if ! timeout 35 adb -s "${CIBLE}" pull "${dossier_bases}/${base}" "${cache}.tmp" >/dev/null 2>&1; then
             rm -f "${cache}.tmp"
             sortir $UNKNOWN "UNKNOWN - Copie de la base Kodi ${base} impossible"
         fi
@@ -1019,11 +1020,11 @@ mode_kodi_bibliotheque() {
     depuis=$(date -u -d "@$(( $(date +%s) - FENETRE * 3600 ))" +%FT%TZ)
     fichiers_kodi=$(requete "select strFilename from files")
     if [[ -n "${RADARR}" ]]; then
-        imports+=$(imports_arr radarr "${RADARR}" "${depuis}") || sortir $UNKNOWN "UNKNOWN - Clé RADARR_KEY absente de ${CREDENTIALS_ARR}"
+        imports+=$(imports_arr radarr "${RADARR}" "${depuis}") || sortir $UNKNOWN "UNKNOWN - Radarr (${RADARR}) sans réponse, ou RADARR_KEY absente ou refusée (${CREDENTIALS_ARR})"
         imports+=$'\n'
     fi
     if [[ -n "${SONARR}" ]]; then
-        imports+=$(imports_arr sonarr "${SONARR}" "${depuis}") || sortir $UNKNOWN "UNKNOWN - Clé SONARR_KEY absente de ${CREDENTIALS_ARR}"
+        imports+=$(imports_arr sonarr "${SONARR}" "${depuis}") || sortir $UNKNOWN "UNKNOWN - Sonarr (${SONARR}) sans réponse, ou SONARR_KEY absente ou refusée (${CREDENTIALS_ARR})"
     fi
     while IFS=$'\t' read -r quand fichier libelle; do
         [[ "${quand}" =~ ^[0-9]+$ ]] || continue
@@ -1076,8 +1077,8 @@ mode_kodi_en_lecture() {
     local texte="« ${titre:-sans titre} »$([[ "${pause}" == "true" ]] && echo " (en pause)") : ${largeur:-?}x${hauteur:-?} ${codec}${ips:+ à ${ips} i/s}, HDR ${hdr:-aucun}, décodage $([[ "${materiel}" == "true" ]] && echo matériel || echo logiciel)${decodeur:+ (${decodeur})}"
     local perfdata="'lecture'=1;;;0;1 'decodage_materiel'=$([[ "${materiel}" == "true" ]] && echo 1 || echo 0);;;0;1"
     local alertes=""
-    [[ "${materiel}" != "true" ]] && alertes+="décodage logiciel (saccades probables) ; "
-    [[ -n "${hdr}" ]] && [[ -z "${hdr_ecran// /}" ]] && alertes+="film HDR sur un écran qui n'annonce aucun HDR (lu en SDR) ; "
+    [[ "${materiel}" != "true" ]] && alertes+="décodage logiciel (saccades probables) / "
+    [[ -n "${hdr}" ]] && [[ -z "${hdr_ecran// /}" ]] && alertes+="film HDR sur un écran qui n'annonce aucun HDR (lu en SDR) / "
     [[ -n "${alertes}" ]] && sortir $WARNING "WARNING - ${alertes}${texte}" "${perfdata}"
     sortir $OK "OK - Lecture ${texte}" "${perfdata}"
 }

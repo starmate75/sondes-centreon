@@ -7,8 +7,8 @@
 # Description : Mesure la qualité d'une liaison entre deux sites depuis l'hôte :
 #               latence, gigue, perte de paquets et note MOS estimée, indicateur
 #               déterminant pour la voix sur IP
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_qualite_liaison.sh -H <destination> [-m <mos|latence|gigue|perte>]
 #               [-n <nb_paquets>] [-i <intervalle>] [-s <taille>] [-I <interface>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -79,7 +79,7 @@ command -v ping >/dev/null 2>&1 || { echo "UNKNOWN - ping introuvable"; exit $UN
 arguments=(-c "$paquets" -i "$intervalle" -s "$taille" -q -W 2)
 [[ -n "$interface" ]] && arguments+=(-I "$interface")
 
-sortie=$(timeout "$delai" ping "${arguments[@]}" "$destination" 2>&1)
+sortie=$(LC_ALL=C timeout "$delai" ping "${arguments[@]}" "$destination" 2>&1)
 code=$?
 if [[ $code -eq 124 ]]; then
     echo "CRITICAL - ${libelle} : mesure interrompue après ${delai}s"

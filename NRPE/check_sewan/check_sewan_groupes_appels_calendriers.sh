@@ -9,8 +9,8 @@
 #               décembre sonnent dans un bureau vide, et rien ne le signale. Un
 #               calendrier dépourvu de plage d'exception pour les fériés produit le
 #               même effet, en plus discret.
-# Date        : 2026-09-01
-# Version     : 1.4
+# Date        : 2026-12-22
+# Version     : 1.5
 # Usage       : ./check_sewan_groupes_appels_calendriers.sh [-o <organizationId>] [-C <conf>] [-l <langue>] [-P <pays>] [-w <n>] [-c <n>] [-J] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -185,7 +185,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -342,13 +347,13 @@ while IFS=$'\x1f' read -r id nb_cal nb_r nb_h nb_exc; do
 
     if (( nb_cal == 0 )); then
         (( nb_sans_calendrier++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} [aucun calendrier]; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} [aucun calendrier] / "; (( nb_aff++ )); }
     elif (( nb_h == 0 )); then
         (( nb_sans_horaire++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} [aucune plage horaire, routage identique 24h/24]; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} [aucune plage horaire, routage identique 24h/24] / "; (( nb_aff++ )); }
     elif (( exiger_feries == 1 && nb_exc == 0 )); then
         (( nb_sans_ferie++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} [horaires définis mais aucune exception jours fériés]; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} [horaires définis mais aucune exception jours fériés] / "; (( nb_aff++ )); }
     fi
 done < <(jq -r '
     [ .id,
@@ -360,15 +365,15 @@ done < <(jq -r '
     | map(if . == null then "" else tostring end) | join("\u001f")' "$resultats" 2>/dev/null)
 
 anomalies=$(( nb_sans_calendrier + nb_sans_horaire + nb_sans_ferie ))
-(( anomalies > nb_aff )) && detail+="(+$(( anomalies - nb_aff )) autres) "
+(( anomalies > nb_aff )) && detail+="(+$(( anomalies - nb_aff )) autres) / "
 
 perf="'groupes'=${nb_examines};;;0 'sans_calendrier'=${nb_sans_calendrier};;;0 'sans_plage_horaire'=${nb_sans_horaire};;;0 'sans_exception_feries'=${nb_sans_ferie};;;0 'regles_calendrier'=${nb_regles};;;0 'plages_horaires'=${nb_horaires};;;0 'jours_feries_connus'=${nb_feries};;;0 'anomalies'=${anomalies};${seuil_warning};${seuil_critical};0"
 libelle="groupe(s) d'appels dont le routage ne varie ni selon l'heure ni les jours fériés"
 
 if (( anomalies >= seuil_critical )); then
-    emettre "$STATE_CRITICAL" "${anomalies}/${nb_examines} ${libelle} -> ${detail}| ${perf}"
+    emettre "$STATE_CRITICAL" "${anomalies}/${nb_examines} ${libelle} -> ${detail% / } | ${perf}"
 elif (( anomalies >= seuil_warning )); then
-    emettre "$STATE_WARNING" "${anomalies}/${nb_examines} ${libelle} -> ${detail}| ${perf}"
+    emettre "$STATE_WARNING" "${anomalies}/${nb_examines} ${libelle} -> ${detail% / } | ${perf}"
 fi
 echo "OK - ${nb_examines} groupe(s) d'appels, ${nb_horaires} plage(s) horaire(s) sur ${nb_regles} règle(s) de calendrier, ${nb_feries} jour(s) férié(s) connu(s) pour ${pays} | ${perf}"
 exit $STATE_OK

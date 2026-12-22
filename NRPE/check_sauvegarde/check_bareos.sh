@@ -7,8 +7,8 @@
 # Description : Supervise un directeur Bareos ou Bacula via bconsole : jobs en
 #               erreur sur une période, âge du dernier job réussi et volumes
 #               en erreur ou saturés
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bareos.sh -m <echecs|dernier|volumes|directeur>
 #               [-j <nom_job>] [-H <heures>] [-w <warn>] [-c <crit>]
 #               [-b <bconsole>] [-C <fichier_conf>] [-l <libelle>] [-t <timeout>] [-h]
@@ -28,7 +28,7 @@ seuil_critical=""
 bconsole="bconsole"
 fichier_conf=""
 libelle=""
-delai=60
+delai=50
 
 afficher_aide() {
     cat <<AIDE
@@ -46,7 +46,7 @@ Usage: $(basename "$0") -m <mode> [options]
   -b  Chemin de bconsole (défaut bconsole dans le PATH)
   -C  Fichier de configuration bconsole
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 60)
+  -t  Délai maximum en secondes (défaut 50)
 AIDE
 }
 
@@ -102,9 +102,13 @@ if [[ "$mode" == "volumes" ]]; then
     [[ $? -ne 0 ]] && { echo "CRITICAL - ${libelle} : directeur injoignable"; exit $CRITICAL; }
 
     # La sortie est un tableau ASCII : les lignes de données commencent par « | <nombre> »
-    en_erreur=$(echo "$sortie" | grep -cE '^\| *[0-9]+ *\|.*\| *Error *\|')
-    pleins=$(echo "$sortie"    | grep -cE '^\| *[0-9]+ *\|.*\| *Full *\|')
-    total=$(echo "$sortie"     | grep -cE '^\| *[0-9]+ *\|')
+    if ! echo "$sortie" | grep -qE '^\| *[0-9,]+ *\|'; then
+        echo "UNKNOWN - ${libelle} : aucun volume listé par le directeur"
+        exit $UNKNOWN
+    fi
+    en_erreur=$(echo "$sortie" | grep -cE '^\| *[0-9,]+ *\|.*\| *Error *\|')
+    pleins=$(echo "$sortie"    | grep -cE '^\| *[0-9,]+ *\|.*\| *Full *\|')
+    total=$(echo "$sortie"     | grep -cE '^\| *[0-9,]+ *\|')
 
     [[ -z "$seuil_warning"  ]] && seuil_warning=1
     [[ -z "$seuil_critical" ]] && seuil_critical=1
@@ -126,15 +130,16 @@ sortie=$(console "$commande")
 [[ $? -ne 0 ]] && { echo "CRITICAL - Bareos : directeur injoignable"; exit $CRITICAL; }
 
 # Colonnes : jobid | name | starttime | type | level | jobfiles | jobbytes | jobstatus
-lignes=$(echo "$sortie" | grep -E '^\| *[0-9]+ *\|')
+lignes=$(echo "$sortie" | grep -E '^\| *[0-9,]+ *\|')
 
 case "$mode" in
     echecs)
         [[ -z "$libelle" ]] && libelle="Jobs Bareos"
         total=$(echo "$lignes" | grep -c .)
         # Statuts terminaux en erreur : E (erreur), f (fatal), A (annulé)
-        echecs=$(echo "$lignes" | awk -F'|' '{ gsub(/ /,"",$(NF-1)); if ($(NF-1) ~ /^[EfA]$/) n++ } END { print n+0 }')
-        noms=$(echo "$lignes" | awk -F'|' '{ statut=$(NF-1); gsub(/ /,"",statut); if (statut ~ /^[EfA]$/) { gsub(/^ +| +$/,"",$3); print $3 } }' | sort -u | paste -sd' ' -)
+        [[ "$total" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun job exécuté sur ${heures}h"; exit $UNKNOWN; }
+        echecs=$(echo "$lignes" | awk -F'|' 'NF > 2 { gsub(/ /,"",$(NF-1)); if ($(NF-1) ~ /^[EfA]$/) n++ } END { print n+0 }')
+        noms=$(echo "$lignes" | awk -F'|' 'NF > 2 { statut=$(NF-1); gsub(/ /,"",statut); if (statut ~ /^[EfA]$/) { gsub(/^ +| +$/,"",$3); print $3 } }' | sort -u | paste -sd' ' -)
 
         [[ -z "$seuil_warning"  ]] && seuil_warning=1
         [[ -z "$seuil_critical" ]] && seuil_critical=1
@@ -152,7 +157,7 @@ case "$mode" in
     dernier)
         [[ -z "$libelle" ]] && libelle="Dernier job Bareos"
         # Statut T = terminé correctement
-        derniere_date=$(echo "$lignes" | awk -F'|' '{ statut=$(NF-1); gsub(/ /,"",statut); if (statut=="T") { gsub(/^ +| +$/,"",$4); print $4 } }' | sort | tail -1)
+        derniere_date=$(echo "$lignes" | awk -F'|' 'NF > 2 { statut=$(NF-1); gsub(/ /,"",statut); if (statut != "T") next; for (i = 2; i < NF; i++) if (match($i, /[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}/)) { print substr($i, RSTART, RLENGTH); break } }' | sort | tail -1)
         if [[ -z "$derniere_date" ]]; then
             echo "CRITICAL - ${libelle} : aucun job réussi sur les ${heures} dernières heures"
             exit $CRITICAL

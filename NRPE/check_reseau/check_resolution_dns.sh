@@ -5,8 +5,8 @@
 # USAGE       : check_resolution_dns.sh -H <fqdn> [-e <ip_attendue>] [-r <resolver>] [-w <warn_ms>] [-c <crit_ms>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -102,7 +102,7 @@ if command -v dig > /dev/null 2>&1; then
     code_retour=$?
 
     # Extraction de la première IP résolue (filtrer les CNAME, ne garder que les IPv4)
-    ip_resolue=$(echo "${sortie_dns}" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
+    ip_resolue=$(echo "${sortie_dns}" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$')
 
 elif command -v nslookup > /dev/null 2>&1; then
     if [[ -n "${resolver}" ]]; then
@@ -113,7 +113,7 @@ elif command -v nslookup > /dev/null 2>&1; then
     code_retour=$?
 
     # Extraction de l'IP depuis la sortie nslookup
-    ip_resolue=$(echo "${sortie_dns}" | grep -A1 "Name:" | grep "Address:" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+    ip_resolue=$(echo "${sortie_dns}" | grep -A9 "Name:" | grep "Address:" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+')
 
 else
     echo "UNKNOWN - Ni 'dig' ni 'nslookup' ne sont disponibles sur ce système"
@@ -138,11 +138,15 @@ if [[ -z "${ip_resolue}" ]]; then
 fi
 
 # --- Construction des perfdata ---
-perfdata="resolution_ms=${duree_ms};${WARN};${CRIT}"
+# Plusieurs adresses possibles, dans un ordre qui change à chaque réponse
+toutes_ip="${ip_resolue}"
+ip_resolue=$(paste -sd',' <<< "${toutes_ip}")
+
+perfdata="'resolution_ms'=${duree_ms};${WARN};${CRIT}"
 
 # --- Vérification de l'IP attendue si spécifiée ---
 if [[ -n "${ip_attendue}" ]]; then
-    if [[ "${ip_resolue}" != "${ip_attendue}" ]]; then
+    if ! grep -qxF "${ip_attendue}" <<< "${toutes_ip}"; then
         echo "CRITICAL - ${fqdn} résolu en ${ip_resolue} mais attendu ${ip_attendue} (${duree_ms}ms) | ${perfdata}"
         exit ${CRITICAL}
     fi

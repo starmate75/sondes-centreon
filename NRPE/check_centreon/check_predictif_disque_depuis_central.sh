@@ -10,8 +10,9 @@
 #               l'historique déjà présent en base
 #               au lieu de constituer un cache local (résultat immédiat).
 #               S'exécute sur le serveur central (accès MariaDB via conf.pm).
-# Date        : 2026-07-19
-# Version     : 1.1# Usage       : ./check_predictif_disque_depuis_central.sh -H <hôte> -S <service> -M <métrique>
+# Date        : 2026-12-22
+# Version     : 1.2
+# Usage       : ./check_predictif_disque_depuis_central.sh -H <hôte> -S <service> -M <métrique>
 #               [-j <jours_histo>] [-w <jours_warning>] [-c <jours_critical>]
 #               [-m <max_en_Go>] [-f <chemin_conf.pm>]
 # Exemple     : ./check_predictif_disque_depuis_central.sh -H Centreon -S Disk-Global \
@@ -88,7 +89,7 @@ printf '[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n' "$bdd_user" "$bdd_pa
 
 # Exécute une requête SQL et renvoie le résultat brut (tabulations)
 requete_sql() {
-    mysql --defaults-extra-file="$fichier_options" -N -B "$bdd_base" -e "$1" 2>/dev/null
+    timeout 25 mariadb --defaults-extra-file="$fichier_options" -N -B "$bdd_base" -e "$1" 2>/dev/null
 }
 
 # --- Résolution de la métrique (id, max connu, unité) ---
@@ -149,7 +150,10 @@ fi
 libelle="${hote}/${service}/${metrique}"
 perfdata="'jours_restants'=${jours_restants};${seuil_warning}:;${seuil_critical}:;0 'croissance_go_jour'=${croissance_go};;;0 'occupation_pct'=${occupation_pct}%;;;0;100 'nb_points'=${nb_points};;;0"
 
-if [[ "$croissance_positive" -eq 0 ]]; then
+if [[ "$(awk "BEGIN {print ($valeur_actuelle >= $valeur_max) ? 1 : 0}")" -eq 1 ]]; then
+    echo "CRITICAL - ${libelle} : maximum déjà atteint (occupation ${occupation_pct}%) | $perfdata"
+    exit $CRITICAL
+elif [[ "$croissance_positive" -eq 0 ]]; then
     echo "OK - ${libelle} : pas de croissance (occupation ${occupation_pct}%, ${nb_points} points sur ${jours_histo}j) | $perfdata"
     exit $OK
 elif [[ "$jours_restants" -le "$seuil_critical" ]]; then

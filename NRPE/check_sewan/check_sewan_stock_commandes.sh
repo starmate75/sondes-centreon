@@ -8,8 +8,8 @@
 #               et commandes immobilisées dans un état de transit au-delà d'un âge
 #               donné. Une commande de postes bloquée en validation ne se voit nulle
 #               part avant que l'arrivant ne se retrouve sans téléphone.
-# Date        : 2026-09-01
-# Version     : 1.4
+# Date        : 2026-12-22
+# Version     : 1.5
 # Usage       : ./check_sewan_stock_commandes.sh [-o <organizationId>] [-C <conf>] [-j <jours>] [-p <pages>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -161,7 +161,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -243,7 +248,7 @@ while IFS=$'\x1f' read -r ref statut date_commande destinataire commentaire; do
             (( nb_livrees++ )); continue ;;
         REJECTED|INVALID)
             (( nb_rejetees++ ))
-            (( nb_aff < MAX_DETAIL )) && { detail+="${ref} ${statut}${commentaire:+ (${commentaire})}; "; (( nb_aff++ )); }
+            (( nb_aff < MAX_DETAIL )) && { detail+="${ref} ${statut}${commentaire:+ (${commentaire})} / "; (( nb_aff++ )); }
             continue ;;
     esac
     (( nb_en_cours++ ))
@@ -252,7 +257,7 @@ while IFS=$'\x1f' read -r ref statut date_commande destinataire commentaire; do
     age_jours=$(( (maintenant - epoch_commande) / 86400 ))
     if (( age_jours >= age_max_jours )); then
         (( nb_bloquees++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${ref} ${statut} depuis ${age_jours}j (${destinataire}); "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${ref} ${statut} depuis ${age_jours}j (${destinataire}) / "; (( nb_aff++ )); }
     fi
 done < <(jq -r '
     [ (.ref // .id // "?"), (.lifecycle.status // "?"), (.lifecycle.orderDate // ""),
@@ -265,15 +270,15 @@ if (( nb_total == 0 )); then
 fi
 
 anomalies=$(( nb_rejetees + nb_bloquees ))
-(( anomalies > nb_aff )) && detail+="(+$(( anomalies - nb_aff )) autres) "
+(( anomalies > nb_aff )) && detail+="(+$(( anomalies - nb_aff )) autres) / "
 
 perf="'commandes'=${nb_total};;;0 'livrees'=${nb_livrees};;;0 'rejetees'=${nb_rejetees};;;0 'bloquees'=${nb_bloquees};${seuil_warning};${seuil_critical};0 'en_cours'=${nb_en_cours};;;0"
 
 if (( anomalies >= seuil_critical )); then
-    echo "CRITICAL - ${anomalies} commande(s) en échec ou immobilisée(s) au-delà de ${age_max_jours}j sur ${nb_total} -> ${detail}| ${perf}"
+    echo "CRITICAL - ${anomalies} commande(s) en échec ou immobilisée(s) au-delà de ${age_max_jours}j sur ${nb_total} -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( anomalies >= seuil_warning )); then
-    echo "WARNING - ${anomalies} commande(s) en échec ou immobilisée(s) au-delà de ${age_max_jours}j sur ${nb_total} -> ${detail}| ${perf}"
+    echo "WARNING - ${anomalies} commande(s) en échec ou immobilisée(s) au-delà de ${age_max_jours}j sur ${nb_total} -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 fi
 echo "OK - ${nb_total} commande(s) dont ${nb_livrees} livrée(s) et ${nb_en_cours} en cours, aucune immobilisée au-delà de ${age_max_jours}j | ${perf}"

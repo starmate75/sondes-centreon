@@ -13,8 +13,8 @@
 #               CRITICAL si le retrait est motivé par une faille de sécurité.
 #               Les extensions absentes de wordpress.org (payantes, maison)
 #               sont ignorées.
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_wordpress_maj.sh [-f <fichier_conf>] [-c <nb>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -120,9 +120,12 @@ fi
 
 # ── Extensions (identifiant wordpress.org = dossier de l'extension) ──────
 nb_extensions=0
+non_verifiees=""
 while IFS=$'\x1f' read -r slug nom version; do
     [[ -z "$slug" ]] && continue
     (( nb_extensions++ ))
+    # Centreon coupe la sonde à 60 s : au-delà de 45 s, le reste est signalé non vérifié
+    (( SECONDS > 45 )) && { non_verifiees+="${slug} "; continue; }
     info=$(curl -s --max-time "$timeout_http" "${API_WPORG}/plugins/info/1.2/?action=plugin_information&request%5Bslug%5D=${slug}&request%5Bfields%5D%5Bsections%5D=0" 2>/dev/null)
     IFS=$'\x1f' read -r derniere fermee raison <<< "$(jq -r '[ (.version // ""), ((.closed == true or .error == "closed") | tostring), (.reason // "") ] | join("\u001f")' <<< "$info" 2>/dev/null)"
     if [[ "$fermee" == "true" ]]; then
@@ -134,12 +137,16 @@ while IFS=$'\x1f' read -r slug nom version; do
     elif [[ -n "$derniere" ]] && plus_recente "$version" "$derniere"; then
         (( nb_maj++ ))
         signaler 1 "${nom} ${version} → ${derniere}"
+    elif ! jq -e 'type == "object"' <<< "$info" >/dev/null 2>&1; then
+        # Une extension hors catalogue rend un objet « Plugin not found. » ; ici, aucune réponse
+        non_verifiees+="${slug} "
     fi
 done < <(jq -r '.[] | [ (.plugin | split("/")[0]), .name, .version ] | join("\u001f")' <<< "$json_extensions")
 
 # ── Thèmes ─────────────────────────────────────────────────────────────────
 while IFS=$'\x1f' read -r slug version; do
     [[ -z "$slug" ]] && continue
+    (( SECONDS > 50 )) && { non_verifiees+="${slug} "; continue; }
     derniere=$(curl -s --max-time "$timeout_http" "${API_WPORG}/themes/info/1.2/?action=theme_information&request%5Bslug%5D=${slug}" 2>/dev/null | jq -r '.version // empty' 2>/dev/null)
     if [[ -n "$derniere" ]] && plus_recente "$version" "$derniere"; then
         (( nb_maj++ ))
@@ -147,6 +154,11 @@ while IFS=$'\x1f' read -r slug version; do
     fi
 done < <(jq -r '.[] | [ .stylesheet, .version ] | join("\u001f")' <<< "$json_themes")
 
+if (( etat_final == OK )) && [[ -z "$version_coeur" || -n "$non_verifiees" ]]; then
+    [[ -z "$version_coeur" ]] && non_verifiees+="WordPress (version non publiée par ${WP_URL%/}/feed/) "
+    echo "UNKNOWN - ${WP_URL} : version(s) non vérifiée(s) : $(cut -c1-200 <<< "${non_verifiees% }")"
+    exit $UNKNOWN
+fi
 (( seuil_critique > 0 && nb_maj >= seuil_critique )) && etat_final=$CRITICAL
 perfdata="'mises_a_jour'=${nb_maj};1;${seuil_critique};0 'extensions'=${nb_extensions};;;0"
 

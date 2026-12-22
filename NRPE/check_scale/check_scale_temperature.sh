@@ -11,8 +11,8 @@
 #               condition.slot.X.temperature*) — contrairement au champ
 #               "isOK", qui n'indique que la validité du polling interne et
 #               non l'état du défaut.
-# Date        : 2026-07-24
-# Version     : 2.3
+# Date        : 2026-12-22
+# Version     : 2.4
 # Usage       : ./check_scale_temperature.sh -H <ip_noeud> [-t <timeout>]
 # =============================================================================
 # NOTE IMPORTANTE : l'API /rest/v1/Condition renvoie l'état de TOUT le
@@ -214,7 +214,7 @@ if echo "$resultat" | grep -q "^CRITICAL|"; then
     code_final=$STATE_CRITICAL
 fi
 
-liste_defauts=$(echo "$resultat" | awk -F'|' '{print $2 " - " $3 ": " $4}' | paste -sd ';' -)
+liste_defauts=$(echo "$resultat" | awk -F'|' '{print $2 " - " $3 ": " $4}' | paste -sd $'\x1f' - | sed 's/\x1f/ \/ /g')
 
 echo "${etat_final} - Température matérielle en défaut : ${liste_defauts}"
 exit $code_final

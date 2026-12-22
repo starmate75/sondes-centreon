@@ -7,8 +7,8 @@
 # Description : Supervise un dépôt BorgBackup : âge de la dernière archive,
 #               nombre d'archives, taux de déduplication et verrou résiduel
 #               laissé par une sauvegarde interrompue
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_borg.sh -r <depot> -m <age|nombre|taille|verrou>
 #               [-P <fichier_motdepasse>] [-w <warn>] [-c <crit>] [-f <regex>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -27,7 +27,7 @@ seuil_warning=""
 seuil_critical=""
 filtre=""
 libelle=""
-delai=120
+delai=50
 
 afficher_aide() {
     cat <<AIDE
@@ -44,7 +44,7 @@ Usage: $(basename "$0") -r <depot> -m <mode> [options]
   -c  Seuil critical
   -f  Ne considérer que les archives dont le nom correspond à cette regex
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 120)
+  -t  Délai maximum en secondes (défaut 50)
 AIDE
 }
 
@@ -96,15 +96,18 @@ if [[ "$mode" == "verrou" ]]; then
         echo "CRITICAL - ${libelle} : verrou résiduel, les sauvegardes suivantes échoueront (borg break-lock) | 'verrou'=1;;;0;1"
         exit $CRITICAL
     fi
-    echo "CRITICAL - ${libelle} : dépôt inaccessible ($(echo "$sortie" | head -1 | cut -c1-120))"
+    echo "CRITICAL - ${libelle} : dépôt inaccessible ($(echo "$sortie" | grep -vi '^warning' | head -1 | cut -c1-120))"
     exit $CRITICAL
 fi
 
 if [[ "$mode" == "taille" ]]; then
     [[ -z "$libelle" ]] && libelle="Volume Borg"
     sortie=$(timeout "$delai" borg info --json "$depot" 2>&1)
-    if [[ $? -ne 0 ]] || ! echo "$sortie" | jq -e . >/dev/null 2>&1; then
-        echo "CRITICAL - ${libelle} : dépôt inaccessible ($(echo "$sortie" | head -1 | cut -c1-120))"
+    code=$?
+    # Les avertissements de borg précèdent le JSON
+    [[ $code -le 1 ]] && sortie=$(sed -n '/^{/,$p' <<< "$sortie")
+    if [[ $code -gt 1 ]] || ! echo "$sortie" | jq -e . >/dev/null 2>&1; then
+        echo "CRITICAL - ${libelle} : dépôt inaccessible ($(echo "$sortie" | grep -vi '^warning' | head -1 | cut -c1-120))"
         exit $CRITICAL
     fi
     unique=$(echo "$sortie" | jq -r '.cache.stats.unique_csize // 0')
@@ -127,8 +130,9 @@ code=$?
 if [[ $code -eq 124 ]]; then
     echo "CRITICAL - Borg : délai de ${delai}s dépassé sur ${depot}"; exit $CRITICAL
 fi
-if [[ $code -ne 0 ]] || ! echo "$sortie" | jq -e . >/dev/null 2>&1; then
-    echo "CRITICAL - Borg : dépôt inaccessible ($(echo "$sortie" | head -1 | cut -c1-120))"
+[[ $code -le 1 ]] && sortie=$(sed -n '/^{/,$p' <<< "$sortie")
+if [[ $code -gt 1 ]] || ! echo "$sortie" | jq -e . >/dev/null 2>&1; then
+    echo "CRITICAL - Borg : dépôt inaccessible ($(echo "$sortie" | grep -vi '^warning' | head -1 | cut -c1-120))"
     exit $CRITICAL
 fi
 

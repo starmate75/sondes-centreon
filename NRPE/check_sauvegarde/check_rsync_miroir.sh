@@ -7,8 +7,8 @@
 # Description : Mesure l'écart entre une source et sa copie miroir avec un rsync
 #               à blanc : fichiers à transférer, fichiers à supprimer et volume
 #               concerné. Ne modifie jamais la destination
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_rsync_miroir.sh -s <source> -d <destination>
 #               [-w <warn>] [-c <crit>] [-e <exclusion>] [-D] [-o <options>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -28,7 +28,7 @@ exclusions=()
 comparer_suppressions=0
 options_supplementaires=""
 libelle=""
-delai=120
+delai=50
 
 afficher_aide() {
     cat <<AIDE
@@ -42,7 +42,7 @@ Usage: $(basename "$0") -s <source> -d <destination> [options]
   -D  Compter aussi les fichiers à supprimer côté destination (--delete)
   -o  Options rsync supplémentaires, ex: '-z --bwlimit=5000'
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 120)
+  -t  Délai maximum en secondes (défaut 50)
 
 La comparaison est faite à blanc (--dry-run) : la destination n'est jamais modifiée.
 AIDE
@@ -84,13 +84,14 @@ if [[ $code -eq 124 ]]; then
     echo "CRITICAL - ${libelle} : comparaison interrompue après ${delai}s"
     exit $CRITICAL
 fi
-if [[ $code -ne 0 ]]; then
+# 24 : fichiers disparus pendant le parcours, la comparaison reste valable
+if [[ $code -ne 0 && $code -ne 24 ]]; then
     echo "CRITICAL - ${libelle} : rsync en échec ($(echo "$sortie" | grep -iE 'error|refused|denied' | head -1 | cut -c1-120))"
     exit $CRITICAL
 fi
 
 # rsync termine les répertoires par « / » dans %n : on ne compte que les fichiers
-a_envoyer=$(echo "$sortie" | grep -E '^send ' | grep -cvE '/$')
+a_envoyer=$(echo "$sortie" | grep -E '^(send|recv) ' | grep -cvE '/$')
 a_supprimer=$(echo "$sortie" | grep -E '^del\.' | grep -cvE '/$')
 ecart=$((a_envoyer + a_supprimer))
 
@@ -101,7 +102,7 @@ perfdata="'ecart'=${ecart};${seuil_warning};${seuil_critical};0 'a_transferer'=$
 
 detail=""
 if [[ $ecart -gt 0 ]]; then
-    premier=$(echo "$sortie" | grep -E '^(send|del\.)' | grep -vE '/$' | head -1 | cut -c1-100)
+    premier=$(echo "$sortie" | grep -E '^(send|recv|del\.)' | grep -vE '/$' | head -1 | cut -c1-100)
     detail=" - ex: ${premier}"
 fi
 

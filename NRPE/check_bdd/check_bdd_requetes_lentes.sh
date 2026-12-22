@@ -7,8 +7,8 @@
 # Description : Détecte ce qui bloque une base MySQL/MariaDB ou PostgreSQL :
 #               requêtes anormalement longues, transactions ouvertes sans fin et
 #               sessions en attente d'un verrou
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_requetes_lentes.sh -m <mysql|postgres> -M <requetes|verrous|transactions>
 #               [-H <hote>] [-P <port>] [-u <utilisateur>] [-p <motdepasse>]
 #               [-S <socket>] [-D <defaults_file>] [-d <base>] [-s <secondes>]
@@ -107,26 +107,38 @@ case "$moteur" in
 
         case "$mode" in
             requetes)
-                requete="SELECT COUNT(*), IFNULL(MAX(TIME),0), IFNULL(GROUP_CONCAT(CONCAT(USER,'@',SUBSTRING_INDEX(HOST,':',1),':',TIME,'s') ORDER BY TIME DESC SEPARATOR ' | '),'')
+                # La première instruction échoue sans le droit PROCESS, qui sinon ne montrerait que nos propres requêtes
+                requete="SELECT COUNT(*) INTO @lisible FROM information_schema.INNODB_TRX;
+                        SELECT COUNT(*), IFNULL(MAX(TIME),0), IFNULL(GROUP_CONCAT(CONCAT(USER,'@',SUBSTRING_INDEX(HOST,':',1),':',TIME,'s') ORDER BY TIME DESC SEPARATOR ' / '),'')
                           FROM information_schema.PROCESSLIST
-                         WHERE COMMAND NOT IN ('Sleep','Daemon','Binlog Dump')
+                         WHERE COMMAND NOT IN ('Sleep','Daemon') AND COMMAND NOT LIKE 'Binlog Dump%'
+                           AND USER NOT IN ('system user','event_scheduler')
                            AND TIME >= ${duree_mini} AND ID != CONNECTION_ID();"
                 ;;
             transactions)
-                requete="SELECT COUNT(*), IFNULL(MAX(TIMESTAMPDIFF(SECOND, trx_started, NOW())),0), IFNULL(GROUP_CONCAT(CONCAT(trx_mysql_thread_id,':',TIMESTAMPDIFF(SECOND, trx_started, NOW()),'s') SEPARATOR ' | '),'')
+                requete="SELECT COUNT(*), IFNULL(MAX(TIMESTAMPDIFF(SECOND, trx_started, NOW())),0), IFNULL(GROUP_CONCAT(CONCAT(trx_mysql_thread_id,':',TIMESTAMPDIFF(SECOND, trx_started, NOW()),'s') SEPARATOR ' / '),'')
                           FROM information_schema.INNODB_TRX
                          WHERE TIMESTAMPDIFF(SECOND, trx_started, NOW()) >= ${duree_mini};"
                 ;;
             verrous)
-                requete="SELECT COUNT(*), IFNULL(MAX(TIME),0), IFNULL(GROUP_CONCAT(CONCAT(ID,':',TIME,'s') SEPARATOR ' | '),'')
-                          FROM information_schema.PROCESSLIST
-                         WHERE STATE LIKE '%lock%' AND COMMAND NOT IN ('Sleep','Daemon');"
+                # Verrous de métadonnées dans PROCESSLIST, verrous de ligne dans INNODB_TRX seulement
+                requete="SELECT COUNT(*), IFNULL(MAX(duree),0), IFNULL(GROUP_CONCAT(CONCAT(id,':',duree,'s') SEPARATOR ' / '),'')
+                          FROM (SELECT id, MAX(duree) AS duree FROM (
+                                SELECT ID AS id, TIME AS duree FROM information_schema.PROCESSLIST
+                                 WHERE STATE LIKE '%lock%' AND COMMAND NOT IN ('Sleep','Daemon') AND USER <> 'system user'
+                                UNION ALL
+                                SELECT trx_mysql_thread_id, TIMESTAMPDIFF(SECOND, trx_wait_started, NOW())
+                                  FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT') attentes
+                                GROUP BY id) sessions;"
                 ;;
         esac
 
         sortie=$(timeout "$delai" "$client" "${arguments[@]}" -e "$requete" 2>&1)
         code=$?
         [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
+        if [[ $code -ne 0 && "$sortie" == *"PROCESS"* ]]; then
+            echo "UNKNOWN - ${libelle} : le compte n'a pas le droit PROCESS, les autres sessions lui sont cachées"; exit $UNKNOWN
+        fi
         [[ $code -ne 0 ]] && { echo "CRITICAL - ${libelle} : connexion impossible ($(echo "$sortie" | head -1 | cut -c1-120))"; exit $CRITICAL; }
 
         IFS=$'\t' read -r nombre duree_max detail <<< "$(echo "$sortie" | head -1)"
@@ -146,21 +158,21 @@ case "$moteur" in
         case "$mode" in
             requetes)
                 requete="SELECT COUNT(*), COALESCE(MAX(EXTRACT(EPOCH FROM (now()-query_start)))::int,0),
-                                COALESCE(string_agg(usename||'@'||datname||':'||EXTRACT(EPOCH FROM (now()-query_start))::int||'s', ' | '),'')
+                                COALESCE(string_agg(usename||'@'||datname||':'||EXTRACT(EPOCH FROM (now()-query_start))::int||'s', ' / '),'')
                            FROM pg_stat_activity
                           WHERE state='active' AND pid != pg_backend_pid()
                             AND EXTRACT(EPOCH FROM (now()-query_start)) >= ${duree_mini};"
                 ;;
             transactions)
                 requete="SELECT COUNT(*), COALESCE(MAX(EXTRACT(EPOCH FROM (now()-xact_start)))::int,0),
-                                COALESCE(string_agg(usename||':'||EXTRACT(EPOCH FROM (now()-xact_start))::int||'s', ' | '),'')
+                                COALESCE(string_agg(usename||':'||EXTRACT(EPOCH FROM (now()-xact_start))::int||'s', ' / '),'')
                            FROM pg_stat_activity
                           WHERE xact_start IS NOT NULL AND pid != pg_backend_pid()
                             AND EXTRACT(EPOCH FROM (now()-xact_start)) >= ${duree_mini};"
                 ;;
             verrous)
                 requete="SELECT COUNT(*), COALESCE(MAX(EXTRACT(EPOCH FROM (now()-query_start)))::int,0),
-                                COALESCE(string_agg(usename||':'||EXTRACT(EPOCH FROM (now()-query_start))::int||'s', ' | '),'')
+                                COALESCE(string_agg(usename||':'||EXTRACT(EPOCH FROM (now()-query_start))::int||'s', ' / '),'')
                            FROM pg_stat_activity
                           WHERE wait_event_type='Lock' AND pid != pg_backend_pid();"
                 ;;
@@ -170,6 +182,10 @@ case "$moteur" in
         code=$?
         [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
         [[ $code -ne 0 ]] && { echo "CRITICAL - ${libelle} : connexion impossible ($(echo "$sortie" | head -1 | cut -c1-120))"; exit $CRITICAL; }
+
+        # Sans pg_read_all_stats, l'état des sessions des autres comptes est masqué
+        lisible=$(timeout "$delai" psql "${arguments[@]}" -d "$base" -c "SELECT pg_has_role(current_user, 'pg_read_all_stats', 'USAGE');" 2>/dev/null | head -1)
+        [[ "$lisible" == "f" ]] && { echo "UNKNOWN - ${libelle} : le compte doit avoir le rôle pg_monitor, les autres sessions lui sont masquées"; exit $UNKNOWN; }
 
         IFS=$'\t' read -r nombre duree_max detail <<< "$(echo "$sortie" | head -1)"
         ;;

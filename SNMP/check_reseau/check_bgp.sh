@@ -7,8 +7,8 @@
 # Description : Surveille les sessions BGP d'un équipement via la BGP4-MIB :
 #               voisins qui ne sont pas établis, durée d'établissement et
 #               préfixes reçus. Équivalent NRPE : check_bgp_frr.sh
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bgp.sh -H <hote> [-C <communaute>] [-v <version>]
 #               [-m <voisins|stabilite>] [-p <pair>] [-n <nb_attendu>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -112,7 +112,8 @@ if [[ "$mode" == "stabilite" ]]; then
         { if (pair != "" && $1 != pair) next
           if ($2 !~ /^[0-9]+$/) next
           n++; if (n == 1 || $2 < mini) { mini = $2; sujet = $1 } }
-        END { printf "%d|%s", mini+0, sujet }' <<< "$durees")
+        END { if (n) printf "%d|%s", mini, sujet }' <<< "$durees")
+    [[ -z "$mini" ]] && { echo "UNKNOWN - ${libelle} : ancienneté des sessions non publiée par ${hote}"; exit $UNKNOWN; }
     IFS='|' read -r secondes sujet <<< "$mini"
     perfdata="'duree_etat'=${secondes}s;${seuil_warning};${seuil_critical};0 'sessions'=${total};;;0"
 

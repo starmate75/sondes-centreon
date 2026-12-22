@@ -5,8 +5,8 @@
 # USAGE       : check_phpfpm.sh [-H <host>] [-p <port>] [-u <url>] [-w <warn>] [-c <crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -47,7 +47,6 @@ readonly UNKNOWN=3
 
 # --- Répertoire cache ---
 readonly CACHE_DIR="/var/cache/centreon"
-readonly CACHE_FILE="${CACHE_DIR}/phpfpm_maxchildren.cache"
 
 # --- Valeurs par défaut ---
 HOTE="localhost"
@@ -107,10 +106,10 @@ if [[ -z "$contenu" ]]; then
 fi
 
 # --- Extraction des métriques ---
-active_processes=$(awk     'tolower($0) ~ /active processes/     {print $NF}' <<< "$contenu")
-idle_processes=$(awk       'tolower($0) ~ /idle processes/       {print $NF}' <<< "$contenu")
-total_processes=$(awk      'tolower($0) ~ /total processes/      {print $NF}' <<< "$contenu")
-max_children_reached=$(awk 'tolower($0) ~ /max children reached/ {print $NF}' <<< "$contenu")
+active_processes=$(awk     'tolower($0) ~ /^active processes/    {print $NF}' <<< "$contenu")
+idle_processes=$(awk       'tolower($0) ~ /^idle processes/      {print $NF}' <<< "$contenu")
+total_processes=$(awk      'tolower($0) ~ /^total processes/     {print $NF}' <<< "$contenu")
+max_children_reached=$(awk 'tolower($0) ~ /^max children reached/ {print $NF}' <<< "$contenu")
 
 # --- Validation des valeurs extraites ---
 if [[ -z "$active_processes" || -z "$total_processes" ]]; then
@@ -124,6 +123,8 @@ max_children_reached="${max_children_reached:-0}"
 
 # --- Vérification du cache pour max_children_reached ---
 # Créer le répertoire cache si nécessaire
+# Un compteur mémorisé par page de statut interrogée
+CACHE_FILE="${CACHE_DIR}/phpfpm_maxchildren_$(md5sum <<< "$url" | cut -c1-12).cache"
 if [[ ! -d "$CACHE_DIR" ]]; then
     mkdir -p "$CACHE_DIR" 2>/dev/null || true
 fi
@@ -141,10 +142,7 @@ if [[ -f "$CACHE_FILE" ]]; then
     # Mettre à jour le cache
     echo "$max_children_reached" > "$CACHE_FILE" 2>/dev/null || true
 else
-    # Première exécution : créer le fichier cache
     echo "$max_children_reached" > "$CACHE_FILE" 2>/dev/null || true
-    echo "OK - Première exécution, cache initialisé. Processus actifs: ${active_processes}/${total_processes} | 'active'=${active_processes};${SEUIL_WARNING};${SEUIL_CRITICAL} 'idle'=${idle_processes} 'max_children_reached'=${max_children_reached}"
-    exit $OK
 fi
 
 # --- Calcul du ratio processus actifs ---
@@ -156,7 +154,7 @@ fi
 ratio_actif=$(( active_processes * 100 / total_processes ))
 
 # --- Perfdata ---
-perfdata="'active'=${active_processes};${SEUIL_WARNING};${SEUIL_CRITICAL} 'idle'=${idle_processes} 'max_children_reached'=${max_children_reached}"
+perfdata="'taux_actif'=${ratio_actif}%;${SEUIL_WARNING};${SEUIL_CRITICAL};0;100 'active'=${active_processes} 'idle'=${idle_processes} 'max_children_reached'=${max_children_reached}"
 
 # --- Évaluation des seuils ---
 if [[ "$alerte_max_children" -eq 1 ]]; then

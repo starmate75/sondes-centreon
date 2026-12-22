@@ -8,7 +8,7 @@
 #               plus ancien, nombre par domaine, fichiers de recouvrement
 #               externes disparus et chaînes qcow2 qui s'allongent
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_snapshots.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <jours>] [-c <jours>] [-n <nombre>]
 #               [-t <délai>] [-h]
@@ -187,15 +187,25 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 maintenant=$(date +%s)
 choisir_domaines tous
 total=0; doms_avec=0; plus_vieux=0; plus_vieux_nom=""
 for dom in "${domaines[@]}"; do
-    vs_doux noms snapshot-list "$dom" --name || continue
+    vs_doux noms snapshot-list "$dom" --name || { illisible "$dom" "$noms"; continue; }
     nb=0; age_max=0; nom_max=""
     while IFS= read -r snap; do
         [[ -z "$snap" ]] && continue

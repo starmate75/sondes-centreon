@@ -8,8 +8,8 @@
 #               le bastion SSH conteneurisé du NAS, en classant le journal sshd
 #               sur une fenêtre glissante : échecs d'authentification,
 #               abandons pré-authentification (scan) et connexions acceptées.
-# Date        : 2026-07-31
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bastion_ssh_auth.sh -H <hote> [-w <warn>] [-c <crit>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
@@ -91,7 +91,7 @@ done
 
 [[ -z "${hote}" ]] && { echo "UNKNOWN - Hôte manquant (-H)"; exit $UNKNOWN; }
 
-journal=$(ssh -o ConnectTimeout="${timeout_ssh}" -o BatchMode=yes -o StrictHostKeyChecking=no \
+journal=$(timeout 45 ssh -o ConnectTimeout="${timeout_ssh}" -o BatchMode=yes -o StrictHostKeyChecking=no \
     -p "${port_ssh}" "${utilisateur}@${hote}" bastion-journal 2>/dev/null)
 code_ssh=$?
 

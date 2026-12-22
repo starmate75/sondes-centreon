@@ -9,8 +9,8 @@
 #               une rafale de changements un dimanche soir, ou un acteur inattendu,
 #               se voit avant que l'incident n'arrive. Les événements de suppression
 #               sont comptés à part.
-# Date        : 2026-09-01
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_sewan_organisation_audit.sh [-o <organizationId>] [-C <conf>] [-m <minutes>] [-e <motif>] [-a <motif>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -174,7 +174,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -264,30 +269,30 @@ while IFS=$'\x1f' read -r evenement acteur entite emetteur horodatage; do
     [[ "$evenement" =~ (delete|remove|suppress|terminate) ]] && (( nb_suppressions++ ))
     if [[ -n "$motif_sensible" && "$evenement" =~ $motif_sensible ]]; then
         (( nb_sensibles++ ))
-        (( nb_sensibles <= MAX_DETAIL )) && detail_sensible+="${horodatage:0:16} ${evenement} par ${acteur} sur ${entite}; "
+        (( nb_sensibles <= MAX_DETAIL )) && detail_sensible+="${horodatage:0:16} ${evenement} par ${acteur} sur ${entite} / "
     fi
     par_acteur["$acteur"]=$(( ${par_acteur["$acteur"]:-0} + 1 ))
-    (( nb_aff < MAX_DETAIL )) && { detail+="${horodatage:0:16} ${acteur} ${evenement} (${entite}); "; (( nb_aff++ )); }
+    (( nb_aff < MAX_DETAIL )) && { detail+="${horodatage:0:16} ${acteur} ${evenement} (${entite}) / "; (( nb_aff++ )); }
 done < <(jq -r '
     [ (.eventName // "?"), (.actor.login // "acteur inconnu"), (.entity.name // "?"),
       (.eventEmitter // ""), (.eventDate // "") ]
     | map(if . == null then "" else tostring end) | join("\u001f")' "$evenements" 2>/dev/null)
 
-(( nb_retenus > nb_aff )) && detail+="(+$(( nb_retenus - nb_aff )) autres) "
+(( nb_retenus > nb_aff )) && detail+="(+$(( nb_retenus - nb_aff )) autres) / "
 
 acteurs_distincts=${#par_acteur[@]}
 perf="'evenements'=${nb_retenus};${seuil_warning};${seuil_critical};0 'evenements_declares'=${total_declare};;;0 'sensibles'=${nb_sensibles};1;;0 'suppressions'=${nb_suppressions};;;0 'acteurs'=${acteurs_distincts};;;0"
 fenetre_txt="${fenetre_min} min"
 
 if (( nb_sensibles > 0 )); then
-    echo "WARNING - ${nb_sensibles} événement(s) sensible(s) sur ${fenetre_txt} -> ${detail_sensible}| ${perf}"
+    echo "WARNING - ${nb_sensibles} événement(s) sensible(s) sur ${fenetre_txt} -> ${detail_sensible% / } | ${perf}"
     exit $STATE_WARNING
 fi
 if (( nb_retenus >= seuil_critical )); then
-    echo "CRITICAL - ${nb_retenus} modification(s) de configuration sur ${fenetre_txt} par ${acteurs_distincts} acteur(s) -> ${detail}| ${perf}"
+    echo "CRITICAL - ${nb_retenus} modification(s) de configuration sur ${fenetre_txt} par ${acteurs_distincts} acteur(s) -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( nb_retenus >= seuil_warning )); then
-    echo "WARNING - ${nb_retenus} modification(s) de configuration sur ${fenetre_txt} par ${acteurs_distincts} acteur(s) -> ${detail}| ${perf}"
+    echo "WARNING - ${nb_retenus} modification(s) de configuration sur ${fenetre_txt} par ${acteurs_distincts} acteur(s) -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 fi
 echo "OK - ${nb_retenus} modification(s) de configuration sur ${fenetre_txt} (${nb_suppressions} suppression(s), ${acteurs_distincts} acteur(s)) | ${perf}"

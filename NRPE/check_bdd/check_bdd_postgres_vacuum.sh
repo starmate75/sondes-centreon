@@ -9,7 +9,7 @@
 #               autovacuum désactivé globalement ou par table, et workers
 #               autovacuum tous occupés
 # Date        : 2026-12-22
-# Version     : 1.1
+# Version     : 1.2
 # Usage       : ./check_bdd_postgres_vacuum.sh <hote> [-p <port>] [-d <base>]
 #               [-b <base_unique>] [-C <credentials>] [-w <%>] [-c <%>]
 #               [-m <lignes_mortes_min>] [-t <timeout>] [-h]
@@ -147,7 +147,11 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
 }
 

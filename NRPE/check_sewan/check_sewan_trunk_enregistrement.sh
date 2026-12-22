@@ -12,8 +12,8 @@
 #               check_sewan_trunk.sh le voit vert. Contrôle aussi le bail
 #               d'enregistrement, dont l'expiration sans renouvellement
 #               précède la coupure.
-# Date        : 2026-08-31
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_sewan_trunk_enregistrement.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-e <sec>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -161,7 +161,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -294,7 +299,7 @@ while IFS=$'\x1f' read -r id nb_equipements plus_proche; do
 
     if (( nb_equipements == 0 )); then
         (( nb_muets++ ))
-        (( nb_m_aff < MAX_DETAIL )) && { detail_muets+="${nom}; "; (( nb_m_aff++ )); }
+        (( nb_m_aff < MAX_DETAIL )) && { detail_muets+="${nom} / "; (( nb_m_aff++ )); }
         continue
     fi
     (( nb_enregistres++ ))
@@ -306,7 +311,7 @@ while IFS=$'\x1f' read -r id nb_equipements plus_proche; do
             restant=$(( expire_epoch - maintenant ))
             if (( restant < seuil_expiration )); then
                 (( nb_bail_court++ ))
-                (( nb_b_aff < MAX_DETAIL )) && { detail_bail+="${nom}(${restant}s); "; (( nb_b_aff++ )); }
+                (( nb_b_aff < MAX_DETAIL )) && { detail_bail+="${nom}(${restant}s) / "; (( nb_b_aff++ )); }
             fi
         fi
     fi
@@ -316,19 +321,19 @@ done < <(jq -r '
       (((.valeur // []) | map(.expirationTimeUtc // empty) | sort | first) // "") ]
     | map(if . == null then "" else tostring end) | join("\u001f")' "$resultats" 2>/dev/null)
 
-(( nb_muets      > nb_m_aff )) && detail_muets+="(+$(( nb_muets - nb_m_aff )) autres) "
-(( nb_bail_court > nb_b_aff )) && detail_bail+="(+$(( nb_bail_court - nb_b_aff )) autres) "
+(( nb_muets      > nb_m_aff )) && detail_muets+="(+$(( nb_muets - nb_m_aff )) autres) / "
+(( nb_bail_court > nb_b_aff )) && detail_bail+="(+$(( nb_bail_court - nb_b_aff )) autres) / "
 
 perf="'trunks_actifs'=${nb_trunks};;;0 'trunks_enregistres'=${nb_enregistres};;;0 'trunks_muets'=${nb_muets};${seuil_warning};${seuil_critical};0 'equipements'=${total_equipements};;;0 'bail_court'=${nb_bail_court};;;0"
 
 if (( nb_muets >= seuil_critical )); then
-    echo "CRITICAL - ${nb_muets}/${nb_trunks} trunk(s) actif(s) sans équipement enregistré -> ${detail_muets}| ${perf}"
+    echo "CRITICAL - ${nb_muets}/${nb_trunks} trunk(s) actif(s) sans équipement enregistré -> ${detail_muets% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( nb_muets >= seuil_warning )); then
-    echo "WARNING - ${nb_muets}/${nb_trunks} trunk(s) actif(s) sans équipement enregistré -> ${detail_muets}| ${perf}"
+    echo "WARNING - ${nb_muets}/${nb_trunks} trunk(s) actif(s) sans équipement enregistré -> ${detail_muets% / } | ${perf}"
     exit $STATE_WARNING
 elif (( nb_bail_court > 0 )); then
-    echo "WARNING - ${nb_bail_court} trunk(s) avec un bail d'enregistrement < ${seuil_expiration}s -> ${detail_bail}| ${perf}"
+    echo "WARNING - ${nb_bail_court} trunk(s) avec un bail d'enregistrement < ${seuil_expiration}s -> ${detail_bail% / } | ${perf}"
     exit $STATE_WARNING
 else
     echo "OK - ${nb_trunks} trunk(s) actif(s), ${total_equipements} équipement(s) enregistré(s) | ${perf}"

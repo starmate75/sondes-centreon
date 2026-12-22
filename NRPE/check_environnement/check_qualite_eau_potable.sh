@@ -12,8 +12,8 @@
 #               qualité dépassée (indicateur de fonctionnement) → WARNING.
 #               Hub'Eau ne publie les résultats qu'une fois par mois
 #               environ : contrôler une fois par jour suffit.
-# Date        : 2026-10-09
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_qualite_eau_potable.sh -i <code_insee> [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -86,8 +86,10 @@ reseaux=$(jq -r '.data | (map(.annee) | max) as $a | map(select(.annee == $a) | 
 
 # Ligne par réseau : gravité<US>date<US>réseau<US>conclusion (2 = limite, 1 = référence)
 resultat=""
+illisibles=""
 for reseau in $reseaux; do
     json=$(curl -s --max-time "$(reste)" "${API}/resultats_dis?code_reseau=${reseau}&size=100&sort=desc&fields=code_prelevement,date_prelevement,nom_reseau,conclusion_conformite_prelevement,conformite_limites_bact_prelevement,conformite_limites_pc_prelevement,conformite_references_bact_prelevement,conformite_references_pc_prelevement" 2>/dev/null)
+    jq -e '.data | type == "array"' <<< "$json" &>/dev/null || { illisibles+="${illisibles:+, }${reseau}"; continue; }
     ligne=$(jq -r --arg r "$reseau" '
         .data | max_by(.date_prelevement) // empty
         | (if .conformite_limites_bact_prelevement == "N" or .conformite_limites_pc_prelevement == "N" then 2
@@ -112,11 +114,16 @@ while IFS=$'\x1f' read -r gravite jour reseau conclusion; do
     details+=("${reseau} (contrôle du $(date -d "$jour" +%d/%m/%Y)) : ${conclusion}")
 done <<< "$resultat"
 
+gravite_max=$etat
 case $etat in
     2) l="CRITICAL" ;;
     1) l="WARNING" ;;
     *) l="OK" ;;
 esac
 sortie=$(printf '%s / ' "${details[@]}")
-echo "${l} - ${sortie% / } | 'reseaux'=${nb};;;0 'gravite'=${etat};1;2;0;2"
+if [[ -n "$illisibles" ]]; then
+    sortie+="réseau(x) sans réponse : ${illisibles}"
+    (( etat == OK )) && { l="UNKNOWN"; etat=$UNKNOWN; }
+fi
+echo "${l} - ${sortie% / } | 'reseaux'=${nb};;;0 'gravite'=${gravite_max};1;2;0;2"
 exit "$etat"

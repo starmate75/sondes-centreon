@@ -10,8 +10,8 @@
 #               ce n'est pas une mesure temps réel — l'API n'en expose aucune —
 #               mais un maximum a posteriori. Un trunk qui a atteint sa capacité
 #               a refusé des appels sans qu'aucun compteur ne le dise.
-# Date        : 2026-09-01
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_sewan_trunk_canaux.sh [-d <rep>] [-w <taux>] [-c <taux>] [-n <trunk>] [-M <n>] [-F <min>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -140,9 +140,9 @@ while IFS=$'\x1f' read -r etiquette numero pic appels canaux occupation; do
 
     case "$verdict" in
         c) (( nb_critical++ ))
-           (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} ${pic}/${canaux} canaux (${taux}%); "; (( nb_aff++ )); } ;;
+           (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} ${pic}/${canaux} canaux (${taux}%) / "; (( nb_aff++ )); } ;;
         w) (( nb_warning++ ))
-           (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} ${pic}/${canaux} canaux (${taux}%); "; (( nb_aff++ )); } ;;
+           (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} ${pic}/${canaux} canaux (${taux}%) / "; (( nb_aff++ )); } ;;
     esac
 done < <(jq -r '
     .trunks[]?
@@ -151,7 +151,7 @@ done < <(jq -r '
     | map(if . == null then "" else tostring end) | join("\u001f")' "$fichier_cache" 2>/dev/null)
 
 exposes=$(( nb_warning + nb_critical ))
-(( exposes > nb_aff )) && detail+="(+$(( exposes - nb_aff )) autres) "
+(( exposes > nb_aff )) && detail+="(+$(( exposes - nb_aff )) autres) / "
 [[ "$tronque" == "true" ]] && detail+="[collecte tronquée, pics minorés] "
 (( nb_sans_capacite > 0 )) && detail+="[${nb_sans_capacite} trunk(s) sans capacité déclarée] "
 
@@ -161,15 +161,15 @@ perf="'trunks_examines'=${nb_examines};;;0 'trunks_satures'=${nb_critical};;;0 '
 # La nuit et hors heures d'ouverture aucun trunk n'atteint le volume minimum :
 # c'est le régime normal, pas une anomalie à signaler.
 if (( nb_examines == 0 )); then
-    echo "OK - Aucun trunk avec au moins ${minimum_appels} appel(s) sur ${fenetre} min, pas de saturation possible ${detail}| ${perf}"
+    echo "OK - Aucun trunk avec au moins ${minimum_appels} appel(s) sur ${fenetre} min, pas de saturation possible ${detail% / } | ${perf}"
     exit $STATE_OK
 fi
 if (( nb_critical > 0 )); then
-    echo "CRITICAL - ${nb_critical} trunk(s) au-dessus de ${seuil_critical}% d'occupation sur ${fenetre} min -> ${detail}| ${perf}"
+    echo "CRITICAL - ${nb_critical} trunk(s) au-dessus de ${seuil_critical}% d'occupation sur ${fenetre} min -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( nb_warning > 0 )); then
-    echo "WARNING - ${nb_warning} trunk(s) au-dessus de ${seuil_warning}% d'occupation sur ${fenetre} min -> ${detail}| ${perf}"
+    echo "WARNING - ${nb_warning} trunk(s) au-dessus de ${seuil_warning}% d'occupation sur ${fenetre} min -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 fi
-echo "OK - ${nb_examines} trunk(s) sous ${seuil_warning}% d'occupation sur ${fenetre} min, pic à ${pic_max} canaux (${pic_max_trunk}) ${detail}| ${perf}"
+echo "OK - ${nb_examines} trunk(s) sous ${seuil_warning}% d'occupation sur ${fenetre} min, pic à ${pic_max} canaux (${pic_max_trunk}) ${detail% / } | ${perf}"
 exit $STATE_OK

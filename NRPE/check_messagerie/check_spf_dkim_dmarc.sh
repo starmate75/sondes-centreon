@@ -7,8 +7,8 @@
 # Description : Contrôle les enregistrements d'authentification du courrier d'un
 #               domaine : présence et politique de SPF, DKIM et DMARC. Une
 #               politique absente ou permissive laisse usurper le domaine
-# Date        : 2026-08-06
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_spf_dkim_dmarc.sh -d <domaine> [-m <complet|spf|dkim|dmarc>]
 #               [-s <selecteur>] [-p <politique_mini>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -58,8 +58,16 @@ command -v dig >/dev/null 2>&1 || { echo "UNKNOWN - dig introuvable (paquet dnsu
 [[ -z "$libelle" ]] && libelle="Authentification courrier ${domaine}"
 
 interroger_txt() {
-    timeout "$delai" dig +short +time=2 +tries=1 TXT "$1" 2>/dev/null | tr -d '"'
+    timeout "$delai" dig +short +time=3 +tries=2 TXT "$1" 2>/dev/null | sed 's/" "//g' | tr -d '"'
 }
+
+# Un serveur DNS muet ne doit pas passer pour un enregistrement absent
+statut_dns=$(timeout "$delai" dig +noall +comments +time=3 +tries=2 SOA "$domaine" 2>/dev/null | grep -oE 'status: [A-Z]+' | cut -d' ' -f2)
+case "$statut_dns" in
+    NOERROR)  ;;
+    NXDOMAIN) echo "CRITICAL - ${libelle} : le domaine ${domaine} n'existe pas dans le DNS"; exit $CRITICAL ;;
+    *)        echo "UNKNOWN - ${libelle} : résolution DNS en échec (${statut_dns:-aucune réponse})"; exit $UNKNOWN ;;
+esac
 
 problemes=""
 avertissements=""

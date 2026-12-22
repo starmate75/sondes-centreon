@@ -7,8 +7,8 @@
 # Description : Supervise une instance Oracle via sqlplus : occupation des
 #               tablespaces, sessions par rapport au maximum, état des jobs
 #               planifiés et espace de la zone de récupération rapide
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_oracle.sh -C <chaine_connexion> -m <tablespaces|sessions|jobs|fra|etat>
 #               [-T <tablespace>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -75,6 +75,7 @@ interroger() {
     timeout "$delai" sqlplus -S -L "$chaine" <<SQL 2>&1
 SET HEADING OFF FEEDBACK OFF PAGESIZE 0 LINESIZE 32767 TRIMSPOOL ON ECHO OFF VERIFY OFF
 WHENEVER SQLERROR EXIT 1
+ALTER SESSION SET NLS_NUMERIC_CHARACTERS = '. ';
 ${requete}
 EXIT
 SQL
@@ -207,7 +208,7 @@ case "$mode" in
         ligne=$(echo "$sortie" | grep -F "$SEPARATEUR" | head -1)
         nombre=$(echo "${ligne%%${SEPARATEUR}*}" | tr -d ' ')
         noms=$(echo "${ligne##*${SEPARATEUR}}" | cut -c1-140)
-        [[ -z "$nombre" ]] && nombre=0
+        [[ "$nombre" =~ ^[0-9]+$ ]] || { echo "UNKNOWN - ${libelle} : historique des jobs illisible"; exit $UNKNOWN; }
 
         perfdata="'jobs_echec'=${nombre};${seuil_warning};${seuil_critical};0"
         if [[ "$nombre" -ge "$seuil_critical" ]]; then

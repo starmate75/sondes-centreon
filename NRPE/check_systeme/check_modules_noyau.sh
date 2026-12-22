@@ -5,8 +5,8 @@
 # USAGE       : check_modules_noyau.sh [-f <whitelist>] [-i] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # INITIALISATION : Créer la liste blanche au premier lancement
 #
@@ -66,7 +66,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 readonly CACHE_DIR="/var/cache/centreon"
 readonly WHITELIST_DEFAULT="${CACHE_DIR}/modules_autorises.conf"
 
@@ -117,7 +117,8 @@ if [[ ! -w "${CACHE_DIR}" ]]; then
 fi
 
 # Liste des modules actuellement chargés
-modules_actuels=$(timeout "${TIMEOUT}" lsmod 2>/dev/null | tail -n +2 | awk '{print $1}' | sort) || {
+modules_actuels=$(timeout "${TIMEOUT}" lsmod 2>/dev/null | tail -n +2 | awk '{print $1}' | LC_ALL=C sort)
+[[ -n "${modules_actuels}" ]] || {
     echo "UNKNOWN - Impossible de lire la liste des modules (lsmod échoué)"
     exit $UNKNOWN
 }
@@ -140,7 +141,7 @@ if [[ ! -f "${FICHIER_WHITELIST}" ]]; then
 fi
 
 # Chargement de la liste blanche (ignore les commentaires et lignes vides)
-modules_autorises=$(grep -v '^#' "${FICHIER_WHITELIST}" | grep -v '^[[:space:]]*$' | sort) || modules_autorises=""
+modules_autorises=$(grep -v '^#' "${FICHIER_WHITELIST}" | grep -v '^[[:space:]]*$' | LC_ALL=C sort) || modules_autorises=""
 
 if [[ -z "${modules_autorises}" ]]; then
     echo "UNKNOWN - Liste blanche vide : ${FICHIER_WHITELIST} (relancer avec -i)"
@@ -148,7 +149,7 @@ if [[ -z "${modules_autorises}" ]]; then
 fi
 
 # Modules non autorisés = présents maintenant mais pas dans la liste blanche
-modules_non_autorises=$(comm -23 \
+modules_non_autorises=$(LC_ALL=C comm -23 \
     <(echo "${modules_actuels}") \
     <(echo "${modules_autorises}") 2>/dev/null) || modules_non_autorises=""
 

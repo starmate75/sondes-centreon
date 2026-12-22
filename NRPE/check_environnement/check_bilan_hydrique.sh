@@ -20,8 +20,8 @@
 #               pluie tombée, en mm) : la pluie prévue sur 2 jours est
 #               affichée mais ne lève jamais l'alerte, une prévision de
 #               pluie n'étant pas une pluie tombée.
-# Date        : 2026-10-09
-# Version     : 1.3
+# Date        : 2026-12-22
+# Version     : 1.4
 # Usage       : ./check_bilan_hydrique.sh -l <lat,lon> [-s <station>] [-j <jours>] [-w <mm>] [-c <mm>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -56,6 +56,14 @@ readonly API_MF="https://public-api.meteofrance.fr/public/DPClim/v1"
 readonly CREDENTIALS="/etc/centreon/meteofrance_credentials.conf"
 readonly DUREE_CACHE=21600
 export LC_ALL=C
+
+# Temps accordé au prochain appel : -t au plus, 50 s pour l'ensemble (Centreon coupe à 60 s)
+reste() {
+    local r=$(( 50 - SECONDS ))
+    (( r > timeout )) && r=$timeout
+    (( r < 1 )) && r=1
+    echo "$r"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -l <lat,lon> [-s <station>] [-j <jours>] [-w <mm>] [-c <mm>] [-t <timeout>]"
@@ -107,10 +115,11 @@ pluie_mesuree() {
     [[ -n "$cle" ]] || return
     debut=$(date -u -d "-${jours} days" +%Y-%m-%dT00:00:00Z)
     fin=$(date -u +%Y-%m-%dT00:00:00Z)
-    id=$(curl -s --max-time "$timeout" -H "apikey: ${cle}" "${API_MF}/commande-station/quotidienne?id-station=${station}&date-deb-periode=${debut}&date-fin-periode=${fin}" 2>/dev/null | jq -r '.elaboreProduitAvecDemandeResponse.return // empty' 2>/dev/null)
+    id=$(curl -s --max-time "$(reste)" -H "apikey: ${cle}" "${API_MF}/commande-station/quotidienne?id-station=${station}&date-deb-periode=${debut}&date-fin-periode=${fin}" 2>/dev/null | jq -r '.elaboreProduitAvecDemandeResponse.return // empty' 2>/dev/null)
     [[ -n "$id" ]] || return
     for i in 1 2 3 4 5; do
-        csv=$(curl -s --max-time "$timeout" -w '\n%{http_code}' -H "apikey: ${cle}" "${API_MF}/commande/fichier?id-cmde=${id}" 2>/dev/null)
+        (( SECONDS < 28 )) || return
+        csv=$(curl -s --max-time "$(reste)" -w '\n%{http_code}' -H "apikey: ${cle}" "${API_MF}/commande/fichier?id-cmde=${id}" 2>/dev/null)
         code=${csv##*$'\n'}
         [[ "$code" == 20[01] ]] && break
         csv=""; sleep 3
@@ -126,7 +135,7 @@ mesures=$(pluie_mesuree)
 expiration=""
 [[ -n "$cle" ]] && expiration=$(cut -d. -f2 <<< "$cle" | base64 -d 2>/dev/null | jq -r '.exp // empty' 2>/dev/null)
 
-json=$(curl -s --max-time "$timeout" "${API}?latitude=${latitude}&longitude=${longitude}&daily=precipitation_sum,et0_fao_evapotranspiration&current=soil_moisture_0_to_1cm,soil_moisture_9_to_27cm&past_days=${jours}&forecast_days=2&timezone=Europe%2FParis" 2>/dev/null)
+json=$(curl -s --max-time "$(reste)" "${API}?latitude=${latitude}&longitude=${longitude}&daily=precipitation_sum,et0_fao_evapotranspiration&current=soil_moisture_0_to_1cm,soil_moisture_9_to_27cm&past_days=${jours}&forecast_days=2&timezone=Europe%2FParis" 2>/dev/null)
 code=$?
 [[ $code -ne 0 || -z "$json" ]] && { echo "UNKNOWN - API Open-Meteo injoignable (curl exit ${code})"; exit $UNKNOWN; }
 jq -e '.daily.time' <<< "$json" &>/dev/null || { echo "UNKNOWN - Réponse illisible : $(jq -r '.reason // "JSON invalide"' <<< "$json" 2>/dev/null)"; exit $UNKNOWN; }

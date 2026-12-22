@@ -7,8 +7,8 @@
 # Description : Débusque ce qui consomme du stockage sans servir : VM orphelines
 #               ou inaccessibles, VM éteintes depuis longtemps et VMware Tools
 #               obsolètes ou arrêtés
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_vmware_vm_orphelines.sh -m <orphelines|eteintes|tools>
 #               [-f <regex>] [-E <regex_exclusion>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -26,7 +26,7 @@ exclusion=""
 seuil_warning=""
 seuil_critical=""
 libelle=""
-delai=120
+delai=50
 
 afficher_aide() {
     cat <<AIDE
@@ -41,7 +41,7 @@ Usage: $(basename "$0") -m <mode> [options]
   -w  Seuil warning
   -c  Seuil critical
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 120)
+  -t  Délai maximum en secondes (défaut 50)
 
 Prérequis : govc et jq, avec GOVC_URL et identifiants dans l'environnement.
 AIDE
@@ -73,21 +73,24 @@ case "$mode" in
     *) echo "UNKNOWN - Mode inconnu : ${mode} (orphelines, eteintes, tools)"; exit $UNKNOWN ;;
 esac
 
-json=$(timeout "$delai" govc vm.info -json "*" 2>&1)
+# Un objet JSON par élément de l'inventaire : seules les propriétés utiles sont
+# demandées au vCenter, quel que soit le dossier où l'élément est rangé
+collecter() {
+    timeout "$delai" govc object.collect -json "$@" 2>&1
+}
+APLATIR='select(type == "object" and has("changeSet")) | .changeSet | map({key: .name, value: .val}) | from_entries'
+
+json=$(collecter -type m / name runtime.connectionState runtime.powerState guest.toolsStatus guest.toolsVersionStatus2)
 code=$?
 [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
-if [[ $code -ne 0 ]] || ! echo "$json" | jq -e . >/dev/null 2>&1; then
+if [[ $code -ne 0 ]]; then
     echo "CRITICAL - ${libelle} : vCenter injoignable ($(echo "$json" | head -1 | cut -c1-120))"
     exit $CRITICAL
 fi
 
-lignes=$(echo "$json" | jq -r '(.VirtualMachines // .virtualMachines // [])[] |
-    [ (.Name // .name),
-      ((.Runtime // .runtime).ConnectionState // "connected"),
-      ((.Runtime // .runtime).PowerState // "unknown"),
-      ((.Guest // .guest).ToolsStatus // "toolsNotInstalled"),
-      ((.Guest // .guest).ToolsVersionStatus2 // "") ] | @tsv' 2>/dev/null)
-
+lignes=$(echo "$json" | jq -r "$APLATIR"' |
+    [ .name, (."runtime.connectionState" // "unknown"), (."runtime.powerState" // "unknown"),
+      (."guest.toolsStatus" // "toolsNotInstalled"), (."guest.toolsVersionStatus2" // "") ] | @tsv' 2>/dev/null)
 [[ -z "$lignes" ]] && { echo "UNKNOWN - ${libelle} : aucune VM retournée"; exit $UNKNOWN; }
 
 total=0; concernees=""
@@ -100,18 +103,18 @@ while IFS=$'\t' read -r nom connexion alimentation tools version_tools; do
     case "$mode" in
         orphelines)
             [[ "$connexion" == "orphaned" || "$connexion" == "inaccessible" || "$connexion" == "invalid" ]] && \
-                concernees+="${nom}(${connexion}) "
+                concernees+="${nom// /_}(${connexion}) "
             ;;
         eteintes)
-            [[ "$alimentation" == "poweredOff" ]] && concernees+="${nom} "
+            [[ "$alimentation" == "poweredOff" ]] && concernees+="${nom// /_} "
             ;;
         tools)
             # Les Tools ne comptent que sur une VM allumée, et une VM ne compte qu'une fois
             if [[ "$alimentation" == "poweredOn" ]]; then
                 if [[ "$tools" == "toolsNotRunning" || "$tools" == "toolsNotInstalled" ]]; then
-                    concernees+="${nom}(${tools}) "
+                    concernees+="${nom// /_}(${tools}) "
                 elif [[ "$version_tools" == "guestToolsNeedUpgrade" ]]; then
-                    concernees+="${nom}(obsolètes) "
+                    concernees+="${nom// /_}(obsolètes) "
                 fi
             fi
             ;;

@@ -7,8 +7,8 @@
 # Description : Supervise un cluster Kafka par ses outils en ligne de commande :
 #               retard des groupes de consommateurs, partitions sans réplique
 #               synchronisée et courtiers joignables
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_kafka.sh -m <retard|partitions|courtiers|topics>
 #               [-b <courtiers>] [-g <groupe>] [-d <repertoire_bin>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -27,7 +27,7 @@ repertoire_bin=""
 seuil_warning=""
 seuil_critical=""
 libelle="Kafka"
-delai=60
+delai=50
 
 afficher_aide() {
     cat <<AIDE
@@ -44,7 +44,7 @@ Usage: $(basename "$0") -m <mode> [options]
   -w  Seuil warning
   -c  Seuil critical
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 60)
+  -t  Délai maximum en secondes (défaut 50)
 AIDE
 }
 
@@ -92,11 +92,12 @@ case "$mode" in
 
         # Colonne LAG : le retard de chaque partition, « - » quand aucun consommateur
         resultat=$(echo "$sortie" | awk '
-            NR == 1 { for (i = 1; i <= NF; i++) if ($i == "LAG") colonne = i; next }
+            # Un titre par groupe, après une ligne vide
+            $1 == "GROUP" { for (i = 1; i <= NF; i++) if ($i == "LAG") colonne = i; next }
             colonne && NF >= colonne {
                 valeur = $colonne
                 if (valeur ~ /^[0-9]+$/) { total += valeur; partitions++
-                    if (valeur > pire) { pire = valeur; sujet = $1 "/" $2 } }
+                    if (valeur > pire) { pire = valeur; sujet = $2 "/" $3 } }
                 else inactives++
             }
             END { printf "%d|%d|%d|%d|%s", total+0, pire+0, partitions+0, inactives+0, sujet }')
@@ -127,6 +128,7 @@ case "$mode" in
             echo "CRITICAL - ${libelle} : $(echo "$sortie" | grep -iE 'error|exception' | head -1 | cut -c1-140)"
             exit $CRITICAL
         fi
+        [[ $code -ne 0 ]] && { echo "CRITICAL - ${libelle} : cluster injoignable ($(echo "$sortie" | grep -m1 . | cut -c1-120))"; exit $CRITICAL; }
         sous_repliquees=$(echo "$sortie" | grep -c 'Topic:')
         [[ -z "$sortie" ]] && sous_repliquees=0
 

@@ -17,8 +17,8 @@
 #               passage), puis restent en cache.
 #               Cache : /var/tmp/centreon_climat_<station>_* (normales
 #               permanentes, mesures récentes 6 h).
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_climat_normales.sh [-s <station>] [-w <%>] [-c <%>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -53,6 +53,14 @@ readonly ANNEES_PAR_PASSAGE=15
 readonly DUREE_CACHE=21600
 export LC_ALL=C
 
+# Temps accordé au prochain appel : -t au plus, 50 s pour l'ensemble (Centreon coupe à 60 s)
+reste() {
+    local r=$(( 50 - SECONDS ))
+    (( r > timeout )) && r=$timeout
+    (( r < 1 )) && r=1
+    echo "$r"
+}
+
 afficher_aide() {
     echo "Usage : $(basename "$0") [-s <station>] [-w <%>] [-c <%>] [-t <timeout>]"
     echo ""
@@ -67,11 +75,12 @@ afficher_aide() {
 # Commande asynchrone DPClim : $1 fréquence, $2 début, $3 fin (ISO) → CSV sur la sortie
 commande() {
     local id code reponse i
-    id=$(curl -s --max-time "$timeout" -H "apikey: ${cle}" "${API}/commande-station/$1?id-station=${station}&date-deb-periode=$2&date-fin-periode=$3" 2>/dev/null \
+    id=$(curl -s --max-time "$(reste)" -H "apikey: ${cle}" "${API}/commande-station/$1?id-station=${station}&date-deb-periode=$2&date-fin-periode=$3" 2>/dev/null \
         | jq -r '.elaboreProduitAvecDemandeResponse.return // empty' 2>/dev/null)
     [[ -n "$id" ]] || return 1
     for i in 1 2 3 4 5; do
-        reponse=$(curl -s --max-time "$timeout" -w '\n%{http_code}' -H "apikey: ${cle}" "${API}/commande/fichier?id-cmde=${id}" 2>/dev/null)
+        (( SECONDS < 45 )) || return 1
+        reponse=$(curl -s --max-time "$(reste)" -w '\n%{http_code}' -H "apikey: ${cle}" "${API}/commande/fichier?id-cmde=${id}" 2>/dev/null)
         code=${reponse##*$'\n'}
         [[ "$code" == 20[01] ]] && break
         sleep 3
@@ -111,7 +120,7 @@ cle=$(sed -n 's/^MF_CLE=//p' "$CREDENTIALS")
 
 base="/var/tmp/centreon_climat_${station}"
 if [[ ! -s "${base}_nom" ]]; then
-    curl -s --max-time "$timeout" -H "apikey: ${cle}" "${API}/information-station?id-station=${station}" 2>/dev/null \
+    curl -s --max-time "$(reste)" -H "apikey: ${cle}" "${API}/information-station?id-station=${station}" 2>/dev/null \
         | jq -r '.[0].nom // empty' 2>/dev/null > "${base}_nom"
 fi
 nom=$(LC_ALL=C.UTF-8 sed 's/.*/\L&/; s/\b\(.\)/\u\1/g' "${base}_nom" 2>/dev/null)
@@ -120,7 +129,7 @@ nom=$(LC_ALL=C.UTF-8 sed 's/.*/\L&/; s/\b\(.\)/\u\1/g' "${base}_nom" 2>/dev/null
 # Normales : une année par commande, au plus ANNEES_PAR_PASSAGE nouvelles par passage
 touch "${base}_mensuel.csv"
 faites=0
-for (( annee = ANNEE_DEBUT; annee <= ANNEE_FIN && faites < ANNEES_PAR_PASSAGE; annee++ )); do
+for (( annee = ANNEE_DEBUT; annee <= ANNEE_FIN && faites < ANNEES_PAR_PASSAGE && SECONDS < 30; annee++ )); do
     /usr/bin/grep -q "^${annee}" "${base}_mensuel.csv" && continue
     csv=$(commande mensuelle "${annee}-01-01T00:00:00Z" "${annee}-12-31T00:00:00Z") || break
     extraire <<< "$csv" | /usr/bin/grep -E "^${annee}[0-9]{2};" >> "${base}_mensuel.csv"

@@ -7,8 +7,8 @@
 # Description : Surveille les tunnels IPsec d'une passerelle Linux (strongSwan,
 #               libreswan) : associations montées, tunnels attendus absents et
 #               volume transporté
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_ipsec.sh [-m <tunnels|volume|duree>] [-n <nom_connexion>]
 #               [-N <nb_attendu>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -83,14 +83,18 @@ if echo "$sortie" | grep -qiE 'daemon is not running|connection refused|no conne
     exit $CRITICAL
 fi
 
-# Une association de données établie se reconnaît à son état INSTALLED
+# Bloc de chaque association retenue : l'état, l'âge et les octets sont sur des
+# lignes distinctes, seules les premières portant toujours le nom de la connexion
 if [[ "$outil" == "swanctl" ]]; then
-    lignes=$(echo "$sortie" | grep -E 'INSTALLED|ESTABLISHED')
+    lignes=$(echo "$sortie" | awk -v nom="$connexion" '
+        function vider() { if (bloc != "" && (nom == "" || index(bloc, nom))) printf "%s", bloc; bloc = "" }
+        /^[^ \t].*: #[0-9]+,/ { vider(); actif = 1 }
+        actif { bloc = bloc $0 "\n" }
+        END { vider() }')
 else
-    lignes=$(echo "$sortie" | grep -E 'ESTABLISHED|INSTALLED')
+    lignes=$(echo "$sortie" | grep -E '^ *[^ ]+[[{][0-9]+[]}]:')
+    [[ -n "$connexion" ]] && lignes=$(echo "$lignes" | grep -F "$connexion")
 fi
-[[ -n "$connexion" ]] && lignes=$(echo "$lignes" | grep -F "$connexion")
-
 montes=$(echo "$lignes" | grep -c 'INSTALLED')
 etablis=$(echo "$lignes" | grep -c 'ESTABLISHED')
 [[ -z "$lignes" ]] && { montes=0; etablis=0; }
@@ -125,7 +129,7 @@ case "$mode" in
     volume)
         [[ -z "$seuil_warning"  ]] && seuil_warning=""
         # swanctl affiche « 1234 bytes_i (12 pkts) 5678 bytes_o »
-        octets=$(echo "$lignes" | grep -oE '[0-9]+ bytes_[io]' | grep -oE '^[0-9]+' | awk '{ somme += $1 } END { print somme+0 }')
+        octets=$(echo "$lignes" | grep -oE '[0-9]+ bytes(_[io])?' | grep -oE '^[0-9]+' | awk '{ somme += $1 } END { print somme+0 }')
         mo=$(awk -v o="${octets:-0}" 'BEGIN{ printf "%.2f", o/1048576 }')
         perfdata="'volume'=${mo}MB;${seuil_warning};${seuil_critical};0 'tunnels'=${montes};;;0"
 
@@ -138,6 +142,11 @@ case "$mode" in
             echo "WARNING - ${libelle} : ${montes} tunnel(s) monté(s) mais aucun octet transporté | ${perfdata}"
             exit $WARNING
         fi
+        if [[ -n "$seuil_critical" ]] && awk -v v="$mo" -v s="$seuil_critical" 'BEGIN{ exit !(v >= s) }'; then
+            echo "CRITICAL - ${libelle} : ${mo} Mo transportés sur ${montes} tunnel(s) | ${perfdata}"; exit $CRITICAL
+        elif [[ -n "$seuil_warning" ]] && awk -v v="$mo" -v s="$seuil_warning" 'BEGIN{ exit !(v >= s) }'; then
+            echo "WARNING - ${libelle} : ${mo} Mo transportés sur ${montes} tunnel(s) | ${perfdata}"; exit $WARNING
+        fi
         echo "OK - ${libelle} : ${mo} Mo transportés sur ${montes} tunnel(s) | ${perfdata}"
         exit $OK
         ;;
@@ -146,7 +155,10 @@ case "$mode" in
         [[ -z "$seuil_warning"  ]] && seuil_warning=300
         [[ -z "$seuil_critical" ]] && seuil_critical=60
         # Les durées apparaissent sous la forme « 3600s ago » ou « established 1234 seconds ago »
-        mini=$(echo "$lignes" | grep -oE '[0-9]+s ago|[0-9]+ seconds' | grep -oE '[0-9]+' | sort -n | head -1)
+        mini=$(echo "$lignes" | grep -oiE 'established [0-9]+ ?[a-z]+ ago' | awk '
+            { valeur = $2 + 0; unite = ($3 == "ago") ? "s" : $3
+              if (unite ~ /^min/) valeur *= 60; else if (unite ~ /^hour/) valeur *= 3600; else if (unite ~ /^day/) valeur *= 86400
+              print valeur }' | sort -n | head -1)
         [[ -z "$mini" ]] && { echo "UNKNOWN - ${libelle} : durées non exploitables dans la sortie de ${outil}"; exit $UNKNOWN; }
         perfdata="'duree_min'=${mini}s;${seuil_warning};${seuil_critical};0 'tunnels'=${montes};;;0"
 

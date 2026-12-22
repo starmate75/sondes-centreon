@@ -7,8 +7,8 @@
 # Description : Supervise en SNMP une baie de stockage ou un serveur au travers
 #               des MIB standard : état des composants physiques, ventilateurs,
 #               alimentations et capteurs, sans dépendre du constructeur
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_baie_snmp.sh -H <hote> -m <composants|alimentations|ventilateurs|temperature|constructeur>
 #               [-C <communaute>] [-v <version>] [-o <oid>] [-e <etats_ok>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -24,6 +24,9 @@ readonly UNKNOWN=3
 readonly OID_NOM_ENTITE="1.3.6.1.2.1.47.1.1.1.1.7"
 readonly OID_CLASSE_ENTITE="1.3.6.1.2.1.47.1.1.1.1.5"
 readonly OID_VALEUR_CAPTEUR="1.3.6.1.2.1.99.1.1.1.4"
+readonly OID_TYPE_CAPTEUR="1.3.6.1.2.1.99.1.1.1.1"
+readonly OID_ECHELLE_CAPTEUR="1.3.6.1.2.1.99.1.1.1.2"
+readonly OID_PRECISION_CAPTEUR="1.3.6.1.2.1.99.1.1.1.3"
 readonly OID_ETAT_CAPTEUR="1.3.6.1.2.1.99.1.1.1.5"
 
 hote=""
@@ -175,26 +178,35 @@ case "$mode" in
         fi
         noms=$(lire "$OID_NOM_ENTITE")
 
-        # On ne retient que les capteurs dont le nom évoque une température
-        resultat=$(awk -F'\t' '
-            NR==FNR { nom[$1]=$2; next }
+        # Type 8 = degrés Celsius. Valeur réelle = brute × 10^(3 × (échelle - 9)) / 10^précision ;
+        # un capteur dont l'état n'est pas « ok » (1) ne donne pas de mesure exploitable
+        resultat=$(LC_ALL=C awk -F'\t' '
+            FILENAME != fichier { fichier = FILENAME; rang++ }
+            rang == 1 { nom[$1] = $2; next }
+            rang == 2 { type[$1] = $2 + 0; next }
+            rang == 3 { echelle[$1] = $2 + 0; next }
+            rang == 4 { precision[$1] = $2 + 0; next }
+            rang == 5 { etat[$1] = $2 + 0; next }
             {
-                etiquette = ($1 in nom) ? nom[$1] : $1
-                if (tolower(etiquette) !~ /temp/) next
-                if ($2 !~ /^-?[0-9]+$/) next
+                if (type[$1] != 8 || $2 !~ /^-?[0-9]+$/) next
+                if (($1 in etat) && etat[$1] != 1) next
+                valeur = $2 / 10 ^ precision[$1]
+                if (echelle[$1] > 0) valeur *= 10 ^ (3 * (echelle[$1] - 9))
                 n++
-                if (n == 1 || $2 > max) { max = $2; nom_max = etiquette }
+                if (n == 1 || valeur > max) { max = valeur; nom_max = ($1 in nom) ? nom[$1] : $1 }
             }
-            END { printf "%d|%s|%s", n+0, max, nom_max }
-        ' <(echo "$noms") <(echo "$valeurs"))
+            END { printf "%d|%.1f|%s", n, max, nom_max }
+        ' <(echo "$noms") <(lire "$OID_TYPE_CAPTEUR" | sed -E 's/\t[^0-9]*([0-9]+).*/\t\1/') \
+          <(lire "$OID_ECHELLE_CAPTEUR" | sed -E 's/\t[^0-9]*([0-9]+).*/\t\1/') <(lire "$OID_PRECISION_CAPTEUR") \
+          <(lire "$OID_ETAT_CAPTEUR" | sed -E 's/\t[^0-9]*([0-9]+).*/\t\1/') <(echo "$valeurs"))
         IFS='|' read -r nombre maximum nom_max <<< "$resultat"
 
         [[ "${nombre:-0}" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun capteur de température identifié"; exit $UNKNOWN; }
         perfdata="'temperature'=${maximum};${seuil_warning};${seuil_critical};0 'capteurs'=${nombre};;;0"
 
-        if [[ "$maximum" -ge "$seuil_critical" ]]; then
+        if LC_ALL=C awk -v v="$maximum" -v s="$seuil_critical" 'BEGIN { exit !(v >= s) }'; then
             echo "CRITICAL - ${libelle} : ${maximum}°C sur ${nom_max} | ${perfdata}"; exit $CRITICAL
-        elif [[ "$maximum" -ge "$seuil_warning" ]]; then
+        elif LC_ALL=C awk -v v="$maximum" -v s="$seuil_warning" 'BEGIN { exit !(v >= s) }'; then
             echo "WARNING - ${libelle} : ${maximum}°C sur ${nom_max} | ${perfdata}"; exit $WARNING
         fi
         echo "OK - ${libelle} : ${maximum}°C au plus chaud (${nom_max}), ${nombre} capteur(s) | ${perfdata}"

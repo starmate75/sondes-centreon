@@ -10,7 +10,7 @@
 #               écriture par un autre domaine, fond modifié après la création
 #               de son recouvrement
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_qemu_img_chaines.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <niveaux>] [-c <niveaux>] [-t <délai>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -172,8 +172,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 fichier_etat="/var/tmp/check_qemu_img_chaines_$(tr -c 'a-zA-Z0-9' '_' <<< "$uri").etat"
@@ -219,9 +229,9 @@ declare -A active_de=()
 declare -a disques_a_voir=()
 for dom in "${domaines[@]}"; do
     if grep -qxF -- "$dom" <<< "$actifs"; then
-        vs_doux liste domblklist "$dom" --details || continue
+        vs_doux liste domblklist "$dom" --details || { illisible "$dom" "$liste"; continue; }
     else
-        vs_doux liste domblklist "$dom" --details --inactive || continue
+        vs_doux liste domblklist "$dom" --details --inactive || { illisible "$dom" "$liste"; continue; }
     fi
     while read -r type peripherique cible source; do
         [[ "$type" == "file" && "$peripherique" == "disk" && -n "$source" ]] || continue

@@ -16,8 +16,8 @@
 #               moyenne), de la seconde = CRITICAL (mauvaise), interdiction
 #               = CRITICAL. Hors saison, la sonde rappelle le classement et le
 #               dernier prélèvement, toujours OK.
-# Date        : 2026-10-09
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_baignade.sh -C <insee,insee…> [-a] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -166,13 +166,15 @@ etat=$OK
 alertes=()
 infos=()
 suivies=0
+illisibles=()
 en_saison=0
 saison=""
 classes=()
 while IFS=$'\x1f' read -r dept code nom; do
     [[ -z "$code" ]] && continue
     fixer_delai
-    fiche=$(curl -s --max-time "$delai_curl" "${SITE}?dptddass=${dept}&site=${dept}${code}&annee=${annee}&plv=all" 2>/dev/null | iconv -f latin1 -t utf8 2>/dev/null)
+    fiche=$(set -o pipefail; curl -sf --max-time "$delai_curl" "${SITE}?dptddass=${dept}&site=${dept}${code}&annee=${annee}&plv=all" 2>/dev/null | iconv -f latin1 -t utf8 2>/dev/null) \
+        || { illisibles+=("$nom"); continue; }
     # Fiche absente de l'année (site fermé ou retiré du contrôle) : redirection vide
     [[ "$fiche" == *"Qualit&eacute; des eaux de baignade"* ]] || continue
     if (( ! toutes )); then
@@ -256,6 +258,10 @@ esac
 # Hors saison, un vieux prélèvement ne justifie pas une alerte
 if (( ! en_saison && etat > 0 )); then
     [[ "${alertes[*]}" == *"INTERDITE"* ]] || { l="OK"; etat=$OK; }
+fi
+if (( ${#illisibles[@]} > 0 )); then
+    details+=" — fiche(s) sans réponse : $(printf '%s, ' "${illisibles[@]}" | sed 's/, $//')"
+    (( etat == OK && en_saison )) && { l="UNKNOWN"; etat=$UNKNOWN; }
 fi
 echo "${l} - ${suivies} plage${pluriel} suivie${pluriel}, ${contexte}${details}${bons}${resume_classes} | 'plages'=${suivies};;;0 'alertes'=${#alertes[@]};;;0"
 exit "$etat"

@@ -12,8 +12,8 @@
 #               distinctes, utile pour repérer un site sorti par une autre
 #               sortie Internet que d'habitude. Lit l'instantané produit par
 #               collecte_sewan_endpoints.sh, sans appel API.
-# Date        : 2026-08-31
-# Version     : 1.4
+# Date        : 2026-12-22
+# Version     : 1.5
 # Usage       : ./check_sewan_postes_endpoints_sip.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-e <sec>] [-F <min>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -235,9 +235,9 @@ while IFS=$'\x1f' read -r login site nature; do
     [[ -z "$login" ]] && continue
     (( nb_sans++ ))
     muets_par_site[$site]=$(( ${muets_par_site[$site]:-0} + 1 ))
-    (( nb_aff < MAX_DETAIL )) && { detail_sans+="${login}@${site}(${nature}); "; (( nb_aff++ )); }
+    (( nb_aff < MAX_DETAIL )) && { detail_sans+="${login}@${site}(${nature}) / "; (( nb_aff++ )); }
 done <<< "$sans_endpoint"
-(( nb_sans > nb_aff )) && detail_sans+="(+$(( nb_sans - nb_aff )) autres) "
+(( nb_sans > nb_aff )) && detail_sans+="(+$(( nb_sans - nb_aff )) autres) / "
 
 nb_endpoints=0; nb_bail_court=0; detail_bail=""; nb_bail_aff=0
 ips=""
@@ -260,10 +260,10 @@ while IFS=$'\x1f' read -r login expiration ip agent; do
 
     if [[ "$restant" =~ ^-?[0-9]+$ ]] && (( restant < seuil_expiration )); then
         (( nb_bail_court++ ))
-        (( nb_bail_aff < MAX_DETAIL )) && { detail_bail+="${login}(${restant}s); "; (( nb_bail_aff++ )); }
+        (( nb_bail_aff < MAX_DETAIL )) && { detail_bail+="${login}(${restant}s) / "; (( nb_bail_aff++ )); }
     fi
 done <<< "$endpoints"
-(( nb_bail_court > nb_bail_aff )) && detail_bail+="(+$(( nb_bail_court - nb_bail_aff )) autres) "
+(( nb_bail_court > nb_bail_aff )) && detail_bail+="(+$(( nb_bail_court - nb_bail_aff )) autres) / "
 
 nb_ips_distinctes=$(echo "$ips" | grep '[0-9]' 2>/dev/null | sort -u | wc -l)
 
@@ -314,10 +314,10 @@ for site in "${!total_par_site[@]}"; do
     (( taux_site > pire_taux )) && { pire_taux="$taux_site"; pire_site="$site"; }
     if (( taux_site >= seuil_critical )); then
         (( nb_sites_coupes++ ))
-        detail_sites+="${site} ${muets_site}/${total_site} (${taux_site}%); "
+        detail_sites+="${site} ${muets_site}/${total_site} (${taux_site}%) / "
     elif (( taux_site >= seuil_warning )); then
         (( nb_sites_degrades++ ))
-        detail_sites+="${site} ${muets_site}/${total_site} (${taux_site}%); "
+        detail_sites+="${site} ${muets_site}/${total_site} (${taux_site}%) / "
     fi
 done
 

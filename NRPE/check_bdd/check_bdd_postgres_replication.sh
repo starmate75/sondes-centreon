@@ -7,8 +7,8 @@
 # Description : Supervise la réplication par flux PostgreSQL, depuis le primaire
 #               (retard des standbys en octets) ou depuis le standby (retard
 #               d'application en secondes), et signale les slots inactifs
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_postgres_replication.sh -M <primaire|standby|slots>
 #               [-H <hote>] [-P <port>] [-u <utilisateur>] [-p <motdepasse>]
 #               [-d <base>] [-n <nb_standbys>] [-w <warn>] [-c <crit>]
@@ -101,13 +101,14 @@ case "$mode" in
 
         sortie=$(interroger "SELECT COUNT(*),
                     COALESCE(MAX(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn))/1048576.0, 0),
-                    COALESCE(string_agg(application_name||':'||state, ' | '), '')
+                    COUNT(replay_lsn),
+                    COALESCE(string_agg(application_name||':'||state, ' / '), '')
                FROM pg_stat_replication;")
         code=$?
         [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
         [[ $code -ne 0 ]] && { echo "CRITICAL - ${libelle} : connexion impossible ($(echo "$sortie" | head -1 | cut -c1-120))"; exit $CRITICAL; }
 
-        IFS=$'\t' read -r nombre retard_mo detail <<< "$(echo "$sortie" | head -1)"
+        IFS=$'\t' read -r nombre retard_mo lisibles detail <<< "$(echo "$sortie" | head -1)"
         retard_mo=$(awk -v v="${retard_mo:-0}" 'BEGIN{ printf "%.2f", v }')
         perfdata="'retard'=${retard_mo}MB;${seuil_warning};${seuil_critical};0 'standbys'=${nombre:-0};;;0"
 
@@ -118,6 +119,11 @@ case "$mode" in
         if [[ -n "$nb_standbys" ]] && [[ "$nombre" -lt "$nb_standbys" ]]; then
             echo "CRITICAL - ${libelle} : ${nombre} standby(s) connecté(s) au lieu de ${nb_standbys} (${detail}) | ${perfdata}"
             exit $CRITICAL
+        fi
+        # Sans le rôle pg_monitor, les positions WAL sont NULL : le retard vaudrait toujours 0
+        if [[ "${lisibles:-0}" -eq 0 ]]; then
+            echo "UNKNOWN - ${libelle} : ${nombre} standby(s) mais positions WAL masquées, le compte doit avoir le rôle pg_monitor"
+            exit $UNKNOWN
         fi
         if depasse "$retard_mo" "$seuil_critical"; then
             echo "CRITICAL - ${libelle} : ${retard_mo} Mo de retard (${detail}) | ${perfdata}"; exit $CRITICAL
@@ -134,7 +140,8 @@ case "$mode" in
         [[ -z "$seuil_critical" ]] && seuil_critical=300
 
         sortie=$(interroger "SELECT pg_is_in_recovery(),
-                    COALESCE(EXTRACT(EPOCH FROM (now() - pg_last_xact_replay_timestamp()))::int, 0),
+                    CASE WHEN pg_last_wal_receive_lsn() = pg_last_wal_replay_lsn() THEN 0
+                         ELSE COALESCE(EXTRACT(EPOCH FROM (now() - pg_last_xact_replay_timestamp()))::int, 0) END,
                     COALESCE((SELECT count(*) FROM pg_stat_wal_receiver), 0);")
         code=$?
         [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
@@ -168,14 +175,14 @@ case "$mode" in
 
         sortie=$(interroger "SELECT COUNT(*) FILTER (WHERE NOT active),
                     COUNT(*),
-                    COALESCE(string_agg(slot_name, ' ') FILTER (WHERE NOT active), ''),
-                    COALESCE(MAX(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn))/1048576.0, 0)
+                    COALESCE(MAX(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn))/1048576.0, 0),
+                    COALESCE(string_agg(slot_name, ' ') FILTER (WHERE NOT active), '')
                FROM pg_replication_slots;")
         code=$?
         [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
         [[ $code -ne 0 ]] && { echo "CRITICAL - ${libelle} : connexion impossible ($(echo "$sortie" | head -1 | cut -c1-120))"; exit $CRITICAL; }
 
-        IFS=$'\t' read -r inactifs total noms retenu_mo <<< "$(echo "$sortie" | head -1)"
+        IFS=$'\t' read -r inactifs total retenu_mo noms <<< "$(echo "$sortie" | head -1)"
         retenu_mo=$(awk -v v="${retenu_mo:-0}" 'BEGIN{ printf "%.2f", v }')
         perfdata="'slots_inactifs'=${inactifs:-0};${seuil_warning};${seuil_critical};0 'slots_total'=${total:-0};;;0 'wal_retenus'=${retenu_mo}MB;;;0"
 

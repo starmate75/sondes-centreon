@@ -7,8 +7,8 @@
 # Description : Mesure le taux d'occupation du pool de connexions d'un moteur
 #               MySQL/MariaDB ou PostgreSQL : connexions actives rapportées au
 #               maximum autorisé, et connexions refusées depuis le démarrage
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_connexions.sh -m <mysql|postgres> [-H <hote>] [-P <port>]
 #               [-u <utilisateur>] [-p <motdepasse>] [-S <socket>] [-D <defaults_file>]
 #               [-d <base>] [-w <warn_%>] [-c <crit_%>] [-l <libelle>] [-t <timeout>] [-h]
@@ -127,7 +127,7 @@ case "$moteur" in
         [[ -n "$motdepasse"  ]] && export PGPASSWORD="$motdepasse"
 
         sortie=$(timeout "$delai" psql "${arguments[@]}" -d "$base" -c \
-            "SELECT (SELECT count(*) FROM pg_stat_activity),
+            "SELECT (SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'client backend'),
                     (SELECT setting::int FROM pg_settings WHERE name='max_connections'),
                     (SELECT count(*) FROM pg_stat_activity WHERE state='active');" 2>&1)
         code=$?

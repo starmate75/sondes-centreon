@@ -14,8 +14,8 @@
 #               dont 3 en quarantaine). La sonde découvre donc seule son périmètre et ne
 #               demande le détail que des sous-réseaux en quarantaine ; -s reste
 #               disponible pour se restreindre à quelques identifiants.
-# Date        : 2026-09-01
-# Version     : 1.4
+# Date        : 2026-12-22
+# Version     : 1.5
 # Usage       : ./check_sewan_stock_sous_reseaux.sh [-o <organizationId>] [-C <conf>] -s <uuid>[,<uuid>...] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -160,7 +160,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -288,10 +293,10 @@ while IFS=$'\x1f' read -r reseau statut nb_ip type jours_quarantaine description
     case "$statut" in
         QUARANTINE)
             (( nb_quarantaine++ ))
-            (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} en quarantaine${jours_quarantaine:+ ${jours_quarantaine}j}; "; (( nb_aff++ )); } ;;
+            (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} en quarantaine${jours_quarantaine:+ ${jours_quarantaine}j} / "; (( nb_aff++ )); } ;;
         TERMINATED)
             (( nb_termines++ ))
-            (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} résilié; "; (( nb_aff++ )); } ;;
+            (( nb_aff < MAX_DETAIL )) && { detail+="${etiquette} résilié / "; (( nb_aff++ )); } ;;
         AVAILABLE) (( nb_libres++ )) ;;
         IN_USE)    (( nb_utilises++ )) ;;
     esac
@@ -310,7 +315,7 @@ fi
 # En mode -s, un sous-reseau resilie est une fin de vie voulue et n est pas une anomalie :
 # seule la quarantaine signale un reseau encore reference qui ne route plus.
 anomalies=$nb_quarantaine
-(( anomalies > nb_aff )) && detail+="(+$(( anomalies - nb_aff )) autres) "
+(( anomalies > nb_aff )) && detail+="(+$(( anomalies - nb_aff )) autres) / "
 
 if (( decouverte == 1 )); then
     # nb_adresses ne couvre que les sous-reseaux detailles : la publier sur 9 252
@@ -329,15 +334,15 @@ verdict=$(awk -v p="$part" -v w="$seuil_warning" -v c="$seuil_critical" \
     'BEGIN { if (p > c) print "c"; else if (p > w) print "w"; else print "o" }')
 
 if [[ "$verdict" == "c" ]]; then
-    echo "CRITICAL - ${anomalies}/${reference} sous-réseau(x) en quarantaine (${part}%, seuil ${seuil_critical}%) -> ${detail}| ${perf}"
+    echo "CRITICAL - ${anomalies}/${reference} sous-réseau(x) en quarantaine (${part}%, seuil ${seuil_critical}%) -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif [[ "$verdict" == "w" ]]; then
-    echo "WARNING - ${anomalies}/${reference} sous-réseau(x) en quarantaine (${part}%) -> ${detail}| ${perf}"
+    echo "WARNING - ${anomalies}/${reference} sous-réseau(x) en quarantaine (${part}%) -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 fi
 if (( anomalies == 0 )); then
     echo "OK - ${reference} sous-réseau(x), aucun en quarantaine | ${perf}"
 else
-    echo "OK - ${anomalies}/${reference} sous-réseau(x) en quarantaine (${part}%), sous le seuil de ${seuil_warning}% -> ${detail}| ${perf}"
+    echo "OK - ${anomalies}/${reference} sous-réseau(x) en quarantaine (${part}%), sous le seuil de ${seuil_warning}% -> ${detail% / } | ${perf}"
 fi
 exit $STATE_OK

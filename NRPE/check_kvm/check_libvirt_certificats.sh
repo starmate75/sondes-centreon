@@ -9,7 +9,7 @@
 #               consoles série) : expiration, autorité qui ne les signe pas,
 #               clé privée qui ne correspond pas, nom d'hôte absent
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_certificats.sh [-w <jours>] [-c <jours>]
 #               [-r <racine>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -85,7 +85,11 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
 }
 

@@ -6,7 +6,7 @@
 #               [-W <warn_mem%>] [-C <crit_mem%>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.1
+# VERSION     : 1.2
 # DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -43,7 +43,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.1"
+readonly VERSION="1.2"
 
 # Valeurs par défaut
 WARN_TEMP=80
@@ -119,9 +119,13 @@ if [[ ! "${temperature}" =~ ^[0-9]+$ ]]; then
 fi
 
 # Calcul du pourcentage mémoire
+[[ "${gpu_util}" =~ ^[0-9]+$ ]] || gpu_util="?"
 mem_pct=0
-if [[ "${mem_total}" =~ ^[0-9]+$ ]] && (( mem_total > 0 )); then
+if [[ "${mem_total}" =~ ^[0-9]+$ ]] && [[ "${mem_used}" =~ ^[0-9]+$ ]] && (( mem_total > 0 )); then
     mem_pct=$(( mem_used * 100 / mem_total ))
+else
+    echo "UNKNOWN - GPU ${GPU_INDEX} (${gpu_name}) : occupation mémoire illisible"
+    exit $UNKNOWN
 fi
 
 # Gestion du power draw (peut être "N/A")
@@ -130,7 +134,9 @@ if [[ "${power_draw}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
     power_w=$(echo "${power_draw}" | awk '{printf "%d", $1}')
 fi
 
-perfdata="'gpu_util_pct'=${gpu_util}%;${WARN_MEM};${CRIT_MEM};0;100 'mem_pct'=${mem_pct}%;${WARN_MEM};${CRIT_MEM};0;100 'temperature'=${temperature};${WARN_TEMP};${CRIT_TEMP};0;100 'power_w'=${power_w}"
+perfdata=""
+[[ "${gpu_util}" =~ ^[0-9]+$ ]] && perfdata="'gpu_util_pct'=${gpu_util}%;;;0;100 "
+perfdata+="'mem_pct'=${mem_pct}%;${WARN_MEM};${CRIT_MEM};0;100 'temperature'=${temperature};${WARN_TEMP};${CRIT_TEMP};0;100 'power_w'=${power_w}"
 
 # Évaluation des seuils (température prioritaire)
 if (( temperature >= CRIT_TEMP )); then

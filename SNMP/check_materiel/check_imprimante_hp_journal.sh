@@ -24,8 +24,8 @@
 #               jamais l'historique.
 #               Le jeton d'accès est mis en cache pendant sa validité : chaque
 #               connexion inscrit « Admin Login Successful » au journal.
-# Date        : 2026-10-24
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_imprimante_hp_journal.sh -H <ip> -m <evenements|travaux> [-f <heures>] [-x <regex>] [-d <répertoire>] [-t <timeout>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # =============================================================================
@@ -206,10 +206,11 @@ if [[ "$mode" == "evenements" ]]; then
         | (.timeStamp | epoch) as $t
         | select($t >= $debut)
         | select(($maj_debut > 0 and $t >= $maj_debut and $t <= $maj_fin) | not)
-        | select($exclusion == "" or (.eventCode | test($exclusion) | not))
+        | select($exclusion == "" or (.eventCode // "" | test($exclusion) | not))
         | ([.eventData[]? | select(.key == "eventMessage" or .key == "message") | .value] | first // "") as $detail
         | [.severity, .timeStamp, .eventCode, ($detail | gsub("[;|]"; "/"))]
-        | join("\u001f")' <<< "$json_evenements" 2>/dev/null)
+        | join("\u001f")' <<< "$json_evenements" 2>/dev/null) \
+        || { echo "UNKNOWN - Journal système dans un format inattendu"; exit $STATE_UNKNOWN; }
 
     nb_critiques=0
     nb_erreurs=0
@@ -265,7 +266,8 @@ bilan=$(TZ=UTC jq -r --argjson debut "$debut" --argjson en_erreur "$travaux_en_e
        elif .completionState == "cancelled" and ($en_erreur | index($id) | not) then "annule"
        else "echec" end) as $statut
     | [$statut, (.completionTime // .startTime), .jobType, ($cause | gsub("[;|]"; "/"))]
-    | join("\u001f")' <<< "$json_travaux" 2>/dev/null)
+    | join("\u001f")' <<< "$json_travaux" 2>/dev/null) \
+    || { echo "UNKNOWN - Historique des travaux dans un format inattendu"; exit $STATE_UNKNOWN; }
 
 nb_total=0
 nb_echecs=0

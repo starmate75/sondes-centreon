@@ -13,8 +13,8 @@
 #               3 intervalles (et -H heures) ; son heartbeat est trop court
 #               s'il fait moins de 2 intervalles — au-delà, rrdtool invalide
 #               chaque point et le graphe reste vide sans aucune erreur.
-# Date        : 2026-10-21
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_centreon_rrd.sh -m <manquants|orphelins|figes|heartbeat>
 #               [-d <repertoire>] [-H <heures>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-f <conf.pm>] [-h]
@@ -136,6 +136,10 @@ case "$mode" in
     figes|heartbeat)
         # métrique<TAB>intervalle (s)<TAB>dernier contrôle<TAB>hôte/service
         filtre=""
+        if [[ "$mode" == "heartbeat" ]] && ! command -v rrdtool >/dev/null 2>&1; then
+            echo "UNKNOWN - ${libelle} : rrdtool introuvable"
+            exit $UNKNOWN
+        fi
         [[ "$mode" == "heartbeat" ]] && filtre="AND s.check_interval > 5"
         lignes=$(interroger "
             SELECT m.metric_id, ROUND(s.check_interval * 60), IFNULL(s.last_check, 0), CONCAT(h.name, '/', s.description)

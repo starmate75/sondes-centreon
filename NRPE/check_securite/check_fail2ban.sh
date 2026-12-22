@@ -5,8 +5,8 @@
 # USAGE       : check_fail2ban.sh [-j <jail>] [-w <warn>] [-c <crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -78,6 +78,10 @@ fi
 # Vérification que fail2ban est en cours d'exécution
 statut_service=$(timeout "${TIMEOUT}" fail2ban-client ping 2>&1)
 if [[ $? -ne 0 ]] || [[ "${statut_service}" != *"pong"* ]]; then
+    if grep -qi 'permission denied' <<< "${statut_service}"; then
+        echo "UNKNOWN - Socket de fail2ban inaccessible à $(id -un) : exécuter la sonde en root (sudo)"
+        exit "${UNKNOWN}"
+    fi
     echo "CRITICAL - Le service fail2ban ne répond pas (arrêté ou inaccessible)"
     exit "${CRITICAL}"
 fi
@@ -86,6 +90,7 @@ fi
 total_ips=0
 jails_actives=0
 detail_jails=""
+jails_muettes=""
 
 if [[ -n "${JAIL}" ]]; then
     # Surveillance d'une jail spécifique
@@ -105,8 +110,8 @@ else
         | grep "Jail list" | sed 's/.*Jail list://;s/,//g' || true)
 
     if [[ -z "${liste_jails}" ]]; then
-        echo "OK - fail2ban actif mais aucune jail configurée | 'ips_bannies'=0;${WARN};${CRIT} 'jails_actives'=0"
-        exit "${OK}"
+        echo "WARNING - fail2ban actif mais aucune jail configurée : rien n'est protégé | 'ips_bannies'=0;${WARN};${CRIT} 'jails_actives'=0"
+        exit "${WARNING}"
     fi
 
     # Parcours de chaque jail
@@ -116,14 +121,19 @@ else
 
         resultat_jail=$(timeout "${TIMEOUT}" fail2ban-client status "${jail}" 2>/dev/null || true)
         ips_jail=$(awk 'tolower($0) ~ /currently banned/ {print $NF; exit}' <<< "${resultat_jail}" || echo "0")
-        ips_jail=${ips_jail:-0}
 
         if [[ "${ips_jail}" =~ ^[0-9]+$ ]]; then
             total_ips=$(( total_ips + ips_jail ))
             jails_actives=$(( jails_actives + 1 ))
+        else
+            jails_muettes+="${jail} "
         fi
     done
     detail_jails="${jails_actives} jails actives"
+    if [[ -n "${jails_muettes}" ]]; then
+        echo "UNKNOWN - fail2ban : jail(s) sans réponse : ${jails_muettes% }"
+        exit "${UNKNOWN}"
+    fi
 fi
 
 # Validation du résultat

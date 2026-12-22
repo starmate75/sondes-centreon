@@ -13,8 +13,8 @@
 #               compte. Les comptes éligibles sans licence sont donc comptés, jamais
 #               signalés — sans quoi la sonde dénoncerait les 43 comptes d'un parc
 #               qui n'a simplement pas souscrit Webex.
-# Date        : 2026-08-31
-# Version     : 1.3
+# Date        : 2026-12-22
+# Version     : 1.4
 # Usage       : ./check_sewan_collaboration_webex.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-F <min>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -156,7 +156,7 @@ while IFS=$'\x1f' read -r login site actif autorise licence_active licence; do
         # Une licence active sur un compte désactivé reste facturée
         if [[ "$actif" == "0" ]]; then
             (( nb_orphelines++ ))
-            (( nb_aff < MAX_DETAIL )) && { detail+="${login}@${site} licence sur compte désactivé; "; (( nb_aff++ )); }
+            (( nb_aff < MAX_DETAIL )) && { detail+="${login}@${site} licence sur compte désactivé / "; (( nb_aff++ )); }
         fi
     elif [[ "$autorise" == "1" && "$actif" == "1" ]]; then
         # isWebexAllowed est vrai sur la totalite du parc : c est l eligibilite de
@@ -171,7 +171,7 @@ if (( nb_examines == 0 )); then
 fi
 
 nb_ecarts=$nb_orphelines
-(( nb_ecarts > nb_aff )) && detail+="(+$(( nb_ecarts - nb_aff )) autres) "
+(( nb_ecarts > nb_aff )) && detail+="(+$(( nb_ecarts - nb_aff )) autres) / "
 
 perf="'comptes_examines'=${nb_examines};;;0 'eligibles'=${nb_autorises};;;0 'licences_actives'=${nb_licences};;;0 'eligibles_sans_licence'=${nb_sans_licence};;;0 'licences_orphelines'=${nb_orphelines};;;0 'ecarts'=${nb_ecarts};${seuil_warning};${seuil_critical};0"
 repartition=""
@@ -181,10 +181,10 @@ for cle in "${!par_licence[@]}"; do
 done
 
 if (( nb_ecarts >= seuil_critical )); then
-    echo "CRITICAL - ${nb_orphelines} licence(s) Webex active(s) sur un compte désactivé, facturée(s) pour rien -> ${detail}| ${perf}"
+    echo "CRITICAL - ${nb_orphelines} licence(s) Webex active(s) sur un compte désactivé, facturée(s) pour rien -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( nb_ecarts >= seuil_warning )); then
-    echo "WARNING - ${nb_orphelines} licence(s) Webex active(s) sur un compte désactivé, facturée(s) pour rien -> ${detail}| ${perf}"
+    echo "WARNING - ${nb_orphelines} licence(s) Webex active(s) sur un compte désactivé, facturée(s) pour rien -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 else
     if (( nb_licences == 0 )); then

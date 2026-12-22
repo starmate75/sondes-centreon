@@ -5,8 +5,8 @@
 # USAGE       : check_erreurs_interface.sh -i <interface> [-w <warn>] [-c <crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -113,28 +113,17 @@ rx_dropped_actuel=$(cat "${chemin_rx_dropped}")
 tx_dropped_actuel=$(cat "${chemin_tx_dropped}")
 
 # --- Vérification des droits sur le répertoire de cache ---
-if [[ ! -d "${repertoire_cache}" ]]; then
-    mkdir -p "${repertoire_cache}" 2>/dev/null || \
-    sudo mkdir -p "${repertoire_cache}" 2>/dev/null || {
-        echo "UNKNOWN - Impossible de créer ${repertoire_cache} (même avec sudo)"
-        exit "${UNKNOWN}"
-    }
-    sudo chown "$(whoami):$(whoami)" "${repertoire_cache}" 2>/dev/null || true
-fi
-
+mkdir -p "${repertoire_cache}" 2>/dev/null
 if [[ ! -w "${repertoire_cache}" ]]; then
-    sudo chown "$(whoami):$(whoami)" "${repertoire_cache}" 2>/dev/null || {
-        echo "UNKNOWN - Répertoire ${repertoire_cache} non accessible en écriture"
-        exit "${UNKNOWN}"
-    }
+    echo "UNKNOWN - Répertoire ${repertoire_cache} non accessible en écriture par $(id -un)"
+    exit "${UNKNOWN}"
 fi
-
 fichier_cache="${repertoire_cache}/neterr_${interface}.cache"
 
 if [[ ! -f "${fichier_cache}" ]]; then
     # Pas de cache : initialisation et sortie OK
     echo "${horodatage_actuel} ${rx_errors_actuel} ${tx_errors_actuel} ${rx_dropped_actuel} ${tx_dropped_actuel}" > "${fichier_cache}"
-    echo "OK - Initialisation du cache pour ${interface} | rx_err_s=0;${WARN};${CRIT} tx_err_s=0;${WARN};${CRIT} rx_drop_s=0 tx_drop_s=0"
+    echo "OK - Initialisation du cache pour ${interface} | 'rx_err_s'=0;${WARN};${CRIT} 'tx_err_s'=0;${WARN};${CRIT} 'rx_drop_s'=0 'tx_drop_s'=0"
     exit ${OK}
 fi
 
@@ -172,7 +161,7 @@ rx_drop_s=$(( delta_rx_dropped / delta_temps ))
 tx_drop_s=$(( delta_tx_dropped / delta_temps ))
 
 # --- Construction des perfdata ---
-perfdata="rx_err_s=${rx_err_s};${WARN};${CRIT} tx_err_s=${tx_err_s};${WARN};${CRIT} rx_drop_s=${rx_drop_s} tx_drop_s=${tx_drop_s}"
+perfdata="'rx_err_s'=${rx_err_s};${WARN};${CRIT} 'tx_err_s'=${tx_err_s};${WARN};${CRIT} 'rx_drop_s'=${rx_drop_s} 'tx_drop_s'=${tx_drop_s}"
 
 # --- Évaluation des seuils : on prend le pire des taux d'erreur RX/TX ---
 taux_max=${rx_err_s}

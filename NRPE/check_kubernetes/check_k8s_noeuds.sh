@@ -7,8 +7,8 @@
 # Description : Vérifie l'état des nœuds d'un cluster Kubernetes : nœuds non
 #               Ready, conditions de pression (disque, mémoire, PID) et nœuds
 #               isolés par cordon ou en cours de drain
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_k8s_noeuds.sh -m <pret|pression|isoles> [-k <kubeconfig>]
 #               [-C <contexte>] [-f <regex>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -84,7 +84,7 @@ fi
 lignes=$(echo "$sortie" | jq -r --arg filtre "$filtre" '
     .items[]
     | select($filtre == "" or (.metadata.name | test($filtre)))
-    | ([.status.conditions[] | select(.type != "Ready" and .status == "True") | .type]) as $alertes
+    | ([.status.conditions[] | select(.type != "Ready" and .type != "EtcdIsVoter" and .status == "True") | .type]) as $alertes
     | [ .metadata.name,
         ([.status.conditions[] | select(.type == "Ready") | .status] | first // "Unknown"),
         (if ($alertes | length) == 0 then "-" else ($alertes | join(",")) end),

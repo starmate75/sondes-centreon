@@ -11,8 +11,8 @@
 #               clusters ; perfdata PAR cluster en option (-p, à réserver à un
 #               sous-ensemble via -T). Préoccupation « planification capacité »,
 #               distincte de la disponibilité et des conditions/alertes.
-# Date        : 2026-07-23
-# Version     : 1.3
+# Date        : 2026-12-22
+# Version     : 1.4
 # Usage       : ./check_scale_fleet_capacite.sh [-U <url>] [-w <pct>] [-c <pct>] [-T <tag>] [-p] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -141,7 +141,7 @@ while (( total < 0 )) || (( offset < total )); do
         exit $STATE_UNKNOWN
     fi
     lignes=$(echo "$reponse" | jq -r '
-        .items[] | [.name, (.storagePercent | tostring), .onlineStatus, (.tags // "")] | @tsv' 2>/dev/null)
+        .items[] | [.name, (.storagePercent | (tonumber? // "null") | if type == "number" then floor else . end | tostring), .onlineStatus, (.tags // "")] | @tsv' 2>/dev/null)
     [[ -n "$lignes" ]] && tous_clusters+="${lignes}"$'\n'
     (( total == 0 )) && break
     offset=$(( offset + limit ))
@@ -179,9 +179,9 @@ while IFS=$'\t' read -r nom storage online tags; do
     fi
 
     if (( storage >= seuil_critique )); then
-        (( nb_critical++ )); ajouter_detail "${nom}(${storage}% CRIT); "; pire=$STATE_CRITICAL
+        (( nb_critical++ )); ajouter_detail "${nom}(${storage}% CRIT) / "; pire=$STATE_CRITICAL
     elif (( storage >= seuil_warning )); then
-        (( nb_warning++ )); ajouter_detail "${nom}(${storage}% WARN); "
+        (( nb_warning++ )); ajouter_detail "${nom}(${storage}% WARN) / "
         (( pire < STATE_WARNING )) && pire=$STATE_WARNING
     fi
 done <<< "$tous_clusters"
@@ -202,10 +202,10 @@ perf="'clusters_total'=${nb_total};;;0 'clusters_warn'=${nb_warning};;;0 'cluste
 [[ -n "$perfdata" ]] && perf+=" ${perfdata% }"
 
 if (( pire == STATE_CRITICAL )); then
-    echo "CRITICAL - ${etendue} : ${nb_critical} au-delà de ${seuil_critique}%, ${nb_warning} au-delà de ${seuil_warning}% (max ${maxi}%, moy ${moyenne}%) -> ${detail}| ${perf}"
+    echo "CRITICAL - ${etendue} : ${nb_critical} au-delà de ${seuil_critique}%, ${nb_warning} au-delà de ${seuil_warning}% (max ${maxi}%, moy ${moyenne}%) -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( pire == STATE_WARNING )); then
-    echo "WARNING - ${etendue} : ${nb_warning} au-delà de ${seuil_warning}% (max ${maxi}%, moy ${moyenne}%) -> ${detail}| ${perf}"
+    echo "WARNING - ${etendue} : ${nb_warning} au-delà de ${seuil_warning}% (max ${maxi}%, moy ${moyenne}%) -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 else
     echo "OK - ${etendue} : stockage sous ${seuil_warning}% partout (max ${maxi}%, moy ${moyenne}%) | ${perf}"

@@ -10,8 +10,8 @@
 #               graphes de parc. Avec -k, elle alerte sur les statuts jugés
 #               anormaux (bloqué, en quarantaine, en erreur) dont les libellés
 #               varient selon les produits souscrits.
-# Date        : 2026-08-31
-# Version     : 1.3
+# Date        : 2026-12-22
+# Version     : 1.4
 # Usage       : ./check_sewan_stock.sh [-o <organizationId>] [-C <conf>] [-r <type>] [-k <motif>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -166,7 +166,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(printf '%s' "$corps" | curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(printf '%s' "$corps" | curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data-binary @- \
@@ -329,11 +334,11 @@ while IFS=$'\x1f' read -r type statut identifiant; do
     par_statut["$statut"]=$(( ${par_statut["$statut"]:-0} + 1 ))
     if [[ -n "$motif_anormal" ]] && [[ "$statut" =~ ${motif_anormal} ]]; then
         (( nb_anormales++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${identifiant:-$type}(${statut}); "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${identifiant:-$type}(${statut}) / "; (( nb_aff++ )); }
     fi
 done <<< "$ressources"
 
-(( nb_anormales > nb_aff )) && detail+="(+$(( nb_anormales - nb_aff )) autres) "
+(( nb_anormales > nb_aff )) && detail+="(+$(( nb_anormales - nb_aff )) autres) / "
 
 if (( nb_total == 0 )); then
     echo "UNKNOWN - Aucune ressource retournée pour ce périmètre"

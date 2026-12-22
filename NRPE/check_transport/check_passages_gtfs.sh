@@ -12,8 +12,8 @@
 #               -w minutes parmi les passages affichés → WARNING.
 #               Hors service (nuit, dimanche, vacances), les premiers passages
 #               du prochain jour de service sont affichés, jusqu'à J+7.
-# Date        : 2026-10-17
-# Version     : 1.6
+# Date        : 2026-12-22
+# Version     : 1.7
 # Usage       : ./check_passages_gtfs.sh -g <url_zip_gtfs> -l <route_id> -s <stop_ids> [-r <url_gtfs_rt>] [-n <nb>] [-w <min>] [-P <fichier_proto>] [-t <timeout>]
 # =============================================================================
 # PRÉREQUIS (une fois par poller) :
@@ -129,7 +129,7 @@ if [[ -n "$url_rt" ]]; then
     if ! command -v protoc &>/dev/null || [[ ! -r "$proto" ]]; then
         mention_rt=" — temps réel ignoré : protoc ou schéma absent"
     else
-        brut=$(curl -sfL --max-time "$timeout" "$url_rt" 2>/dev/null \
+        brut=$(curl -sfL --max-time $(( SECONDS + timeout > 50 ? (SECONDS < 49 ? 50 - SECONDS : 1) : timeout )) "$url_rt" 2>/dev/null \
             | protoc --proto_path="$(dirname "$proto")" --decode=transit_realtime.FeedMessage "$(basename "$proto")" 2>/dev/null)
         if [[ -z "$brut" ]]; then
             mention_rt=" — temps réel indisponible"

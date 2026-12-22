@@ -8,8 +8,8 @@
 #               Redfish (Dell iDRAC, HPE iLO, Lenovo XCC, Supermicro) : santé
 #               globale, alimentations, ventilateurs, températures, disques et
 #               journal. Équivalent NRPE de check_baie_snmp, sans SNMP
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_redfish.sh -H <bmc> -u <utilisateur> -p <motdepasse>
 #               -m <sante|alimentations|ventilateurs|temperature|disques|journal>
 #               [-S <systeme>] [-w <warn>] [-c <crit>] [-l <libelle>] [-k]
@@ -202,10 +202,23 @@ case "$mode" in
         controleurs=$(echo "$reponse" | jq -r '.Members[]?."@odata.id" // empty')
         [[ -z "$controleurs" ]] && { echo "UNKNOWN - ${libelle} : aucun contrôleur de stockage publié"; exit $UNKNOWN; }
 
-        total=0; en_defaut=0; noms=""
+        total=0; en_defaut=0; noms=""; non_lus=0
         while IFS= read -r chemin; do
             [[ -z "$chemin" ]] && continue
             detail=$(interroger "$chemin")
+            # Le contrôleur ne donne en général que le lien de chaque disque : l'état se lit à cette adresse
+            disques=$(echo "$detail" | jq -r '.Drives[]? | select(.Status == null) | ."@odata.id" // empty' 2>/dev/null)
+            if [[ -n "$disques" ]]; then
+                detail='{"Drives":['
+                while IFS= read -r lien; do
+                    (( SECONDS > 45 )) && { non_lus=$((non_lus + 1)); continue; }
+                    disque=$(interroger "$lien")
+                    if ! echo "$disque" | jq -e '.Status' >/dev/null 2>&1; then non_lus=$((non_lus + 1)); continue; fi
+                    [[ "$detail" == *'[' ]] || detail+=','
+                    detail+="$disque"
+                done <<< "$disques"
+                detail+=']}'
+            fi
             while IFS=$'\t' read -r nom sante; do
                 [[ -z "$nom" ]] && continue
                 total=$((total + 1))
@@ -215,6 +228,7 @@ case "$mode" in
             done <<< "$(echo "$detail" | jq -r '.Drives[]? | [(.Name // ."@odata.id" // "?"), (.Status.Health // "OK")] | @tsv' 2>/dev/null)"
         done <<< "$controleurs"
 
+        [[ "$non_lus" -gt 0 && "$en_defaut" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : état illisible pour ${non_lus} disque(s), ${total} autre(s) sain(s)"; exit $UNKNOWN; }
         [[ "$total" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun disque publié par les contrôleurs"; exit $UNKNOWN; }
         perfdata="'disques_en_defaut'=${en_defaut};${seuil_warning};${seuil_critical};0 'disques'=${total};;;0"
 
@@ -235,6 +249,7 @@ case "$mode" in
             reponse=$(interroger "/redfish/v1/Managers/${systeme}/LogServices/Log/Entries")
         fi
         verifier "$reponse"
+        echo "$reponse" | jq -e '.Members | type == "array"' >/dev/null 2>&1 || { echo "UNKNOWN - ${libelle} : journal absent de la réponse du contrôleur"; exit $UNKNOWN; }
 
         total=$(echo "$reponse" | jq -r '[.Members[]?] | length')
         critiques=$(echo "$reponse" | jq -r '[.Members[]? | select(.Severity == "Critical")] | length')

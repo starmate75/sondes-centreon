@@ -11,8 +11,8 @@
 #               accessoirement une source de coût quand la destination est un
 #               mobile ou l'international. Le motif -x désigne les destinations
 #               jugées anormales.
-# Date        : 2026-08-31
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_sewan_trunk_renvois.sh [-o <organizationId>] [-C <conf>] [-x <motif>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -168,7 +168,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -303,7 +308,7 @@ while IFS=$'\x1f' read -r id regle destination; do
 
     if (( anormal == 1 )); then
         (( nb_anormaux++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${nom} ${regle} -> ${destination}; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${nom} ${regle} -> ${destination} / "; (( nb_aff++ )); }
     fi
 done < <(jq -r '
     .id as $id
@@ -312,15 +317,15 @@ done < <(jq -r '
     | [ $id, (.rule // "?"), (.transferTo // "") ]
     | map(if . == null then "" else tostring end) | join("\u001f")' "$resultats" 2>/dev/null)
 
-(( nb_anormaux > nb_aff )) && detail+="(+$(( nb_anormaux - nb_aff )) autres) "
+(( nb_anormaux > nb_aff )) && detail+="(+$(( nb_anormaux - nb_aff )) autres) / "
 
 perf="'trunks_actifs'=${nb_trunks};;;0 'renvois_actifs'=${nb_renvois};;;0 'renvois_inconditionnels'=${nb_directs};;;0 'renvois_anormaux'=${nb_anormaux};${seuil_warning};${seuil_critical};0"
 
 if (( nb_anormaux >= seuil_critical )); then
-    echo "CRITICAL - ${nb_anormaux} renvoi(s) vers une destination anormale -> ${detail}| ${perf}"
+    echo "CRITICAL - ${nb_anormaux} renvoi(s) vers une destination anormale -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( nb_anormaux >= seuil_warning )); then
-    echo "WARNING - ${nb_anormaux} renvoi(s) vers une destination anormale -> ${detail}| ${perf}"
+    echo "WARNING - ${nb_anormaux} renvoi(s) vers une destination anormale -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 else
     echo "OK - ${nb_renvois} renvoi(s) actif(s) sur ${nb_trunks} trunk(s), aucune destination anormale (${nb_directs} inconditionnel(s)) | ${perf}"

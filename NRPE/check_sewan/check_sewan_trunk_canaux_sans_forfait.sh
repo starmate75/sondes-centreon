@@ -8,8 +8,8 @@
 #               ils portent des appels — mais sont facturés hors abonnement. L'écart
 #               est comptable et jamais technique : aucune supervision de
 #               disponibilité ne le verra, et il se découvre sur la facture.
-# Date        : 2026-09-01
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_sewan_trunk_canaux_sans_forfait.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -154,7 +154,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -287,20 +292,20 @@ while IFS=$'\x1f' read -r id nb_c liste; do
     (( nb_c == 0 )) && continue
     nb_hors_forfait=$(( nb_hors_forfait + nb_c ))
     (( nb_trunks_ko++ ))
-    (( nb_aff < MAX_DETAIL )) && { detail+="${nom_trunk[$id]:-$id} ${nb_c} canal/canaux hors forfait${liste:+ (${liste})}; "; (( nb_aff++ )); }
+    (( nb_aff < MAX_DETAIL )) && { detail+="${nom_trunk[$id]:-$id} ${nb_c} canal/canaux hors forfait${liste:+ (${liste})} / "; (( nb_aff++ )); }
 done < <(jq -r '
     [ .id, (.canaux | length), (.canaux | map(tostring) | join(",")) ]
     | map(if . == null then "" else tostring end) | join("\u001f")' "$resultats" 2>/dev/null)
 
-(( nb_trunks_ko > nb_aff )) && detail+="(+$(( nb_trunks_ko - nb_aff )) autres) "
+(( nb_trunks_ko > nb_aff )) && detail+="(+$(( nb_trunks_ko - nb_aff )) autres) / "
 
 perf="'trunks'=${nb_trunks_vus};;;0 'canaux_declares'=${nb_canaux_declares};;;0 'canaux_hors_forfait'=${nb_hors_forfait};${seuil_warning};${seuil_critical};0 'trunks_concernes'=${nb_trunks_ko};;;0"
 
 if (( nb_hors_forfait >= seuil_critical )); then
-    echo "CRITICAL - ${nb_hors_forfait} canal/canaux hors forfait sur ${nb_trunks_ko} trunk(s) -> ${detail}| ${perf}"
+    echo "CRITICAL - ${nb_hors_forfait} canal/canaux hors forfait sur ${nb_trunks_ko} trunk(s) -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( nb_hors_forfait >= seuil_warning )); then
-    echo "WARNING - ${nb_hors_forfait} canal/canaux hors forfait sur ${nb_trunks_ko} trunk(s) -> ${detail}| ${perf}"
+    echo "WARNING - ${nb_hors_forfait} canal/canaux hors forfait sur ${nb_trunks_ko} trunk(s) -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 fi
 echo "OK - ${nb_canaux_declares} canal/canaux sur ${nb_trunks_vus} trunk(s) actif(s), tous rattachés à un forfait | ${perf}"

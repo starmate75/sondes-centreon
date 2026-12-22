@@ -14,8 +14,8 @@
 #               n'alerte donc qu'avec -E, à poser le jour où une obligation
 #               d'archivage existe : un poste censé enregistrer et passé à DISABLED
 #               ne se voit alors nulle part avant qu'on ne cherche la bande.
-# Date        : 2026-08-31
-# Version     : 1.3
+# Date        : 2026-12-22
+# Version     : 1.4
 # Usage       : ./check_sewan_enregistrement_appels.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-a <mode>] [-F <min>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -186,8 +186,8 @@ detail=$(jq -r --arg attendu "$mode_attendu" --argjson max "$MAX_DETAIL" '
       | select($attendu == "TOUS" or .detail.enregistrement.recordingMode == $attendu)
       | select(.detail.enregistrement.recordingStatus != "ENABLED")
       | "\(.voipLogin // .id)@\(.siteName // "site inconnu")(\(.detail.enregistrement.recordingMode))" ]
-    | (.[0:$max] | join("; ")) as $liste
-    | if length > $max then "\($liste); (+\(length - $max) autres)" else $liste end' \
+    | (.[0:$max] | join(" / ")) as $liste
+    | if length > $max then "\($liste) / (+\(length - $max) autres)" else $liste end' \
     "$fichier_cache" 2>/dev/null)
 
 if (( nb_ecarts >= seuil_critical )); then

@@ -13,8 +13,8 @@
 #               interrogée en direct à chaque contrôle, elle approchait ou dépassait les
 #               60 s au bout desquels le moteur Centreon coupe un check. -L interroge
 #               l'API en direct.
-# Date        : 2026-08-31
-# Version     : 1.4
+# Date        : 2026-12-22
+# Version     : 1.5
 # Usage       : ./check_sewan_mobile.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -176,7 +176,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(printf '%s' "$corps" | curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(printf '%s' "$corps" | curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data-binary @- \
@@ -296,14 +301,14 @@ while IFS=$'\x1f' read -r numero statut erreur; do
         used)
             if [[ -n "$erreur" ]]; then
                 (( nb_anomalies++ ))
-                (( nb_aff < MAX_DETAIL )) && { detail+="${numero}(activation: ${erreur}); "; (( nb_aff++ )); }
+                (( nb_aff < MAX_DETAIL )) && { detail+="${numero}(activation: ${erreur}) / "; (( nb_aff++ )); }
             else
                 (( nb_en_service++ ))
             fi
             ;;
         rejected|restricted|suspended)
             (( nb_anomalies++ ))
-            (( nb_aff < MAX_DETAIL )) && { detail+="${numero}(${statut}); "; (( nb_aff++ )); }
+            (( nb_aff < MAX_DETAIL )) && { detail+="${numero}(${statut}) / "; (( nb_aff++ )); }
             ;;
         cancelled|terminated|scheduledTermination)
             (( nb_resiliees++ ))
@@ -315,7 +320,7 @@ while IFS=$'\x1f' read -r numero statut erreur; do
     esac
 done <<< "$lignes_brutes"
 
-(( nb_anomalies > nb_aff )) && detail+="(+$(( nb_anomalies - nb_aff )) autres) "
+(( nb_anomalies > nb_aff )) && detail+="(+$(( nb_anomalies - nb_aff )) autres) / "
 
 if (( nb_total == 0 )); then
     echo "UNKNOWN - Aucune ligne mobile retournée pour ce périmètre"

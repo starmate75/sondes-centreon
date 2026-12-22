@@ -10,8 +10,8 @@
 #               heures avec son heure, température de l'eau, et record du
 #               point depuis octobre 2021 (début des archives du modèle).
 #               Seuils -w/-c sur la hauteur maximale prévue des vagues (m).
-# Date        : 2026-10-27
-# Version     : 1.5
+# Date        : 2026-12-22
+# Version     : 1.6
 # Usage       : ./check_vagues.sh -l <lat,lon> [-H <heures>] [-w <m>] [-c <m>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -39,6 +39,14 @@ readonly API="https://marine-api.open-meteo.com/v1/marine"
 readonly DEBUT_ARCHIVES="2021-10-01"
 readonly REPERTOIRE_CACHE="/var/tmp"
 export LC_ALL=C
+
+# Temps accordé au prochain appel : -t au plus, 50 s pour l'ensemble (Centreon coupe à 60 s)
+reste() {
+    local r=$(( 50 - SECONDS ))
+    (( r > timeout )) && r=$timeout
+    (( r < 1 )) && r=1
+    echo "$r"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -l <lat,lon> [-H <heures>] [-w <m>] [-c <m>] [-t <timeout>]"
@@ -83,7 +91,7 @@ command -v jq &>/dev/null || { echo "UNKNOWN - la commande jq est requise"; exit
 
 jours=$(( horizon / 24 + 2 ))
 (( jours > 7 )) && jours=7
-json=$(curl -s --max-time "$timeout" "${API}?latitude=${latitude}&longitude=${longitude}&hourly=wave_height,wave_direction,wave_period&current=wave_height,wave_direction,wave_period,sea_surface_temperature&timeformat=unixtime&forecast_days=${jours}&cell_selection=sea" 2>/dev/null)
+json=$(curl -s --max-time "$(reste)" "${API}?latitude=${latitude}&longitude=${longitude}&hourly=wave_height,wave_direction,wave_period&current=wave_height,wave_direction,wave_period,sea_surface_temperature&timeformat=unixtime&forecast_days=${jours}&cell_selection=sea" 2>/dev/null)
 code=$?
 [[ $code -ne 0 || -z "$json" ]] && { echo "UNKNOWN - API marine Open-Meteo injoignable (curl exit ${code})"; exit $UNKNOWN; }
 jq -e '.current.wave_height != null' <<< "$json" &>/dev/null || { echo "UNKNOWN - Pas de données de vagues à cette position : $(jq -r '.reason // "point à terre ou hors modèle"' <<< "$json" 2>/dev/null)"; exit $UNKNOWN; }
@@ -107,7 +115,7 @@ temperature=""
 # l'appel échoue
 cache_record="${REPERTOIRE_CACHE}/check_vagues_record_${latitude}_${longitude}"
 if [[ -z "$(find "$cache_record" -mmin -1440 2>/dev/null)" ]]; then
-    historique=$(curl -s --max-time $(( timeout * 3 )) "${API}?latitude=${latitude}&longitude=${longitude}&hourly=wave_height&timeformat=unixtime&start_date=${DEBUT_ARCHIVES}&end_date=$(date -d yesterday +%F)&cell_selection=sea" 2>/dev/null)
+    historique=$(curl -s --max-time $(( 50 - SECONDS )) "${API}?latitude=${latitude}&longitude=${longitude}&hourly=wave_height&timeformat=unixtime&start_date=${DEBUT_ARCHIVES}&end_date=$(date -d yesterday +%F)&cell_selection=sea" 2>/dev/null)
     ligne=$(jq -r '.hourly as $h | [range(0; $h.time | length) | select($h.wave_height[.] != null) | {t: $h.time[.], h: $h.wave_height[.]}]
         | max_by(.h) | "\(.h) \(.t)"' <<< "$historique" 2>/dev/null)
     [[ "$ligne" =~ ^[0-9.]+\ [0-9]+$ ]] && echo "$ligne" > "${cache_record}.$$" && mv -f "${cache_record}.$$" "$cache_record"

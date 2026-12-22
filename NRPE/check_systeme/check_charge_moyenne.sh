@@ -5,8 +5,8 @@
 # USAGE       : check_charge_moyenne.sh [-w <warn>] [-c <crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # Les seuils sont exprimés en ratio load/cœurs
 # Exemple : -w 0.8 -c 1.0 = alerter à 80% / 100% des cœurs saturés
@@ -110,7 +110,9 @@ ratio_display=$(awk -v charge_val="${load1}" -v coeurs="${nb_coeurs}" \
     'BEGIN { printf "%.2f", charge_val / coeurs }')
 
 # --- Perfdata ---
-perfdata="'load1'=${load1};${WARN};${CRIT};0; 'load5'=${load5};;;0; 'load15'=${load15};;;0; 'coeurs'=${nb_coeurs}"
+# Seuils ramenés à l'échelle de la métrique : ratio × nombre de cœurs
+seuils_load1=$(LC_ALL=C awk -v w="${WARN}" -v c="${CRIT}" -v n="${nb_coeurs}" 'BEGIN { printf "%g;%g", w * n, c * n }')
+perfdata="'load1'=${load1};${seuils_load1};0; 'load5'=${load5};;;0; 'load15'=${load15};;;0; 'coeurs'=${nb_coeurs}"
 
 # --- Évaluation du statut ---
 message="Load: ${load1}/${load5}/${load15} sur ${nb_coeurs} cœur(s) (ratio: ${ratio_display})"

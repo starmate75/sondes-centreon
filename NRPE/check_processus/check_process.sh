@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_process.sh
 # Description : Vérifie qu'une liste de processus sont tous actifs
-# Date        : 2026-05-13
-# Version     : 2.0
+# Date        : 2026-12-22
+# Version     : 2.1
 # Usage       : ./check_process.sh -n <proc1,proc2,...>
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -78,7 +78,8 @@ MISSING_PROCESSES=()
 
 for process in "${PROCESSES[@]}"; do
     process="${process// /}"
-    if pgrep -x "$process" > /dev/null 2>&1; then
+    # Le noyau tronque le nom des processus à 15 caractères
+    if pgrep -x "${process:0:15}" > /dev/null 2>&1; then
         (( RUNNING_COUNT++ ))
     else
         MISSING_PROCESSES+=("$process")
@@ -86,12 +87,12 @@ for process in "${PROCESSES[@]}"; do
 done
 
 MISSING_LIST=$(IFS=","; echo "${MISSING_PROCESSES[*]:-}")
-PERFDATA="processes_running=$RUNNING_COUNT;$TOTAL_PROCESSES;$TOTAL_PROCESSES;0;$TOTAL_PROCESSES"
+PERFDATA="'processes_running'=$RUNNING_COUNT;$TOTAL_PROCESSES;$TOTAL_PROCESSES;0;$TOTAL_PROCESSES"
 
 if [[ "$RUNNING_COUNT" -eq "$TOTAL_PROCESSES" ]]; then
-    echo "OK: Tous les processus sont actifs | $PERFDATA"
+    echo "OK - Tous les processus sont actifs | $PERFDATA"
     exit $OK
 else
-    echo "CRITICAL: $RUNNING_COUNT/$TOTAL_PROCESSES processus actifs. Manquant(s): $MISSING_LIST | $PERFDATA"
+    echo "CRITICAL - $RUNNING_COUNT/$TOTAL_PROCESSES processus actifs. Manquant(s): $MISSING_LIST | $PERFDATA"
     exit $CRITICAL
 fi

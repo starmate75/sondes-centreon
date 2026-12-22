@@ -10,8 +10,8 @@
 #               *_IN_PROGRESS, ou porteurs d'un code d'erreur -> WARNING).
 #               Les trunks TERMINATED sont une fin de vie voulue : comptés à
 #               part et jamais alarmants.
-# Date        : 2026-08-31
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_sewan_trunk.sh -o <organizationId> [-C <conf>] [-t <sec>] [-T]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -152,7 +152,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(printf '%s' "$corps" | curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(printf '%s' "$corps" | curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data-binary @- \
@@ -248,12 +253,12 @@ while IFS=$'\x1f' read -r nom statut nb_canaux nb_sites nb_numeros codes; do
     case "$statut" in
         DISCONNECTED|SUSPENDED|CREATION_FAILED)
             (( nb_coupes++ )); pire=$STATE_CRITICAL
-            (( nb_c_aff < MAX_DETAIL )) && { detail_coupes+="${nom}(${statut}); "; (( nb_c_aff++ )); }
+            (( nb_c_aff < MAX_DETAIL )) && { detail_coupes+="${nom}(${statut}) / "; (( nb_c_aff++ )); }
             ;;
         ACTIVE)
             if [[ -n "$codes" ]]; then
                 (( nb_degrades++ )); (( pire < STATE_WARNING )) && pire=$STATE_WARNING
-                (( nb_d_aff < MAX_DETAIL )) && { detail_degrades+="${nom}[${codes}]; "; (( nb_d_aff++ )); }
+                (( nb_d_aff < MAX_DETAIL )) && { detail_degrades+="${nom}[${codes}] / "; (( nb_d_aff++ )); }
             else
                 (( nb_actifs++ ))
             fi
@@ -262,13 +267,13 @@ while IFS=$'\x1f' read -r nom statut nb_canaux nb_sites nb_numeros codes; do
             ;;
         *)
             (( nb_degrades++ )); (( pire < STATE_WARNING )) && pire=$STATE_WARNING
-            (( nb_d_aff < MAX_DETAIL )) && { detail_degrades+="${nom}(${statut}); "; (( nb_d_aff++ )); }
+            (( nb_d_aff < MAX_DETAIL )) && { detail_degrades+="${nom}(${statut}) / "; (( nb_d_aff++ )); }
             ;;
     esac
 done <<< "$trunks"
 
-(( nb_coupes   > nb_c_aff )) && detail_coupes+="(+$(( nb_coupes - nb_c_aff )) autres) "
-(( nb_degrades > nb_d_aff )) && detail_degrades+="(+$(( nb_degrades - nb_d_aff )) autres) "
+(( nb_coupes   > nb_c_aff )) && detail_coupes+="(+$(( nb_coupes - nb_c_aff )) autres) / "
+(( nb_degrades > nb_d_aff )) && detail_degrades+="(+$(( nb_degrades - nb_d_aff )) autres) / "
 
 if (( nb_total == 0 )); then
     if (( nb_termines > 0 )); then
@@ -282,10 +287,10 @@ fi
 perf="'trunks_total'=${nb_total};;;0 'actifs'=${nb_actifs};;;0 'degrades'=${nb_degrades};;;0 'coupes'=${nb_coupes};;;0 'canaux'=${canaux};;;0"
 
 if (( pire == STATE_CRITICAL )); then
-    echo "CRITICAL - ${nb_coupes}/${nb_total} trunk(s) SIP coupé(s) -> ${detail_coupes}${detail_degrades:+| dégradés : ${detail_degrades}}| ${perf}"
+    echo "CRITICAL - ${nb_coupes}/${nb_total} trunk(s) SIP coupé(s) -> ${detail_coupes}${detail_degrades:+dégradés : ${detail_degrades% / }} | ${perf}"
     exit $STATE_CRITICAL
 elif (( pire == STATE_WARNING )); then
-    echo "WARNING - ${nb_degrades}/${nb_total} trunk(s) SIP dégradé(s) -> ${detail_degrades}| ${perf}"
+    echo "WARNING - ${nb_degrades}/${nb_total} trunk(s) SIP dégradé(s) -> ${detail_degrades% / } | ${perf}"
     exit $STATE_WARNING
 else
     echo "OK - ${nb_total} trunk(s) SIP actif(s), ${canaux} canaux | ${perf}"

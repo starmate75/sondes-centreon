@@ -6,7 +6,7 @@
 # Nom         : check_bdd_mssql.sh
 # Description : Vérifie la disponibilité et le temps de réponse de SQL Server (MSSQL)
 # Date        : 2026-12-22
-# Version     : 2.2
+# Version     : 2.3
 # Usage       : ./check_bdd_mssql.sh -H <host> -p <port> -u <user> -P <pass>
 #               [-t <timeout>] [-w <warn>] [-c <crit>]
 # Prérequis   : paquet mssql-tools (fournit sqlcmd)
@@ -70,7 +70,7 @@ afficher_aide() {
     echo "  0 = OK       Connexion réussie dans les seuils"
     echo "  1 = WARNING  Temps de réponse élevé"
     echo "  2 = CRITICAL Connexion refusée ou temps de réponse dépassant le seuil critique"
-    echo "  3 = UNKNOWN  Client sqlcmd absent, timeout dépassé, ou erreur inattendue"
+    echo "  3 = UNKNOWN  Client sqlcmd absent ou erreur inattendue"
     exit $OK
 }
 
@@ -105,7 +105,11 @@ done
 [[ -z "${db_pass:-}" ]] && { echo "UNKNOWN - Mot de passe manquant (-P)"; exit $UNKNOWN; }
 
 # ── Vérification que sqlcmd est disponible ─────────────────────────────────
-if ! command -v sqlcmd > /dev/null 2>&1; then
+sqlcmd=""
+for candidat in sqlcmd /opt/mssql-tools18/bin/sqlcmd /opt/mssql-tools/bin/sqlcmd; do
+    command -v "$candidat" >/dev/null 2>&1 && { sqlcmd=$candidat; break; }
+done
+if [[ -z "$sqlcmd" ]]; then
     echo "UNKNOWN - Client sqlcmd non installé sur ce système"
     exit $UNKNOWN
 fi
@@ -113,7 +117,7 @@ fi
 # ── Mesure du temps de réponse avec timeout configurable ──────────────────
 START=$(date +%s%N)
 # Par l'environnement : en argument, le mot de passe se lirait dans la liste des processus
-cmd_stderr=$(SQLCMDPASSWORD="$db_pass" timeout "$db_timeout" sqlcmd \
+cmd_stderr=$(SQLCMDPASSWORD="$db_pass" timeout "$db_timeout" "$sqlcmd" -C -b \
     -S "$db_host,$db_port" -U "$db_user" \
     -l "$db_timeout" -Q "SELECT 1" 2>&1 >/dev/null)
 SQLCMD_EXIT=$?
@@ -124,10 +128,10 @@ PERFDATA="'response_time'=${RESPONSE_TIME}s;${warn_time};${crit_time};0"
 
 # ── Analyse du résultat ────────────────────────────────────────────────────
 if [[ $SQLCMD_EXIT -eq 124 ]]; then
-    echo "UNKNOWN - Timeout connexion MSSQL (${db_timeout}s dépassé) sur $db_host:$db_port | $PERFDATA"
-    exit $UNKNOWN
+    echo "CRITICAL - Timeout connexion MSSQL (${db_timeout}s dépassé) sur $db_host:$db_port | $PERFDATA"
+    exit $CRITICAL
 elif [[ $SQLCMD_EXIT -ne 0 ]]; then
-    if echo "$cmd_stderr" | grep -qi "connection refused\|Cannot open server\|TCP error\|refused"; then
+    if echo "$cmd_stderr" | grep -qi "connection refused\|Cannot open server\|TCP error\|TCP Provider\|Login timeout\|refused"; then
         echo "CRITICAL - Connexion refusée par MSSQL sur $db_host:$db_port | $PERFDATA"
         exit $CRITICAL
     else

@@ -10,8 +10,8 @@
 #               principe, mais exploite l'historique déjà présent en base au
 #               lieu de constituer un cache local (résultat immédiat).
 #               S'exécute sur le serveur central (accès MariaDB via conf.pm).
-# Date        : 2026-10-21
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_predictif_metrique.sh -H <hôte> -S <service> -M <métrique>
 #               [-j <jours_histo>] [-w <jours_warning>] [-c <jours_critical>]
 #               [-m <max_en_Go>] [-f <chemin_conf.pm>]
@@ -172,7 +172,10 @@ fi
 libelle="${hote}/${service}/${metrique}"
 perfdata="'jours_restants'=${jours_restants};${seuil_warning}:;${seuil_critical}:;0 'croissance_go_jour'=${croissance_go};;;0 'occupation_pct'=${occupation_pct}%;;;0;100 'nb_points'=${nb_points};;;0"
 
-if [[ "$croissance_positive" -eq 0 ]]; then
+if [[ "$(awk "BEGIN {print ($valeur_actuelle >= $valeur_max) ? 1 : 0}")" -eq 1 ]]; then
+    echo "CRITICAL - ${libelle} : maximum déjà atteint (occupation ${occupation_pct}%) | $perfdata"
+    exit $CRITICAL
+elif [[ "$croissance_positive" -eq 0 ]]; then
     echo "OK - ${libelle} : pas de croissance (occupation ${occupation_pct}%, ${nb_points} points sur ${jours_histo}j) | $perfdata"
     exit $OK
 elif [[ "$jours_restants" -le "$seuil_critical" ]]; then

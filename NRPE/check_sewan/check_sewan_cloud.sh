@@ -9,8 +9,8 @@
 #               de l'antivirus managé. L'écart entre licences de sécurité souscrites
 #               et agents effectivement actifs est la seule mesure des machines qui
 #               sont facturées protégées sans l'être.
-# Date        : 2026-09-01
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_sewan_cloud.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -155,7 +155,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -244,16 +249,16 @@ vm_off=$(( vm_total - vm_on ))
 
 anomalies=$(( agents_manquants + trunks_ko ))
 detail=""
-(( agents_manquants > 0 )) && detail+="${agents_manquants} agent(s) de sécurité manquant(s) sur ${licences} licence(s); "
-(( trunks_ko > 0 )) && detail+="${trunks_ko}/${trunks_total} trunk(s) cloud inactif(s); "
+(( agents_manquants > 0 )) && detail+="${agents_manquants} agent(s) de sécurité manquant(s) sur ${licences} licence(s) / "
+(( trunks_ko > 0 )) && detail+="${trunks_ko}/${trunks_total} trunk(s) cloud inactif(s) / "
 
 perf="'vm_total'=${vm_total};;;0 'vm_allumees'=${vm_on};;;0 'vm_eteintes'=${vm_off};;;0 'datacentres_virtuels'=${vdc};;;0 'trunks_cloud'=${trunks_total};;;0 'trunks_cloud_inactifs'=${trunks_ko};;;0 'licences_securite'=${licences};;;0 'agents_securite'=${agents};;;0 'agents_manquants'=${agents_manquants};${seuil_warning};${seuil_critical};0"
 
 if (( anomalies >= seuil_critical )); then
-    echo "CRITICAL - ${anomalies} anomalie(s) sur le socle cloud -> ${detail}| ${perf}"
+    echo "CRITICAL - ${anomalies} anomalie(s) sur le socle cloud -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( anomalies >= seuil_warning )); then
-    echo "WARNING - ${anomalies} anomalie(s) sur le socle cloud -> ${detail}| ${perf}"
+    echo "WARNING - ${anomalies} anomalie(s) sur le socle cloud -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 fi
 echo "OK - ${vm_on}/${vm_total} machine(s) virtuelle(s) allumée(s) sur ${vdc} datacentre(s) virtuel(s), ${trunks_total} trunk(s) cloud, ${agents}/${licences} agent(s) de sécurité actif(s) | ${perf}"

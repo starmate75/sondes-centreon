@@ -7,8 +7,8 @@
 # Description : Supervise une infrastructure oVirt ou RHV via son API REST :
 #               état des hôtes et des domaines de stockage, VM non réactives et
 #               santé du moteur
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_ovirt.sh -H <moteur> -u <utilisateur@profil> -p <motdepasse>
 #               -m <hotes|stockage|vm|moteur> [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -105,6 +105,7 @@ case "$mode" in
         verifier "$reponse"
 
         total=$(echo "$reponse" | jq -r '[.host[]?] | length' 2>/dev/null)
+        [[ "${total:-0}" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun hôte retourné"; exit $UNKNOWN; }
         anormaux=$(echo "$reponse" | jq -r '[.host[]? | select(.status != "up")] | length' 2>/dev/null)
         noms=$(echo "$reponse" | jq -r '[.host[]? | select(.status != "up") | .name + "(" + .status + ")"] | join(" ")' 2>/dev/null | cut -c1-150)
 
@@ -156,6 +157,7 @@ case "$mode" in
         verifier "$reponse"
 
         total=$(echo "$reponse" | jq -r '[.vm[]?] | length' 2>/dev/null)
+        [[ "${total:-0}" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucune VM retournée"; exit $UNKNOWN; }
         anormales=$(echo "$reponse" | jq -r '[.vm[]? | select(.status == "not_responding" or .status == "unknown" or .status == "paused")] | length' 2>/dev/null)
         noms=$(echo "$reponse" | jq -r '[.vm[]? | select(.status == "not_responding" or .status == "unknown" or .status == "paused") | .name + "(" + .status + ")"] | join(" ")' 2>/dev/null | cut -c1-150)
 

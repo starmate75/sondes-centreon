@@ -9,7 +9,7 @@
 #               clusters perdus (qemu-img check, domaines arrêtés seulement),
 #               bitmaps de sauvegarde incrémentale laissées ouvertes
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_qemu_img_integrite.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-p <Mio>] [-t <délai>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -169,8 +169,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 fichier_etat="/var/tmp/check_qemu_img_integrite_$(tr -c 'a-zA-Z0-9' '_' <<< "$uri").etat"
@@ -206,7 +216,7 @@ vs actifs list --name
 nb_images=0; nb_verifiees=0
 for dom in "${domaines[@]}"; do
     grep -qxF -- "$dom" <<< "$actifs" && actif=1 || actif=0
-    vs_doux disques domblklist "$dom" --details --inactive || continue
+    vs_doux disques domblklist "$dom" --details --inactive || { illisible "$dom" "$disques"; continue; }
     while read -r type peripherique cible source; do
         [[ "$type" == "file" && "$peripherique" == "disk" && -f "$source" ]] || continue
         info=$(timeout -k 5 "$delai" qemu-img info -U --output=json -- "$source" 2>/dev/null) || continue

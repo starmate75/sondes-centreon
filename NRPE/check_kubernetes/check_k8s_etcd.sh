@@ -7,8 +7,8 @@
 # Description : Surveille le magasin etcd d'un cluster Kubernetes : santé des
 #               membres, présence d'un leader, taille de la base par rapport au
 #               quota et latence de consensus
-# Date        : 2026-08-06
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_k8s_etcd.sh -m <sante|membres|taille|latence>
 #               [-E <points_terminaison>] [-P <cert>] [-K <cle>] [-A <ca>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -32,7 +32,7 @@ autorite="/etc/kubernetes/pki/etcd/ca.crt"
 seuil_warning=""
 seuil_critical=""
 libelle="etcd"
-delai=30
+delai=20
 
 afficher_aide() {
     cat <<AIDE
@@ -50,7 +50,7 @@ Usage: $(basename "$0") [options]
   -w  Seuil warning
   -c  Seuil critical
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 30)
+  -t  Délai maximum en secondes (défaut 20)
 
 À exécuter sur un nœud maître, avec les droits de lecture sur les certificats etcd.
 AIDE

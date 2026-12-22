@@ -7,8 +7,8 @@
 # Description : Supervise un jeu de réplicas MongoDB : présence d'un primaire,
 #               membres injoignables, retard de réplication des secondaires et
 #               fenêtre de l'oplog
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_mongodb_replicaset.sh -m <primaire|membres|retard|oplog>
 #               [-H <uri>] [-u <utilisateur>] [-p <motdepasse>] [-n <nb_membres>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -94,8 +94,8 @@ if [[ "$mode" == "oplog" ]]; then
     [[ -z "$seuil_critical" ]] && seuil_critical=6
     # La fenêtre se déduit des bornes de l'oplog : premier et dernier enregistrement
     sortie=$(interroger 'var o = db.getSiblingDB("local").oplog.rs;
-        var premier = o.find().sort({$natural:1}).limit(1).next().ts.getTime();
-        var dernier = o.find().sort({$natural:-1}).limit(1).next().ts.getTime();
+        var premier = o.find().sort({$natural:1}).limit(1).next().ts.t;
+        var dernier = o.find().sort({$natural:-1}).limit(1).next().ts.t;
         JSON.stringify({heures: (dernier - premier) / 3600})')
     code=$?
     [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
@@ -175,16 +175,18 @@ case "$mode" in
             exit $CRITICAL
         fi
         date_primaire=$(date -d "$horodatage_primaire" +%s 2>/dev/null)
-        pire=0; nom_pire=""
+        pire=0; nom_pire=""; mesures=0
         while IFS=$'\t' read -r nom horodatage; do
             [[ -z "$horodatage" ]] && continue
             date_membre=$(date -d "$horodatage" +%s 2>/dev/null)
             [[ -z "$date_membre" ]] && continue
+            mesures=$((mesures + 1))
             ecart=$((date_primaire - date_membre))
             [[ $ecart -lt 0 ]] && ecart=0
             if [[ $ecart -gt $pire ]]; then pire=$ecart; nom_pire="$nom"; fi
         done <<< "$(echo "$json" | jq -r '.members[] | select(.stateStr == "SECONDARY") | .name + "\t" + (.optimeDate // "")')"
 
+        [[ "$mesures" -eq 0 ]] && { echo "CRITICAL - ${libelle} ${nom_jeu} : aucun secondaire en état SECONDARY sur ${total} membre(s), plus de réplication"; exit $CRITICAL; }
         perfdata="'retard'=${pire}s;${seuil_warning};${seuil_critical};0 'membres'=${total};;;0"
         if depasse "$pire" "$seuil_critical"; then
             echo "CRITICAL - ${libelle} ${nom_jeu} : ${pire}s de retard sur ${nom_pire} | ${perfdata}"; exit $CRITICAL

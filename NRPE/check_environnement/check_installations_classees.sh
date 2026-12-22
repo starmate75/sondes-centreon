@@ -12,8 +12,8 @@
 #               d'information : OK, sauf site Seveso seuil haut à moins de
 #               -w km (WARNING) ou -c km (CRITICAL). Les établissements
 #               « Non ICPE » sont écartés.
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_installations_classees.sh -l <lat,lon> [-n <nombre>] [-R <km>] [-w <km>] [-c <km>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -39,6 +39,14 @@ readonly UNKNOWN=3
 exec > >(LC_ALL=C sed 's/[\xF0-\xF4][\x80-\xBF][\x80-\xBF][\x80-\xBF]//g')
 readonly API="https://georisques.gouv.fr/api/v1/installations_classees"
 export LC_ALL=C
+
+# Temps accordé au prochain appel : -t au plus, 50 s pour l'ensemble (Centreon coupe à 60 s)
+reste() {
+    local r=$(( 50 - SECONDS ))
+    (( r > timeout )) && r=$timeout
+    (( r < 1 )) && r=1
+    echo "$r"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -l <lat,lon> [-n <nombre>] [-R <km>] [-w <km>] [-c <km>] [-t <timeout>]"
@@ -86,7 +94,7 @@ pages_json=$(mktemp) || { echo "UNKNOWN - mktemp impossible"; exit $UNKNOWN; }
 trap 'rm -f "$pages_json"' EXIT
 page=1
 while :; do
-    json=$(curl -s --max-time "$timeout" "${API}?latlon=${longitude},${latitude}&rayon=${metres}&page_size=100&page=${page}" 2>/dev/null)
+    json=$(curl -s --max-time "$(reste)" "${API}?latlon=${longitude},${latitude}&rayon=${metres}&page_size=100&page=${page}" 2>/dev/null)
     jq -e '.data' <<< "$json" &>/dev/null || { echo "UNKNOWN - API Géorisques injoignable ou réponse illisible (page ${page})"; exit $UNKNOWN; }
     jq -c '.data' <<< "$json" >> "$pages_json"
     pages=$(jq -r '.total_pages // 1' <<< "$json")

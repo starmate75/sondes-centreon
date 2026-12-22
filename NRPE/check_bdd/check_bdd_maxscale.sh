@@ -7,8 +7,8 @@
 # Description : Supervise un proxy MariaDB MaxScale par son API REST : état
 #               des serveurs (Master, Slave, Down, Maintenance), présence
 #               d'un primaire, état des moniteurs et des services
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_maxscale.sh <ip> [-p <port>] [-S] [-k]
 #               [-C <credentials>] [-n <serveurs>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -156,7 +156,8 @@ while IFS=$'\x1f' read -r nom etat_serveur; do
     nb=$((nb + 1))
     [[ ",${etat_serveur// /}," == *",Running,"* ]] && en_service=$((en_service + 1))
     [[ "$etat_serveur" == *Master* ]] && maitres+=("$nom")
-    if [[ "$etat_serveur" == *Down* || "$etat_serveur" != *Running* ]]; then
+    # Un serveur en maintenance peut être arrêté volontairement : « Maintenance, Down »
+    if [[ "$etat_serveur" != *Maintenance* ]] && [[ "$etat_serveur" == *Down* || "$etat_serveur" != *Running* ]]; then
         signaler $CRITICAL "serveur ${nom} hors service (${etat_serveur})"
     elif [[ "$etat_serveur" == *Maintenance* || "$etat_serveur" == *Draining* ]]; then
         signaler $WARNING "serveur ${nom} en ${etat_serveur}"

@@ -7,8 +7,8 @@
 # Description : Supervise HAProxy par sa socket d'administration ou sa page de
 #               statistiques : serveurs hors service, files d'attente, taux
 #               d'erreur et saturation des sessions
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_haproxy.sh -m <backends|sessions|files|erreurs>
 #               [-S <socket>] [-u <url_stats>] [-U <utilisateur>] [-P <motdepasse>]
 #               [-f <regex>] [-w <warn>] [-c <crit>] [-l <libelle>]
@@ -97,21 +97,24 @@ fi
 # Colonnes utiles du CSV : 1 pxname, 2 svname, 5 scur, 6 smax, 7 slim,
 # 3 qcur, 18 status, 36 hrsp_5xx, 8 stot
 resultat=$(echo "$csv" | awk -F',' -v filtre="$filtre" '
-    /^#/ || NF < 18 { next }
+    # Positions relevées sur la ligne des noms : elles varient selon la version
+    /^#/ { sub(/^# */, ""); for (i = 1; i <= NF; i++) col[$i] = i; next }
+    NF < 18 || !("hrsp_5xx" in col) { next }
     {
         proxy = $1; serveur = $2
         if (filtre != "" && proxy !~ filtre) next
         if (serveur == "FRONTEND") { sessions_courantes += $5; limite += $7; next }
-        if (serveur == "BACKEND")  { file += $3; erreurs_5xx += $36; total_requetes += $8; next }
+        if (serveur == "BACKEND")  { file += $3; erreurs_5xx += $(col["hrsp_5xx"]); total_requetes += $(col["stot"]); proxies++; next }
         serveurs++
         if ($18 ~ /^(DOWN|MAINT|NOLB)/) { hors_service++; liste = liste proxy "/" serveur "(" $18 ") " }
     }
     END {
-        printf "%d|%d|%d|%d|%d|%d|%d|%s", serveurs+0, hors_service+0, sessions_courantes+0,
+        printf "%d|%d|%d|%d|%d|%d|%d|%d|%s", proxies+0, serveurs+0, hors_service+0, sessions_courantes+0,
                limite+0, file+0, erreurs_5xx+0, total_requetes+0, liste
     }')
 
-IFS='|' read -r serveurs hors_service sessions limite file erreurs total_requetes liste <<< "$resultat"
+IFS='|' read -r proxies serveurs hors_service sessions limite file erreurs total_requetes liste <<< "$resultat"
+[[ "${proxies:-0}" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : statistiques illisibles ou aucun backend ne correspond"; exit $UNKNOWN; }
 
 case "$mode" in
     backends)

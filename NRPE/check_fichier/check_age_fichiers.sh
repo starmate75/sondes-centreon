@@ -6,8 +6,8 @@
 #               [-c <crit_h>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -43,7 +43,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 
 WARN=24
 CRIT=72
@@ -80,6 +80,10 @@ fi
 
 if [[ ! -d "${REPERTOIRE}" ]]; then
     echo "UNKNOWN - Répertoire inexistant : ${REPERTOIRE}"
+    exit $UNKNOWN
+fi
+if [[ ! -r "${REPERTOIRE}" || ! -x "${REPERTOIRE}" ]]; then
+    echo "UNKNOWN - Répertoire illisible par $(id -un) : ${REPERTOIRE}"
     exit $UNKNOWN
 fi
 

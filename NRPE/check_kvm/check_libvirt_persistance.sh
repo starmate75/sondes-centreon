@@ -9,7 +9,7 @@
 #               à chaud sans --config (disques, interfaces, périphériques
 #               PCI, vCPU) qui ne figurent pas dans la définition persistante
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_persistance.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-t <délai>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -176,8 +176,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 # Disques (hors CD/disquette), MAC des interfaces et adresses PCI des
@@ -198,8 +208,8 @@ for dom in "${domaines[@]}"; do
         signaler $WARNING "${dom} transitoire (virsh create) : disparaît à son arrêt et au redémarrage de l'hôte"
         continue
     fi
-    vs_doux vivant dumpxml "$dom" || continue
-    vs_doux defini dumpxml --inactive "$dom" || continue
+    vs_doux vivant dumpxml "$dom" || { illisible "$dom" "$vivant"; continue; }
+    vs_doux defini dumpxml --inactive "$dom" || { illisible "$dom" "$defini"; continue; }
     a_chaud=$(comm -23 <(inventaire "$vivant" | sort -u) <(inventaire "$defini" | sort -u))
     en_attente=$(comm -13 <(inventaire "$vivant" | sort -u) <(inventaire "$defini" | sort -u))
     if [[ -n "$a_chaud" ]]; then

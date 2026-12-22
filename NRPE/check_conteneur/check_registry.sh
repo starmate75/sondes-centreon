@@ -7,8 +7,8 @@
 # Description : Surveille un registre d'images conteneur (Docker Registry v2 ou
 #               Harbor) : disponibilité, nombre de dépôts, occupation du quota
 #               et fraîcheur de la dernière image poussée
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_registry.sh -H <registre> -m <disponibilite|depots|quota|fraicheur>
 #               [-u <utilisateur>] [-p <motdepasse>] [-P <projet>] [-d <depot>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -101,12 +101,25 @@ case "$mode" in
     depots)
         [[ -z "$seuil_warning"  ]] && seuil_warning=1000
         [[ -z "$seuil_critical" ]] && seuil_critical=5000
-        reponse=$(curl "${arguments[@]}" "${hote}/v2/_catalog?n=10000" 2>/dev/null)
+        # 1000 noms au plus par page, taille maximale admise par le registre Docker
+        reponse=$(curl "${arguments[@]}" "${hote}/v2/_catalog?n=1000" 2>/dev/null)
         if [[ -z "$reponse" ]] || ! echo "$reponse" | jq -e . >/dev/null 2>&1; then
             echo "CRITICAL - ${libelle} : catalogue illisible sur ${hote}"
             exit $CRITICAL
         fi
-        nombre=$(echo "$reponse" | jq -r '.repositories | length // 0')
+        if ! echo "$reponse" | jq -e '.repositories | type == "array"' >/dev/null 2>&1; then
+            echo "UNKNOWN - ${libelle} : catalogue refusé ($(echo "$reponse" | jq -r '.errors[0].message // "réponse inattendue"' 2>/dev/null))"
+            exit $UNKNOWN
+        fi
+        nombre=$(echo "$reponse" | jq -r '.repositories | length')
+        page=$nombre
+        while [[ "$page" -eq 1000 && $SECONDS -lt 40 ]]; do
+            dernier=$(echo "$reponse" | jq -r '.repositories | last | @uri')
+            reponse=$(curl "${arguments[@]}" "${hote}/v2/_catalog?n=1000&last=${dernier}" 2>/dev/null)
+            page=$(echo "$reponse" | jq -r '.repositories | length' 2>/dev/null)
+            [[ "$page" =~ ^[0-9]+$ ]] || page=0
+            nombre=$((nombre + page))
+        done
         perfdata="'depots'=${nombre};${seuil_warning};${seuil_critical};0"
 
         if [[ "$nombre" -ge "$seuil_critical" ]]; then
@@ -159,13 +172,20 @@ case "$mode" in
             echo "CRITICAL - ${libelle} : dépôt ${depot} illisible"
             exit $CRITICAL
         fi
-        derniere=$(echo "$etiquettes" | jq -r '.tags // [] | last // empty')
+        # Le registre trie par ordre alphabétique : « latest » si elle existe, sinon la version la plus haute
+        derniere=$(echo "$etiquettes" | jq -r '.tags // [] | .[]' | sort -V | tail -1)
+        echo "$etiquettes" | jq -e '.tags // [] | index("latest") != null' >/dev/null 2>&1 && derniere="latest"
         [[ -z "$derniere" ]] && { echo "CRITICAL - ${libelle} : aucune image dans ${depot}"; exit $CRITICAL; }
 
         # La date de création se lit dans le manifeste v1 du registre
-        manifeste=$(curl "${arguments[@]}" -H "Accept: application/vnd.docker.distribution.manifest.v1+json" \
-                    "${hote}/v2/${depot}/manifests/${derniere}" 2>/dev/null)
-        date_creation=$(echo "$manifeste" | jq -r '[.history[]?.v1Compatibility | fromjson? | .created] | max // empty' 2>/dev/null)
+        types="application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json"
+        manifeste=$(curl "${arguments[@]}" -H "Accept: ${types}" "${hote}/v2/${depot}/manifests/${derniere}" 2>/dev/null)
+        # Image multi-architecture : l'index renvoie vers un manifeste par plateforme
+        variante=$(echo "$manifeste" | jq -r '[.manifests[]? | select((.platform.os // "") != "unknown") | .digest] | first // empty' 2>/dev/null)
+        [[ -n "$variante" ]] && manifeste=$(curl "${arguments[@]}" -H "Accept: ${types}" "${hote}/v2/${depot}/manifests/${variante}" 2>/dev/null)
+        configuration=$(echo "$manifeste" | jq -r '.config.digest // empty' 2>/dev/null)
+        date_creation=""
+        [[ -n "$configuration" ]] && date_creation=$(curl "${arguments[@]}" -L "${hote}/v2/${depot}/blobs/${configuration}" 2>/dev/null | jq -r '.created // empty' 2>/dev/null)
         [[ -z "$date_creation" ]] && { echo "UNKNOWN - ${libelle} : date de création introuvable pour ${depot}:${derniere}"; exit $UNKNOWN; }
 
         horodatage=$(date -d "$date_creation" +%s 2>/dev/null)

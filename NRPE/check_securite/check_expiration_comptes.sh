@@ -7,8 +7,8 @@
 # Description : Surveille le cycle de vie des comptes locaux : mots de passe
 #               proches de l'expiration, comptes expirés encore actifs, comptes
 #               sans mot de passe et comptes dormants
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_expiration_comptes.sh -m <expiration|expires|sans_mdp|dormants>
 #               [-E <regex_exclusion>] [-j <jours>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -75,21 +75,23 @@ comptes=$(awk -F: -v mini="$UID_MINIMAL" -v exclusion="$exclusion" '
 total=$(echo "$comptes" | grep -c .)
 
 if [[ "$mode" == "dormants" ]]; then
-    command -v lastlog >/dev/null 2>&1 || { echo "UNKNOWN - lastlog introuvable"; exit $UNKNOWN; }
+    outil_lastlog=$(command -v lastlog || command -v lastlog2) || { echo "UNKNOWN - lastlog et lastlog2 introuvables"; exit $UNKNOWN; }
+    illisibles=""
     concernes=""
     while IFS= read -r compte; do
         [[ -z "$compte" ]] && continue
-        ligne=$(timeout "$delai" lastlog -u "$compte" 2>/dev/null | tail -1)
+        ligne=$(LC_ALL=C timeout "$delai" "$outil_lastlog" -u "$compte" 2>/dev/null | tail -1)
         if echo "$ligne" | grep -qi 'never logged in'; then
             concernes+="${compte}(jamais) "
             continue
         fi
         date_connexion=$(echo "$ligne" | awk '{ for (i=4; i<=NF; i++) printf "%s ", $i; print "" }')
         horodatage=$(date -d "$date_connexion" +%s 2>/dev/null)
-        [[ -z "$horodatage" ]] && continue
+        [[ -z "${date_connexion// /}" || -z "$horodatage" ]] && { illisibles+="${compte} "; continue; }
         anciennete=$(( ($(date +%s) - horodatage) / 86400 ))
         [[ "$anciennete" -ge "$jours" ]] && concernes+="${compte}(${anciennete}j) "
     done <<< "$comptes"
+    [[ -z "$concernes" && -n "$illisibles" ]] && { echo "UNKNOWN - ${libelle} : dernière connexion illisible pour ${illisibles% }"; exit $UNKNOWN; }
     sujet="compte(s) inutilisé(s) depuis plus de ${jours} jours"
     metrique="comptes_dormants"
 else

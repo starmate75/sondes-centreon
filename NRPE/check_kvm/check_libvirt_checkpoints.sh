@@ -9,7 +9,7 @@
 #               dernier checkpoint, checkpoints accumulés, disques sortis de
 #               la chaîne, bitmap absente de l'image
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_checkpoints.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <heures>] [-c <heures>] [-n <nombre>]
 #               [-t <délai>] [-h]
@@ -190,8 +190,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 maintenant=$(date +%s)
@@ -220,7 +230,7 @@ for dom in "${domaines[@]}"; do
     (( nb >= nombre_max )) && signaler $WARNING "${dom} : ${nb} checkpoints, autant de bitmaps mises à jour à chaque écriture"
 
     # Disques qcow2 du domaine face aux disques couverts par le dernier checkpoint
-    vs_doux def dumpxml "$dom" || continue
+    vs_doux def dumpxml "$dom" || { illisible "$dom" "$def"; continue; }
     couverts=$(grep -oE "<disk name=['\"][^'\"]+['\"] checkpoint=['\"]bitmap['\"]" <<< "$recent_xml" | grep -oE "name=['\"][^'\"]+" | sed -E "s/name=['\"]//")
     while IFS= read -r cible; do
         [[ -z "$cible" ]] && continue

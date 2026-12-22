@@ -9,7 +9,7 @@
 #               utilisable, pagination vers le swap, défauts de page majeurs,
 #               ballon gonflé qui étouffe l'invité, statistiques figées
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_memoire.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <pct>] [-c <pct>] [-s <ko_par_s>]
 #               [-t <délai>] [-h]
@@ -190,8 +190,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 fichier_etat="/var/tmp/check_libvirt_memoire_$(id -u)_$(tr -c 'a-zA-Z0-9' '_' <<< "$uri").etat"
@@ -236,7 +246,7 @@ for dom in "${domaines[@]}"; do
         continue
     fi
     # Période des statistiques : un relevé plus vieux que trois périodes est figé
-    vs_doux xml dumpxml "$dom" || continue
+    vs_doux xml dumpxml "$dom" || { illisible "$dom" "$xml"; continue; }
     periode=$(attribut_xml "$(sed -n '/<memballoon/,/<\/memballoon>/p' <<< "$xml")" stats period)
     if [[ -z "$periode" || "$periode" == "0" ]]; then
         sans_stats=$(( sans_stats + 1 ))
@@ -272,6 +282,7 @@ for dom in "${domaines[@]}"; do
 done
 ecrire_etat
 
+(( mesures == 0 && sans_stats > 0 && etat == OK )) && signaler $UNKNOWN "aucun des ${sans_stats} domaine(s) actif(s) ne publie de statistiques mémoire (période du ballon non fixée : virsh dommemstat --period)"
 prefixe="Mémoire des invités ${uri}"
 perfdata="'pire_memoire'=${pire}%;${mem_warning};${mem_critical};0;100 'sans_statistiques'=${sans_stats};;;0${perf_domaines}"
 texte_ok="${mesures} domaine(s) mesuré(s), pire ${pire} %${pire_nom:+ (${pire_nom})}"

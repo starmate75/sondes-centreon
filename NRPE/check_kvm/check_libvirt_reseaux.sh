@@ -9,7 +9,7 @@
 #               plage DHCP épuisée, règles de NAT disparues du pare-feu et
 #               routage IPv4 coupé
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_reseaux.sh [-U <uri>] [-n <regex>]
 #               [-w <pct>] [-c <pct>] [-t <délai>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -181,8 +181,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 # Adresse IPv4 en entier
@@ -196,7 +206,7 @@ vs auto_doms list --all --autostart --name
 declare -A utilise_par=()
 while IFS= read -r dom; do
     [[ -z "$dom" ]] && continue
-    vs_doux x dumpxml --inactive "$dom" || continue
+    vs_doux x dumpxml --inactive "$dom" || { illisible "$dom" "$x"; continue; }
     while IFS= read -r r; do
         [[ -n "$r" && " ${utilise_par[$r]:-} " != *" ${dom} "* ]] && utilise_par[$r]+="${dom} "
     done < <(tr -d '\n' <<< "$x" | sed 's#</interface>#</interface>\n#g' | grep -E "<interface type=['\"]network['\"]" | grep -oE "<source network=['\"][^'\"]+" | sed -E "s/<source network=['\"]//")

@@ -7,8 +7,8 @@
 # Description : Supervise un groupe de disponibilité SQL Server AlwaysOn :
 #               état de synchronisation des réplicas, santé du groupe, retard
 #               de redo et bases non synchronisées
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_mssql_alwayson.sh -H <hote> -u <utilisateur> -p <motdepasse>
 #               -m <sante|synchronisation|retard> [-P <port>] [-g <groupe>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -74,15 +74,23 @@ done
 [[ -z "$utilisateur" ]] && { echo "UNKNOWN - Utilisateur manquant (-u)"; exit $UNKNOWN; }
 [[ -z "$motdepasse"  ]] && { echo "UNKNOWN - Mot de passe manquant (-p)"; exit $UNKNOWN; }
 [[ -z "$mode"        ]] && { echo "UNKNOWN - Mode manquant (-m)";        exit $UNKNOWN; }
-command -v sqlcmd >/dev/null 2>&1 || { echo "UNKNOWN - sqlcmd introuvable (paquet mssql-tools)"; exit $UNKNOWN; }
+sqlcmd=""
+for candidat in sqlcmd /opt/mssql-tools18/bin/sqlcmd /opt/mssql-tools/bin/sqlcmd; do
+    command -v "$candidat" >/dev/null 2>&1 && { sqlcmd=$candidat; break; }
+done
+[[ -n "$sqlcmd" ]] || { echo "UNKNOWN - sqlcmd introuvable (paquet mssql-tools)"; exit $UNKNOWN; }
 [[ -z "$libelle" ]] && libelle="AlwaysOn"
 
 filtre_groupe=""
-[[ -n "$groupe" ]] && filtre_groupe="AND ag.name = '${groupe}'"
+filtre_bases=""
+if [[ -n "$groupe" ]]; then
+    filtre_groupe="AND ag.name = '${groupe}'"
+    filtre_bases="group_id IN (SELECT group_id FROM sys.availability_groups WHERE name = '${groupe}')"
+fi
 
 # Exécute une requête T-SQL et retourne les lignes de données, colonnes séparées par |
 interroger() {
-    timeout "$delai" sqlcmd -S "${hote},${port}" -U "$utilisateur" -P "$motdepasse" \
+    SQLCMDPASSWORD="$motdepasse" timeout "$delai" "$sqlcmd" -C -S "${hote},${port}" -U "$utilisateur" \
         -h -1 -W -s "|" -Q "SET NOCOUNT ON; $1" 2>&1
 }
 
@@ -144,9 +152,9 @@ case "$mode" in
                                   AND drs.synchronization_state_desc <> 'SYNCHRONIZING' THEN 1 ELSE 0 END) AS VARCHAR) + '|' +
                    ISNULL(STUFF((SELECT ' ' + DB_NAME(drs2.database_id)
                                    FROM sys.dm_hadr_database_replica_states drs2
-                                  WHERE drs2.synchronization_state_desc NOT IN ('SYNCHRONIZED','SYNCHRONIZING')
+                                  WHERE drs2.synchronization_state_desc NOT IN ('SYNCHRONIZED','SYNCHRONIZING')${filtre_bases:+ AND drs2.${filtre_bases}}
                                     FOR XML PATH('')), 1, 1, ''), '')
-              FROM sys.dm_hadr_database_replica_states drs;")
+              FROM sys.dm_hadr_database_replica_states drs${filtre_bases:+ WHERE drs.${filtre_bases}};")
         verifier_sortie "$sortie" $?
         ligne=$(echo "$sortie" | grep -E '^[0-9]+\|' | head -1)
         IFS='|' read -r total desynchronisees noms <<< "$ligne"
@@ -169,7 +177,7 @@ case "$mode" in
         sortie=$(interroger "
             SELECT CAST(ISNULL(MAX(drs.redo_queue_size),0) AS VARCHAR) + '|' +
                    CAST(ISNULL(MAX(drs.log_send_queue_size),0) AS VARCHAR)
-              FROM sys.dm_hadr_database_replica_states drs;")
+              FROM sys.dm_hadr_database_replica_states drs${filtre_bases:+ WHERE drs.${filtre_bases}};")
         verifier_sortie "$sortie" $?
         ligne=$(echo "$sortie" | grep -E '^[0-9]+\|' | head -1)
         IFS='|' read -r redo envoi <<< "$ligne"

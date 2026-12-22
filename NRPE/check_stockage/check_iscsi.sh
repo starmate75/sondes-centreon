@@ -7,8 +7,8 @@
 # Description : Vérifie les sessions iSCSI de l'initiateur : sessions actives
 #               par rapport aux cibles déclarées, et erreurs de connexion
 #               relevées dans le journal du noyau
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_iscsi.sh [-m <sessions|erreurs>] [-n <nb_attendu>]
 #               [-f <regex_cible>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -64,6 +64,8 @@ if [[ "$mode" == "erreurs" ]]; then
     [[ -z "$seuil_warning"  ]] && seuil_warning=1
     [[ -z "$seuil_critical" ]] && seuil_critical=10
     command -v journalctl >/dev/null 2>&1 || { echo "UNKNOWN - journalctl introuvable"; exit $UNKNOWN; }
+    # Sans droit de lecture, journalctl rend une liste vide et non une erreur
+    [[ -z "$(timeout 10 journalctl -q -n 1 _PID=1 --no-pager 2>/dev/null)" ]] && { echo "UNKNOWN - ${libelle} : journal du noyau illisible par $(id -un) (groupe systemd-journal)"; exit $UNKNOWN; }
 
     sortie=$(timeout "$delai" journalctl -k --since '1 hour ago' --no-pager 2>/dev/null | \
              grep -iE 'iscsi|connection.*(failed|error|reset)' | grep -iE 'error|failed|timeout|reset')

@@ -5,8 +5,8 @@
 # USAGE       : check_expiration_licence_rhel.sh [-w <jours_warn>] [-c <jours_crit>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-22
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -101,7 +101,21 @@ evaluer_expiration() {
     fi
 }
 
-sm_output=$(subscription-manager list --consumed 2>/dev/null) || {
+# Avec Simple Content Access (généralisé par Red Hat), le système n'est rattaché à
+# aucun abonnement : seule la validité de son certificat d'identité s'observe
+export LC_ALL=C
+if timeout 30 subscription-manager status 2>/dev/null | grep -qi 'simple content access'; then
+    certificat="/etc/pki/consumer/cert.pem"
+    fin=$(openssl x509 -noout -enddate -in "${certificat}" 2>/dev/null | cut -d= -f2)
+    if [[ -z "${fin}" ]]; then
+        echo "UNKNOWN - Simple Content Access actif, certificat d'identité illisible (${certificat}, droits root nécessaires)"
+        exit $UNKNOWN
+    fi
+    jours=$(jours_avant_expiration "${fin}")
+    evaluer_expiration "${jours}" "Simple Content Access, certificat d'identité du système"
+fi
+
+sm_output=$(timeout 25 subscription-manager list --consumed 2>/dev/null) || {
     echo "UNKNOWN - Impossible d'interroger subscription-manager"
     exit $UNKNOWN
 }
@@ -117,14 +131,14 @@ date_exp=$(echo "${sm_output}" | grep -i "end date" | grep -oE '[0-9]{4}-[0-9]{2
 
 if [[ -z "${date_exp}" ]]; then
     date_raw=$(echo "${sm_output}" | grep -i "end date" | grep -oE '[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}' | \
-        sort | head -1) || true
+        sort -t/ -k3,3n -k1,1n -k2,2n | head -1) || true
     if [[ -n "${date_raw}" ]]; then
         date_exp=$(date -d "${date_raw}" +%Y-%m-%d 2>/dev/null) || true
     fi
 fi
 
 if [[ -z "${date_exp}" ]]; then
-    status=$(subscription-manager status 2>/dev/null | grep -i "overall status" | \
+    status=$(timeout 25 subscription-manager status 2>/dev/null | grep -i "overall status" | \
         awk -F: '{print $2}' | tr -d ' ') || true
     if echo "${status}" | grep -qi "current\|valid"; then
         echo "OK - Abonnement RHEL valide (date d'expiration non déterminée) | 'jours_restants'=0;${WARN};${CRIT};;"

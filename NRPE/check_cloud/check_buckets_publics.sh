@@ -7,8 +7,8 @@
 # Description : Recherche les espaces de stockage objet exposés publiquement et
 #               ceux dont le chiffrement au repos est absent. Une exposition
 #               publique involontaire est la fuite de données la plus courante
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_buckets_publics.sh -F <aws|gcp> [-m <public|chiffrement>]
 #               [-f <regex>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -26,7 +26,7 @@ filtre=""
 seuil_warning=1
 seuil_critical=1
 libelle="Stockage objet"
-delai=120
+delai=40
 
 afficher_aide() {
     cat <<AIDE
@@ -40,7 +40,7 @@ Usage: $(basename "$0") -F <fournisseur> [options]
   -w  Seuil warning (défaut 1)
   -c  Seuil critical (défaut 1)
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 120)
+  -t  Délai maximum en secondes (défaut 40)
 
 Sonde en lecture seule : elle ne modifie aucune autorisation.
 AIDE
@@ -64,6 +64,7 @@ done
 command -v jq >/dev/null 2>&1 || { echo "UNKNOWN - jq est requis"; exit $UNKNOWN; }
 
 exposes=""
+illisibles=""
 sans_chiffrement=""
 total=0
 
@@ -82,19 +83,30 @@ case "$famille" in
             [[ -z "$bucket" ]] && continue
             [[ -n "$filtre" && ! "$bucket" =~ $filtre ]] && continue
             total=$((total + 1))
+            (( SECONDS > 45 )) && { illisibles+="${bucket} "; continue; }
 
             if [[ "$mode" == "public" ]]; then
                 # Le blocage d'accès public est la protection de référence chez AWS
-                blocage=$(timeout 20 aws s3api get-public-access-block --bucket "$bucket" --output json 2>/dev/null)
-                if [[ -z "$blocage" ]]; then
-                    exposes+="${bucket}(sans blocage) "
+                blocage=$(timeout 10 aws s3api get-public-access-block --bucket "$bucket" --output json 2>&1)
+                if [[ $? -ne 0 ]]; then
+                    if grep -q 'NoSuchPublicAccessBlockConfiguration' <<< "$blocage"; then
+                        exposes+="${bucket}(sans-blocage) "
+                    else
+                        illisibles+="${bucket} "
+                    fi
                     continue
                 fi
                 tout_bloque=$(echo "$blocage" | jq -r '[.PublicAccessBlockConfiguration | .BlockPublicAcls, .IgnorePublicAcls, .BlockPublicPolicy, .RestrictPublicBuckets] | all')
-                [[ "$tout_bloque" != "true" ]] && exposes+="${bucket}(blocage partiel) "
+                [[ "$tout_bloque" != "true" ]] && exposes+="${bucket}(blocage-partiel) "
             else
-                chiffrement=$(timeout 20 aws s3api get-bucket-encryption --bucket "$bucket" --output json 2>/dev/null)
-                [[ -z "$chiffrement" ]] && sans_chiffrement+="${bucket} "
+                chiffrement=$(timeout 10 aws s3api get-bucket-encryption --bucket "$bucket" --output json 2>&1)
+                if [[ $? -ne 0 ]]; then
+                    if grep -q 'ServerSideEncryptionConfigurationNotFoundError' <<< "$chiffrement"; then
+                        sans_chiffrement+="${bucket} "
+                    else
+                        illisibles+="${bucket} "
+                    fi
+                fi
             fi
         done <<< "$(echo "$liste" | jq -r '.[]?')"
         ;;
@@ -152,6 +164,10 @@ if [[ "$nombre" -ge "$seuil_critical" ]]; then
 elif [[ "$nombre" -ge "$seuil_warning" ]]; then
     echo "WARNING - ${libelle} : ${nombre}/${total} ${sujet} — $(echo "$detail" | cut -c1-150)| ${perfdata}"
     exit $WARNING
+fi
+if [[ -n "$illisibles" ]]; then
+    echo "UNKNOWN - ${libelle} : configuration illisible pour $(echo "$illisibles" | wc -w)/${total} espace(s) : $(echo "$illisibles" | cut -c1-120)| ${perfdata}"
+    exit $UNKNOWN
 fi
 echo "OK - ${libelle} : ${total} espace(s), aucun ${sujet} | ${perfdata}"
 exit $OK

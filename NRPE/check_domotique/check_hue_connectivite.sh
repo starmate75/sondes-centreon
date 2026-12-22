@@ -14,8 +14,8 @@
 #               Couvre ce que check_hue_ampoules_globale.sh ne voit pas
 #               (capteurs, interrupteurs) ; le niveau de batterie est ajouté
 #               au message, une pile vide expliquant souvent la perte.
-# Date        : 2026-10-07
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_hue_connectivite.sh -H <bridge_ip> -T <token> [-x <app1,app2>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -159,6 +159,7 @@ if [[ $? -ne 0 || -z "$resultat" ]]; then
 fi
 
 nb_total=$(head -n1 <<< "$resultat")
+(( nb_total == 0 )) && { echo "UNKNOWN - Aucun appareil Hue retourné par ${hote}"; exit $STATE_UNKNOWN; }
 etat_final=$STATE_OK
 nb_defaut=0
 details=""

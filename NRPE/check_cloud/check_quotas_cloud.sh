@@ -7,8 +7,8 @@
 # Description : Surveille les quotas de service des fournisseurs cloud avant
 #               qu'ils ne bloquent un déploiement : quota le plus consommé de la
 #               région et quota nommé en particulier
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_quotas_cloud.sh -F <aws|gcp> [-r <region>] [-q <quota>]
 #               [-p <projet>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -27,7 +27,7 @@ projet=""
 seuil_warning=80
 seuil_critical=90
 libelle="Quotas cloud"
-delai=60
+delai=25
 
 afficher_aide() {
     cat <<AIDE
@@ -40,7 +40,7 @@ Usage: $(basename "$0") -F <fournisseur> [options]
   -w  Seuil warning en pourcentage (défaut 80)
   -c  Seuil critical (défaut 90)
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 60)
+  -t  Délai maximum en secondes (défaut 25 par appel)
 
 Un quota atteint fait échouer les déploiements sans prévenir : c'est une panne
 qui ne se voit pas dans la supervision classique.
@@ -112,9 +112,13 @@ case "$famille" in
         nom=$(echo "$limite_json" | jq -r '.Quota.QuotaName // "quota"')
         limite=$(echo "$limite_json" | jq -r '.Quota.Value // 0')
 
-        vcpu=$(timeout "$delai" aws ec2 describe-instances \
-            --filters Name=instance-state-name,Values=running "${arguments[@]}" 2>/dev/null \
-            | jq -r '[.Reservations[]?.Instances[]?.CpuOptions | (.CoreCount * .ThreadsPerCore)] | add // 0')
+        instances=$(timeout "$delai" aws ec2 describe-instances \
+            --filters Name=instance-state-name,Values=running "${arguments[@]}" 2>&1)
+        if [[ $? -ne 0 ]] || ! echo "$instances" | jq -e '.Reservations' >/dev/null 2>&1; then
+            echo "UNKNOWN - ${libelle} : liste des instances EC2 illisible ($(echo "$instances" | grep -m1 . | cut -c1-140))"
+            exit $UNKNOWN
+        fi
+        vcpu=$(echo "$instances" | jq -r '[.Reservations[]?.Instances[]?.CpuOptions | (.CoreCount * .ThreadsPerCore)] | add // 0')
         utilise="${vcpu:-0}"
         ;;
 

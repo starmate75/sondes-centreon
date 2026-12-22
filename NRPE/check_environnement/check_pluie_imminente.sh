@@ -13,8 +13,8 @@
 #               quart d'heure × 4) : fortes pluies, orage.
 #               Une requête par quart d'heure (quota de l'API : 50 par
 #               minute) : -H 3 en fait 12, en 4 requêtes parallèles.
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_pluie_imminente.sh [-l <lat,lon>] [-H <heures>] [-w <mm/h>] [-c <mm/h>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -57,11 +57,16 @@ afficher_aide() {
     echo "  -h  Afficher cette aide"
     exit $UNKNOWN
 }
+# Fin du temps accordé à l'ensemble des appels (Centreon coupe la sonde à 60 s)
+ECHEANCE=$(( $(date +%s) + 50 ))
 
 # Cumul du quart d'heure finissant à l'instant $2 (époque) du run $1 (époque), ou rien
 cumul_quart() {
     local run=$1 fin=$2
-    curl -s --max-time "$timeout" -H "apikey: ${cle}" \
+    local reste=$(( ECHEANCE - $(date +%s) ))
+    (( reste > timeout )) && reste=$timeout
+    (( reste < 1 )) && return
+    curl -s --max-time "$reste" -H "apikey: ${cle}" \
         "${API}/GetCoverage?service=WCS&version=2.0.1&coverageid=${CHAMP}___$(date -u -d "@${run}" +%Y-%m-%dT%H.%M.%SZ)_PT15M&subset=lat(${latitude})&subset=long(${longitude})&subset=time($(date -u -d "@${fin}" +%Y-%m-%dT%H:%M:%SZ))&format=image/tiff" 2>/dev/null \
         | sed -n '/<gml:tupleList>/,/<\/gml:tupleList>/p' | /usr/bin/grep -oE '^ *-?[0-9.]+(e-?[0-9]+)? *$' | tr -d ' '
 }
@@ -107,7 +112,7 @@ premier=$(( (maintenant / 900 + 1) * 900 ))
 dernier=$(( (maintenant + horizon * 3600) / 900 * 900 ))
 (( dernier > run + 21600 )) && dernier=$(( run + 21600 ))
 export -f cumul_quart
-export API CHAMP cle latitude longitude timeout
+export API CHAMP cle latitude longitude timeout ECHEANCE
 serie=$(for (( q = premier; q <= dernier; q += 900 )); do echo "$q"; done \
     | xargs -P 4 -I{} bash -c 'v=$(cumul_quart '"$run"' {}); echo "{} ${v:-NA}"' | sort -n)
 manquants=$(/usr/bin/grep -c ' NA$' <<< "$serie")

@@ -5,8 +5,8 @@
 # USAGE       : check_bdd_elasticsearch.sh -H <host> [-p <port>] [-u <user>] [-P <pass>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXIT CODES  : 0=OK, 1=WARNING, 2=CRITICAL, 3=UNKNOWN
 # =============================================================================
@@ -179,9 +179,10 @@ reponse_nodes=$(timeout "${TIMEOUT}" curl -s "${options_auth[@]}" \
     "${url_base}/_nodes/stats/jvm" 2>/dev/null)
 
 if [[ -n "${reponse_nodes}" ]]; then
-    # Calcul du pourcentage heap moyen sur tous les nœuds
+    # Calcul du pourcentage heap du nœud le plus chargé
     heap_pct=$(echo "${reponse_nodes}" | jq -r \
-        '[.nodes[].jvm.mem.heap_used_percent] | add / length | floor' 2>/dev/null || echo "0")
+        '[.nodes[].jvm.mem.heap_used_percent] | max // empty' 2>/dev/null)
+    heap_pct=${heap_pct:-0}
 fi
 
 # --- Perfdata ---
@@ -190,6 +191,13 @@ perfdata="'shards_unassigned'=${shards_non_assignes} 'nodes'=${nb_noeuds} 'heap_
 # --- Évaluation du statut du cluster ---
 case "${statut_cluster}" in
     "green")
+        if (( heap_pct >= 95 )); then
+            echo "CRITICAL - Cluster ${statut_cluster} mais mémoire JVM à ${heap_pct}% sur un nœud | ${perfdata}"
+            exit "${CRITICAL}"
+        elif (( heap_pct >= 80 )); then
+            echo "WARNING - Cluster ${statut_cluster} mais mémoire JVM à ${heap_pct}% sur un nœud | ${perfdata}"
+            exit "${WARNING}"
+        fi
         echo "OK - Cluster ${statut_cluster} — Nœuds: ${nb_noeuds}, Shards non assignés: ${shards_non_assignes}, Heap: ${heap_pct}% | ${perfdata}"
         exit "${OK}"
         ;;

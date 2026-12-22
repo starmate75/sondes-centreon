@@ -15,8 +15,8 @@
 #               Le bulletin de suivi, quand il existe, part dans la sortie
 #               longue. Couleurs : 1 vert, 2 jaune, 3 orange, 4 rouge.
 #               Cache : /var/tmp/centreon_vigilance_meteo.json (10 min).
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_vigilance_meteo.sh [-d <département>] [-w <couleur>] [-c <couleur>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -99,6 +99,7 @@ if [[ ! -s "$CACHE" || $(( $(date +%s) - $(stat -c %Y "$CACHE") )) -gt $DUREE_CA
     rm -f "${CACHE}.carte.$$" "${CACHE}.textes.$$"
     [[ -s "$CACHE" ]] || { echo "UNKNOWN - API Vigilance injoignable ou réponse inattendue"; exit $UNKNOWN; }
 fi
+(( $(date +%s) - $(stat -c %Y "$CACHE") > 10800 )) && { echo "UNKNOWN - API Vigilance muette ou clé refusée depuis le $(date -d "@$(stat -c %Y "$CACHE")" '+%d/%m %Hh%M')"; exit $UNKNOWN; }
 
 # Un phénomène par ligne : échéance<US>phénomène<US>couleur max<US>début<US>fin
 lignes=$(TZ=UTC jq -r --arg d "$departement" '

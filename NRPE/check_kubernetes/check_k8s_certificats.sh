@@ -7,8 +7,8 @@
 # Description : Surveille l'expiration des certificats d'un cluster Kubernetes :
 #               certificats du plan de contrôle (kubeadm), certificats servis
 #               par l'API et secrets TLS gérés par cert-manager
-# Date        : 2026-08-06
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_k8s_certificats.sh -m <controle|api|secrets>
 #               [-n <namespace>] [-A] [-k <kubeconfig>] [-C <contexte>]
 #               [-H <api>] [-w <jours>] [-c <jours>] [-l <libelle>]
@@ -98,9 +98,11 @@ case "$mode" in
 
         # Colonnes : CERTIFICATE EXPIRES RESIDUAL-TIME ... ; on lit la durée résiduelle
         resultat=$(echo "$sortie" | awk '
-            /^[a-z]/ && /[0-9]+[dhmy]/ {
+            /^[a-z]/ && (/[0-9]+[dhmy]/ || /<invalid>/) {
                 nom = $1
                 for (i = 2; i <= NF; i++) {
+                    # « <invalid> » : expiré ; heures ou minutes : moins d un jour
+                    if ($i == "<invalid>" || $i ~ /^[0-9]+[hms]$/) { jours = 0; break }
                     if ($i ~ /^[0-9]+d$/) { jours = $i; gsub(/d/, "", jours); break }
                     if ($i ~ /^[0-9]+y$/) { annees = $i; gsub(/y/, "", annees); jours = annees * 365; break }
                 }

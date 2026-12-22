@@ -6,8 +6,8 @@
 # Nom         : check_vmware_snapshots.sh
 # Description : Détecte les instantanés VMware trop anciens ou trop volumineux,
 #               première cause de saturation silencieuse des datastores
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_vmware_snapshots.sh -m <age|taille|nombre> [-f <regex_vm>]
 #               [-E <regex_exclusion>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -25,19 +25,19 @@ exclusion=""
 seuil_warning=""
 seuil_critical=""
 libelle=""
-delai=120
+delai=50
 
 afficher_aide() {
     cat <<AIDE
 Usage: $(basename "$0") -m <mode> [options]
 
-  -m  Mode : age (jours, défaut), taille (Go du plus gros), nombre
+  -m  Mode : age (jours, défaut), taille (Go cumulés), nombre
   -f  Ne considérer que les VM dont le nom correspond à cette regex
   -E  Exclure les VM dont le nom correspond à cette regex
   -w  Seuil warning
   -c  Seuil critical
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 120)
+  -t  Délai maximum en secondes (défaut 50)
 
 Prérequis : govc dans le PATH et variables GOVC_URL, GOVC_USERNAME,
 GOVC_PASSWORD, GOVC_INSECURE renseignées dans l'environnement.
@@ -70,40 +70,54 @@ case "$mode" in
     *) echo "UNKNOWN - Mode inconnu : ${mode} (age, taille, nombre)"; exit $UNKNOWN ;;
 esac
 
-liste=$(timeout "$delai" govc find / -type m 2>&1)
+# Un objet JSON par élément de l'inventaire : seules les propriétés utiles sont
+# demandées au vCenter, quel que soit le dossier où l'élément est rangé
+collecter() {
+    timeout "$delai" govc object.collect -json "$@" 2>&1
+}
+APLATIR='select(type == "object" and has("changeSet")) | .changeSet | map({key: .name, value: .val}) | from_entries'
+
+proprietes=(name snapshot)
+[[ "$mode" == "taille" ]] && proprietes+=(layoutEx)
+json=$(collecter -type m / "${proprietes[@]}")
 code=$?
 [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
 if [[ $code -ne 0 ]]; then
-    echo "CRITICAL - ${libelle} : vCenter injoignable ($(echo "$liste" | head -1 | cut -c1-120))"
+    echo "CRITICAL - ${libelle} : vCenter injoignable ($(echo "$json" | head -1 | cut -c1-120))"
     exit $CRITICAL
 fi
 
+# Une ligne par VM ayant des instantanés : nombre, date du plus ancien, octets.
+# Taille : fichiers propres aux instantanés (.vmsn, .vmem) et disques delta -00000N
+lignes=$(echo "$json" | jq -r --arg filtre "$filtre" --arg exclusion "$exclusion" "$APLATIR"' |
+    select($filtre == "" or (.name | test($filtre))) |
+    select($exclusion == "" or (.name | test($exclusion) | not)) |
+    select(.snapshot != null) |
+    [ .snapshot.rootSnapshotList[]? | recurse(.childSnapshotList[]?) | .createTime ] as $dates |
+    [ .name, ($dates | length), ($dates | min // ""),
+      ([ .layoutEx.file[]? | select((.type | test("^snapshot")) or (.name | test("-[0-9]{6}(-delta|-sesparse)?\\.vmdk$"))) | .size ] | add // 0) ] | @tsv' 2>&1)
+if [[ $? -ne 0 ]]; then
+    echo "UNKNOWN - ${libelle} : inventaire illisible ($(echo "$lignes" | head -1 | cut -c1-120))"
+    exit $UNKNOWN
+fi
+if ! echo "$json" | jq -s -e 'length > 0' >/dev/null 2>&1; then
+    echo "UNKNOWN - ${libelle} : aucune VM retournée"
+    exit $UNKNOWN
+fi
+
 maintenant=$(date +%s)
-total=0; pire=0; nom_pire=""; details=""
-
-while IFS= read -r chemin_vm; do
-    [[ -z "$chemin_vm" ]] && continue
-    nom_vm=$(basename "$chemin_vm")
-    [[ -n "$filtre"    && ! "$nom_vm" =~ $filtre    ]] && continue
-    [[ -n "$exclusion" &&   "$nom_vm" =~ $exclusion ]] && continue
-
-    json=$(timeout "$delai" govc snapshot.tree -vm "$chemin_vm" -f -D -i 2>/dev/null)
-    [[ -z "$json" ]] && continue
-
-    # govc liste les instantanés en texte : « date  nom  identifiant »
-    while IFS= read -r ligne; do
-        [[ -z "$ligne" ]] && continue
-        total=$((total + 1))
-        date_snap=$(echo "$ligne" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}' | head -1)
-        [[ -z "$date_snap" ]] && continue
-        horodatage=$(date -d "${date_snap/T/ }" +%s 2>/dev/null)
-        [[ -z "$horodatage" ]] && continue
-        jours=$(( (maintenant - horodatage) / 86400 ))
-        if [[ "$mode" == "age" ]] && [[ $jours -gt $pire ]]; then
-            pire=$jours; nom_pire="$nom_vm"
-        fi
-    done <<< "$json"
-done <<< "$liste"
+total=0; pire=0; nom_pire=""; octets_total=0
+while IFS=$'\t' read -r nom_vm nombre plus_ancien octets; do
+    [[ -z "$nom_vm" ]] && continue
+    total=$((total + nombre))
+    octets_total=$((octets_total + octets))
+    horodatage=$(date -d "$plus_ancien" +%s 2>/dev/null)
+    [[ -z "$horodatage" ]] && { echo "UNKNOWN - ${libelle} : date d'instantané illisible sur ${nom_vm} (${plus_ancien})"; exit $UNKNOWN; }
+    jours=$(( (maintenant - horodatage) / 86400 ))
+    if [[ -z "$nom_pire" || $jours -gt $pire ]]; then
+        pire=$jours; nom_pire="$nom_vm"
+    fi
+done <<< "$lignes"
 
 case "$mode" in
     age)
@@ -134,8 +148,7 @@ case "$mode" in
         ;;
     taille)
         # La taille se lit sur les fichiers delta des datastores
-        volume=$(timeout "$delai" govc datastore.disk.info -json 2>/dev/null | jq -r '[.[]?.CapacityInKB // 0] | add // 0' 2>/dev/null)
-        go=$(awk -v k="${volume:-0}" 'BEGIN{ printf "%.2f", k/1048576 }')
+        go=$(LC_ALL=C awk -v o="$octets_total" 'BEGIN{ printf "%.2f", o/1073741824 }')
         perfdata="'taille'=${go}GB;${seuil_warning};${seuil_critical};0 'instantanes'=${total};;;0"
         if awk -v v="$go" -v s="$seuil_critical" 'BEGIN{ exit !(v >= s) }'; then
             echo "CRITICAL - ${libelle} : ${go} Go occupés par ${total} instantané(s) | ${perfdata}"; exit $CRITICAL

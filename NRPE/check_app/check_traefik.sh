@@ -7,8 +7,8 @@
 # Description : Supervise un routeur Traefik par son API : routeurs et services
 #               en erreur, serveurs de destination injoignables et certificats
 #               ACME proches de l'expiration
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_traefik.sh -u <url_api> -m <routeurs|services|certificats|version>
 #               [-f <regex>] [-A <fichier_acme>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -108,7 +108,7 @@ case "$mode" in
         # Un service dont des serveurs sont injoignables reste « enabled » : il faut lire l'état des serveurs
         injoignables=0
         if [[ "$mode" == "services" ]]; then
-            injoignables=$(echo "$reponse" | jq -r '[.[] | select(.serverStatus != null) | .serverStatus | to_entries[] | select(.value != "UP")] | length')
+            injoignables=$(echo "$reponse" | jq -r --arg filtre "$filtre" '[.[] | select($filtre == "" or (.name | test($filtre))) | select(.serverStatus != null) | .serverStatus | to_entries[] | select(.value != "UP")] | length')
         fi
 
         perfdata="'objets_en_erreur'=${en_erreur};${seuil_warning};${seuil_critical};0 'objets'=${total};;;0"

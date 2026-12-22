@@ -17,8 +17,8 @@
 #               /rest/v1/Condition — contrairement au champ "isOK", qui
 #               n'indique que la validité du polling interne et non l'état
 #               du défaut.
-# Date        : 2026-07-23
-# Version     : 4.3
+# Date        : 2026-12-22
+# Version     : 4.4
 # Usage       : ./check_scale_quorum.sh -H <ip_cluster> [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -209,6 +209,6 @@ if echo "$resultat" | grep -q "^condition.clusterConstraint.invalidTwoNode:"; th
     code_final=$STATE_CRITICAL
 fi
 
-liste_defauts=$(echo "$resultat" | paste -sd ';' -)
+liste_defauts=$(echo "$resultat" | paste -sd $'\x1f' - | sed 's/\x1f/ \/ /g')
 echo "${etat_final} - Contrainte de quorum/HA détectée sur ${ip_cluster} : ${liste_defauts}"
 exit $code_final

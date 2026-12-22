@@ -7,8 +7,8 @@
 # Description : Envoie une requête SIP OPTIONS à un IPBX ou à un opérateur et
 #               mesure sa réponse. Contrairement à un simple test de port, cela
 #               prouve que la pile SIP répond réellement
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_sip_options.sh -H <serveur> [-P <port>] [-p <udp|tcp>]
 #               [-d <domaine>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -63,7 +63,7 @@ while getopts "H:P:p:d:w:c:l:t:h" opt; do
 done
 
 [[ -z "$serveur" ]] && { echo "UNKNOWN - Serveur manquant (-H)"; exit $UNKNOWN; }
-command -v nc >/dev/null 2>&1 || { echo "UNKNOWN - nc requis (paquet netcat-openbsd)"; exit $UNKNOWN; }
+[[ "$transport" == "udp" || "$transport" == "tcp" ]] || { echo "UNKNOWN - Transport inconnu : ${transport} (udp, tcp)"; exit $UNKNOWN; }
 [[ -z "$domaine" ]] && domaine="$serveur"
 [[ -z "$libelle" ]] && libelle="SIP ${serveur}:${port}"
 
@@ -88,11 +88,12 @@ Content-Length: 0\r
 \r
 "
 
-arguments=(-w "$delai")
-[[ "$transport" == "udp" ]] && arguments+=(-u)
-
 debut=$(date +%s%N)
-reponse=$(printf '%b' "$requete" | timeout "$delai" nc "${arguments[@]}" "$serveur" "$port" 2>/dev/null | head -5)
+# Le premier datagramme suffit : nc attendrait en UDP la fin du délai avant de rendre la main
+reponse=$(timeout "$delai" bash -c '
+    exec 3<>"/dev/$1/$2/$3" || exit 1
+    printf "%b" "$4" >&3
+    dd bs=65535 count=1 <&3 2>/dev/null' _ "$transport" "$serveur" "$port" "$requete" 2>/dev/null | head -5)
 fin=$(date +%s%N)
 temps=$(awk -v d="$debut" -v f="$fin" 'BEGIN{ printf "%.3f", (f-d)/1000000000 }')
 

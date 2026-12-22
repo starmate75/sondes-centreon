@@ -13,8 +13,8 @@
 #               interrogée en direct à chaque contrôle, elle approchait ou dépassait les
 #               60 s au bout desquels le moteur Centreon coupe un check. -L interroge
 #               l'API en direct.
-# Date        : 2026-08-31
-# Version     : 1.6
+# Date        : 2026-12-22
+# Version     : 1.7
 # Usage       : ./check_sewan_organisation_sites.sh [-o <organizationId>] [-C <conf>] [-l <n>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -191,7 +191,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(printf '%s' "$corps" | curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(printf '%s' "$corps" | curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data-binary @- \
@@ -343,11 +348,11 @@ while IFS=$'\x1f' read -r nom identites; do
     total_identites=$(( total_identites + identites ))
     if (( identites == 0 )); then
         (( nb_vides++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail_vides+="${nom}; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail_vides+="${nom} / "; (( nb_aff++ )); }
     fi
 done <<< "$sites"
 
-(( nb_vides > nb_aff )) && detail_vides+="(+$(( nb_vides - nb_aff )) autres) "
+(( nb_vides > nb_aff )) && detail_vides+="(+$(( nb_vides - nb_aff )) autres) / "
 
 if (( nb_sites == 0 )); then
     if [[ -n "$minimum_sites" ]]; then
@@ -364,7 +369,7 @@ if [[ "$minimum_sites" =~ ^[0-9]+$ ]] && (( nb_sites < minimum_sites )); then
     emettre "$STATE_WARNING" "${nb_sites} site(s) alors que ${minimum_sites} sont attendus | ${perf}"
 fi
 if [[ "$seuil_vides" =~ ^[0-9]+$ ]] && (( nb_vides > seuil_vides )); then
-    emettre "$STATE_WARNING" "${nb_vides}/${nb_sites} site(s) sans aucun compte rattaché (ni ligne, ni poste, ni utilisateur) sur ${perimetre} -> ${detail_vides}| ${perf}"
+    emettre "$STATE_WARNING" "${nb_vides}/${nb_sites} site(s) sans aucun compte rattaché (ni ligne, ni poste, ni utilisateur) sur ${perimetre} -> ${detail_vides% / } | ${perf}"
 fi
 
 echo "OK - ${nb_sites} site(s), ${total_identites} compte(s) rattaché(s) (${moyenne} par site) sur ${perimetre} | ${perf}"

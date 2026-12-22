@@ -9,8 +9,8 @@
 #               les configurations qui perdent des messages sans rien casser :
 #               notification par courriel activée mais adresse absente, et
 #               comptes actifs sans messagerie du tout. Aucun appel API.
-# Date        : 2026-08-31
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_sewan_postes_messagerie_vocale.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-S] [-F <min>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -145,7 +145,7 @@ while IFS=$'\x1f' read -r login site activee notif adresse; do
     if [[ "$activee" != "1" ]]; then
         (( nb_sans++ ))
         if (( compter_sans_messagerie == 1 )); then
-            (( nb_aff < MAX_DETAIL )) && { detail+="${login}@${site} sans messagerie; "; (( nb_aff++ )); }
+            (( nb_aff < MAX_DETAIL )) && { detail+="${login}@${site} sans messagerie / "; (( nb_aff++ )); }
         fi
         continue
     fi
@@ -155,7 +155,7 @@ while IFS=$'\x1f' read -r login site activee notif adresse; do
     # déposé et personne n'est prévenu.
     if [[ "$notif" == "1" && -z "$adresse" ]]; then
         (( nb_incoherentes++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${login}@${site} notif sans adresse; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${login}@${site} notif sans adresse / "; (( nb_aff++ )); }
     fi
 done <<< "$lignes"
 
@@ -166,15 +166,15 @@ fi
 
 nb_anomalies="$nb_incoherentes"
 (( compter_sans_messagerie == 1 )) && nb_anomalies=$(( nb_incoherentes + nb_sans ))
-(( nb_anomalies > nb_aff )) && detail+="(+$(( nb_anomalies - nb_aff )) autres) "
+(( nb_anomalies > nb_aff )) && detail+="(+$(( nb_anomalies - nb_aff )) autres) / "
 
 perf="'comptes_examines'=${nb_examines};;;0 'messageries_actives'=${nb_activees};;;0 'sans_messagerie'=${nb_sans};;;0 'notifications_email'=${nb_notif};;;0 'configurations_incoherentes'=${nb_incoherentes};${seuil_warning};${seuil_critical};0"
 
 if (( nb_anomalies >= seuil_critical )); then
-    echo "CRITICAL - ${nb_anomalies} configuration(s) de messagerie en anomalie sur ${nb_examines} -> ${detail}| ${perf}"
+    echo "CRITICAL - ${nb_anomalies} configuration(s) de messagerie en anomalie sur ${nb_examines} -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( nb_anomalies >= seuil_warning )); then
-    echo "WARNING - ${nb_anomalies} configuration(s) de messagerie en anomalie sur ${nb_examines} -> ${detail}| ${perf}"
+    echo "WARNING - ${nb_anomalies} configuration(s) de messagerie en anomalie sur ${nb_examines} -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 else
     echo "OK - ${nb_activees}/${nb_examines} messagerie(s) vocale(s) active(s), ${nb_notif} avec notification courriel | ${perf}"

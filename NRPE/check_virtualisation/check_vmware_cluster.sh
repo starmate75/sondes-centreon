@@ -6,8 +6,8 @@
 # Nom         : check_vmware_cluster.sh
 # Description : Surveille un cluster vSphere : hôtes déconnectés ou en
 #               maintenance, état de HA et DRS, et marge de basculement
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_vmware_cluster.sh -m <hotes|ha|ressources> [-C <cluster>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -23,7 +23,7 @@ cluster=""
 seuil_warning=""
 seuil_critical=""
 libelle=""
-delai=60
+delai=50
 
 afficher_aide() {
     cat <<AIDE
@@ -37,7 +37,7 @@ Usage: $(basename "$0") -m <mode> [options]
   -w  Seuil warning
   -c  Seuil critical
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 60)
+  -t  Délai maximum en secondes (défaut 50)
 
 Prérequis : govc et jq, avec GOVC_URL et identifiants dans l'environnement.
 AIDE
@@ -68,19 +68,27 @@ case "$mode" in
     *) echo "UNKNOWN - Mode inconnu : ${mode} (hotes, ha, ressources)"; exit $UNKNOWN ;;
 esac
 
+# Un objet JSON par élément de l'inventaire : seules les propriétés utiles sont
+# demandées au vCenter, quel que soit le dossier où l'élément est rangé
+collecter() {
+    timeout "$delai" govc object.collect -json "$@" 2>&1
+}
+APLATIR='select(type == "object" and has("changeSet")) | .changeSet | map({key: .name, value: .val}) | from_entries'
+racine="/"
+[[ -n "$cluster" ]] && racine="/*/host/${cluster}"
+
 if [[ "$mode" == "hotes" ]]; then
-    json=$(timeout "$delai" govc host.info -json "${cluster:+/*/host/${cluster}/*}" 2>&1)
+    json=$(collecter -type h "$racine" name runtime.connectionState runtime.inMaintenanceMode)
     code=$?
     [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
     if [[ $code -ne 0 ]] || ! echo "$json" | jq -e . >/dev/null 2>&1; then
+        [[ "$json" == *"${cluster:-/} not found"* ]] && { echo "UNKNOWN - ${libelle} : cluster ${cluster} introuvable"; exit $UNKNOWN; }
         echo "CRITICAL - ${libelle} : vCenter injoignable ($(echo "$json" | head -1 | cut -c1-120))"
         exit $CRITICAL
     fi
 
-    lignes=$(echo "$json" | jq -r '(.HostSystems // .hostSystems // [])[] |
-        [ (.Name // .name),
-          ((.Runtime // .runtime).ConnectionState // "unknown"),
-          ((.Runtime // .runtime).InMaintenanceMode // false) ] | @tsv' 2>/dev/null)
+    lignes=$(echo "$json" | jq -r "$APLATIR"' |
+        [ .name, (."runtime.connectionState" // "unknown"), (."runtime.inMaintenanceMode" // false) ] | @tsv' 2>/dev/null)
     [[ -z "$lignes" ]] && { echo "UNKNOWN - ${libelle} : aucun hôte retourné"; exit $UNKNOWN; }
 
     total=0; deconnectes=""; maintenance=""
@@ -110,43 +118,54 @@ if [[ "$mode" == "hotes" ]]; then
     exit $OK
 fi
 
-json=$(timeout "$delai" govc object.collect -json -type c "${cluster:+/*/host/${cluster}}" 2>&1)
-code=$?
-[[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
-if [[ $code -ne 0 ]]; then
-    echo "CRITICAL - ${libelle} : vCenter injoignable ($(echo "$json" | head -1 | cut -c1-120))"
-    exit $CRITICAL
-fi
-
 if [[ "$mode" == "ha" ]]; then
-    ha_actif=$(echo "$json" | jq -r '[.. | objects | select(has("dasConfig")) | .dasConfig.enabled] | first // empty' 2>/dev/null)
-    drs_actif=$(echo "$json" | jq -r '[.. | objects | select(has("drsConfig")) | .drsConfig.enabled] | first // empty' 2>/dev/null)
-    perfdata="'ha_actif'=$([[ "$ha_actif" == "true" ]] && echo 1 || echo 0);;;0;1 'drs_actif'=$([[ "$drs_actif" == "true" ]] && echo 1 || echo 0);;;0;1"
-
-    if [[ -z "$ha_actif" ]]; then
-        echo "UNKNOWN - ${libelle} : configuration HA illisible"
-        exit $UNKNOWN
-    fi
-    # Un cluster sans HA ne redémarre pas ses VM après la perte d'un hôte
-    if [[ "$ha_actif" != "true" ]]; then
-        echo "CRITICAL - ${libelle} : HA désactivé, aucun redémarrage automatique en cas de panne d'hôte | ${perfdata}"
+    json=$(collecter -type c "$racine" name configurationEx)
+code=$?
+    [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
+    if [[ $code -ne 0 ]]; then
+        [[ "$json" == *"${cluster:-/} not found"* ]] && { echo "UNKNOWN - ${libelle} : cluster ${cluster} introuvable"; exit $UNKNOWN; }
+        echo "CRITICAL - ${libelle} : vCenter injoignable ($(echo "$json" | head -1 | cut -c1-120))"
         exit $CRITICAL
     fi
-    if [[ "$drs_actif" != "true" ]]; then
-        echo "WARNING - ${libelle} : HA actif mais DRS désactivé | ${perfdata}"
+    lignes=$(echo "$json" | jq -r "$APLATIR"' |
+        [ .name, (.configurationEx.dasConfig.enabled // false), (.configurationEx.drsConfig.enabled // false) ] | @tsv' 2>/dev/null)
+    [[ -z "$lignes" ]] && { echo "UNKNOWN - ${libelle} : aucun cluster retourné"; exit $UNKNOWN; }
+    total=0; sans_ha=""; sans_drs=""
+    while IFS=$'\t' read -r nom ha_actif drs_actif; do
+        total=$((total + 1))
+        [[ "$ha_actif"  != "true" ]] && sans_ha+="${nom// /_} "
+        [[ "$drs_actif" != "true" ]] && sans_drs+="${nom// /_} "
+    done <<< "$lignes"
+    nb_sans_ha=$(echo "$sans_ha" | wc -w)
+    nb_sans_drs=$(echo "$sans_drs" | wc -w)
+    perfdata="'clusters_sans_ha'=${nb_sans_ha};;1;0;${total} 'clusters_sans_drs'=${nb_sans_drs};1;;0;${total}"
+    if [[ $nb_sans_ha -gt 0 ]]; then
+        echo "CRITICAL - ${libelle} : HA désactivé sur ${sans_ha% }, aucun redémarrage automatique en cas de panne d'hôte | ${perfdata}"
+        exit $CRITICAL
+    fi
+    if [[ $nb_sans_drs -gt 0 ]]; then
+        echo "WARNING - ${libelle} : HA actif mais DRS désactivé sur ${sans_drs% } | ${perfdata}"
         exit $WARNING
     fi
-    echo "OK - ${libelle} : HA et DRS actifs | ${perfdata}"
+    echo "OK - ${libelle} : HA et DRS actifs sur ${total} cluster(s) | ${perfdata}"
     exit $OK
 fi
 
-# Mode ressources
-cpu_utilise=$(echo "$json" | jq -r '[.. | objects | select(has("overallCpuUsage")) | .overallCpuUsage] | first // 0' 2>/dev/null)
-cpu_total=$(echo "$json"   | jq -r '[.. | objects | select(has("totalCpu")) | .totalCpu] | first // 0' 2>/dev/null)
-mem_utilise=$(echo "$json" | jq -r '[.. | objects | select(has("overallMemoryUsage")) | .overallMemoryUsage] | first // 0' 2>/dev/null)
-mem_total=$(echo "$json"   | jq -r '[.. | objects | select(has("totalMemory")) | .totalMemory] | first // 0' 2>/dev/null)
-
-[[ "${cpu_total:-0}" -eq 0 || "${mem_total:-0}" -eq 0 ]] && \
+# Le cluster ne publie que sa capacité : la consommation est la somme de celle des hôtes
+json=$(collecter -type h "$racine" name runtime.connectionState summary.hardware.cpuMhz summary.hardware.numCpuCores summary.hardware.memorySize summary.quickStats)
+code=$?
+[[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
+if [[ $code -ne 0 ]]; then
+    [[ "$json" == *"${cluster:-/} not found"* ]] && { echo "UNKNOWN - ${libelle} : cluster ${cluster} introuvable"; exit $UNKNOWN; }
+    echo "CRITICAL - ${libelle} : vCenter injoignable ($(echo "$json" | head -1 | cut -c1-120))"
+    exit $CRITICAL
+fi
+read -r cpu_utilise cpu_total mem_utilise mem_total <<< "$(echo "$json" | jq -s -r '[ .[] | '"$APLATIR"' | select(."runtime.connectionState" == "connected") ] |
+    [ ([.[] | ."summary.quickStats".overallCpuUsage // 0] | add // 0),
+      ([.[] | (."summary.hardware.cpuMhz" // 0) * (."summary.hardware.numCpuCores" // 0)] | add // 0),
+      ([.[] | ."summary.quickStats".overallMemoryUsage // 0] | add // 0),
+      ([.[] | ."summary.hardware.memorySize" // 0] | add // 0) ] | map(tostring) | join(" ")' 2>/dev/null)"
+[[ "${cpu_total:-0}" -eq 0 || "${mem_total:-0}" -eq 0 || "${mem_utilise:-0}" -eq 0 ]] && \
     { echo "UNKNOWN - ${libelle} : statistiques de ressources illisibles"; exit $UNKNOWN; }
 
 taux_cpu=$(awk -v u="$cpu_utilise" -v t="$cpu_total" 'BEGIN{ printf "%.1f", u*100/t }')

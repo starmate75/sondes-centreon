@@ -9,8 +9,8 @@
 #               Microsoft. Une synchro figée ne casse rien tout de suite : elle laisse
 #               les deux annuaires diverger jusqu'à ce qu'un arrivant se retrouve sans
 #               téléphonie dans Teams.
-# Date        : 2026-09-01
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_sewan_collaboration_teams.sh [-o <organizationId>] [-C <conf>] [-H <heures>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -158,7 +158,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -232,15 +237,15 @@ anomalies=""
 gravite=0
 
 if [[ -n "$statut_conf" && "$statut_conf" != "CONFIGURED" ]]; then
-    anomalies+="configuration téléphonie Teams en état ${statut_conf}; "
+    anomalies+="configuration téléphonie Teams en état ${statut_conf} / "
     gravite=2
 fi
 if [[ "$sync_ok" == "false" ]]; then
-    anomalies+="annuaire Microsoft désynchronisé; "
+    anomalies+="annuaire Microsoft désynchronisé / "
     (( gravite < 1 )) && gravite=1
 fi
 if (( age_heures >= 0 && age_heures >= age_max_heures )); then
-    anomalies+="dernière synchro il y a ${age_heures}h (seuil ${age_max_heures}h); "
+    anomalies+="dernière synchro il y a ${age_heures}h (seuil ${age_max_heures}h) / "
     (( gravite < 2 )) && gravite=2
 fi
 
@@ -248,8 +253,8 @@ perf="'teams_configure'=$( [[ "$statut_conf" == "CONFIGURED" ]] && echo 1 || ech
 
 resume="Teams ${statut_conf:-inconnu}${domaine:+ sur ${domaine}}"
 case $gravite in
-    2) echo "CRITICAL - ${resume} -> ${anomalies}| ${perf}"; exit $STATE_CRITICAL ;;
-    1) echo "WARNING - ${resume} -> ${anomalies}| ${perf}"; exit $STATE_WARNING ;;
+    2) echo "CRITICAL - ${resume} -> ${anomalies% / } | ${perf}"; exit $STATE_CRITICAL ;;
+    1) echo "WARNING - ${resume} -> ${anomalies% / } | ${perf}"; exit $STATE_WARNING ;;
 esac
 echo "OK - ${resume}, annuaire Microsoft à jour$( (( age_heures >= 0 )) && echo " (synchro il y a ${age_heures}h)") | ${perf}"
 exit $STATE_OK

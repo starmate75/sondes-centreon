@@ -7,8 +7,8 @@
 # Description : Supervise un dépôt Restic : âge du dernier instantané, intégrité
 #               du dépôt et volume stocké. Le contrôle d'intégrité est espacé par
 #               un cache, car il lit réellement les données
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_restic.sh -r <depot> -m <age|integrite|taille|nombre>
 #               [-P <fichier_motdepasse>] [-w <warn>] [-c <crit>] [-H <hote_filtre>]
 #               [-p <pourcentage_lu>] [-I <intervalle_heures>] [-l <libelle>]
@@ -31,7 +31,7 @@ hote_filtre=""
 pourcentage_lu="1"
 intervalle_heures=24
 libelle=""
-delai=300
+delai=50
 
 afficher_aide() {
     cat <<AIDE
@@ -50,7 +50,7 @@ Usage: $(basename "$0") -r <depot> -m <mode> [options]
   -p  Pourcentage de données relues en mode integrite (défaut 1)
   -I  Intervalle minimal en heures entre deux contrôles d'intégrité (défaut 24)
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 300)
+  -t  Délai maximum en secondes (défaut 50)
 AIDE
 }
 
@@ -86,7 +86,9 @@ depasse() {
 
 # Exécute restic sur le dépôt demandé
 restic_json() {
-    timeout "$delai" restic -r "$depot" --no-lock "$@" 2>&1
+    timeout "$delai" restic -r "$depot" --no-lock "$@" 2>&1 | \
+        awk '/^[[{]/ { json = 1 } { l[NR] = $0; if (json) print } END { if (!json) for (i = 1; i <= NR; i++) print l[i] }'
+    return "${PIPESTATUS[0]}"
 }
 
 case "$mode" in

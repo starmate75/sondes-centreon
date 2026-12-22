@@ -8,8 +8,8 @@
 #               du dépôt, âge de la dernière sauvegarde complète et de la
 #               dernière sauvegarde de tout type, sauvegardes en erreur et
 #               continuité de l'archive WAL
-# Date        : 2026-12-21
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_pgbackrest.sh [-s <stanza>] [-f <config>]
 #               [-w <heures>] [-c <heures>] [-W <jours>] [-X <jours>]
 #               [-a] [-u <utilisateur>] [-t <timeout>] [-h]
@@ -67,7 +67,7 @@ complete_warning=8
 complete_critical=15
 verifier_archive=0
 utilisateur=""
-delai=60
+delai=50
 
 afficher_aide() {
     cat <<AIDE
@@ -81,7 +81,7 @@ Usage: $(basename "$0") [options]
   -X  Âge de la dernière sauvegarde complète avant CRITICAL, en jours (défaut 15)
   -a  Lancer aussi « pgbackrest check » (vérification de l'archivage WAL)
   -u  Exécuter pgbackrest sous ce compte, par sudo -n (ex. postgres)
-  -t  Délai maximum en secondes (défaut 60)
+  -t  Délai maximum en secondes (défaut 50)
 AIDE
 }
 
@@ -112,6 +112,9 @@ commande+=(pgbackrest)
 
 json=$(timeout -k 5 "$delai" "${commande[@]}" info --output=json 2>&1)
 code=$?
+if (( code != 0 )) && grep -q '^sudo:' <<< "$json"; then
+    echo "UNKNOWN - pgBackRest : sudo refusé vers ${utilisateur} ($(grep -m1 '^sudo:' <<< "$json" | cut -c1-120))"; exit $UNKNOWN
+fi
 (( code == 124 )) && { echo "UNKNOWN - pgBackRest : délai de ${delai} s dépassé"; exit $UNKNOWN; }
 if (( code != 0 )) || ! jq -e 'type == "array"' >/dev/null 2>&1 <<< "$json"; then
     echo "CRITICAL - pgBackRest : info en échec ($(grep -m1 -E 'ERROR|sudo' <<< "$json" | sed -E 's/.*ERROR: (\[[0-9]+\]: )?//' | cut -c1-150))"
@@ -181,7 +184,7 @@ done < <(jq -r '.[] | [
     ] | join("\u001f")' <<< "$json")
 
 if (( verifier_archive == 1 && etat < CRITICAL )); then
-    verif=$(timeout -k 5 "$delai" "${commande[@]}" check 2>&1)
+    verif=$(timeout -k 5 $(( delai > SECONDS ? delai - SECONDS : 1 )) "${commande[@]}" check 2>&1)
     (( $? != 0 )) && signaler $CRITICAL "pgbackrest check en échec : $(grep -m1 'ERROR' <<< "$verif" | sed -E 's/.*ERROR: (\[[0-9]+\]: )?//' | cut -c1-150)"
 fi
 

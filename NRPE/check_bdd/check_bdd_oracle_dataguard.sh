@@ -7,8 +7,8 @@
 # Description : Supervise une configuration Oracle Data Guard : retard de
 #               transport et d'application sur le standby, écart d'archives
 #               entre primaire et secondaire, et erreurs de processus MRP
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_bdd_oracle_dataguard.sh -C <chaine_connexion>
 #               -m <application|transport|archives|processus> [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -69,6 +69,7 @@ interroger() {
     timeout "$delai" sqlplus -S -L "$chaine" <<SQL 2>&1
 SET HEADING OFF FEEDBACK OFF PAGESIZE 0 LINESIZE 32767 TRIMSPOOL ON ECHO OFF VERIFY OFF
 WHENEVER SQLERROR EXIT 1
+ALTER SESSION SET NLS_NUMERIC_CHARACTERS = '. ';
 $1
 EXIT
 SQL
@@ -137,9 +138,12 @@ case "$mode" in
         [[ -z "$seuil_warning"  ]] && seuil_warning=2
         [[ -z "$seuil_critical" ]] && seuil_critical=10
         sortie=$(interroger "
-            SELECT NVL(MAX(CASE WHEN applied = 'YES' THEN sequence# END), 0) || '${SEPARATEUR}' ||
-                   NVL(MAX(sequence#), 0) || '${SEPARATEUR}' || NVL(MAX(thread#), 1)
-              FROM v\$archived_log WHERE resetlogs_change# = (SELECT resetlogs_change# FROM v\$database);")
+            SELECT * FROM (
+              SELECT appliquee || '${SEPARATEUR}' || recue || '${SEPARATEUR}' || fil FROM (
+                SELECT thread# AS fil, NVL(MAX(CASE WHEN applied = 'YES' THEN sequence# END), 0) AS appliquee, MAX(sequence#) AS recue
+                  FROM v\$archived_log WHERE resetlogs_change# = (SELECT resetlogs_change# FROM v\$database)
+                 GROUP BY thread#) ORDER BY recue - appliquee DESC)
+             WHERE ROWNUM = 1;")
         verifier_sortie "$sortie" $?
         ligne=$(echo "$sortie" | grep -F "$SEPARATEUR" | head -1)
         IFS='|' read -r appliquee recue fil <<< "${ligne//${SEPARATEUR}/|}"

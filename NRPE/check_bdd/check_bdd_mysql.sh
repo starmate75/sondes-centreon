@@ -6,7 +6,7 @@
 # Nom         : check_bdd_mysql.sh
 # Description : Vérifie la disponibilité et le temps de réponse de MySQL
 # Date        : 2026-12-22
-# Version     : 2.2
+# Version     : 2.3
 # Usage       : ./check_bdd_mysql.sh -H <host> -p <port> -u <user> -P <pass>
 #               [-t <timeout>] [-w <warn>] [-c <crit>]
 # =============================================================================
@@ -69,7 +69,7 @@ afficher_aide() {
     echo "  0 = OK       Connexion réussie dans les seuils"
     echo "  1 = WARNING  Temps de réponse élevé"
     echo "  2 = CRITICAL Connexion refusée ou temps de réponse dépassant le seuil critique"
-    echo "  3 = UNKNOWN  Client mysql absent, timeout dépassé, ou erreur inattendue"
+    echo "  3 = UNKNOWN  Client mysql absent ou erreur inattendue"
     exit $OK
 }
 
@@ -104,15 +104,20 @@ done
 [[ -z "${db_pass:-}" ]] && { echo "UNKNOWN - Mot de passe manquant (-P)"; exit $UNKNOWN; }
 
 # ── Vérification que mysql est disponible ─────────────────────────────────
-if ! command -v mysql > /dev/null 2>&1; then
+client=""
+for candidat in mariadb mysql; do
+    command -v "$candidat" > /dev/null 2>&1 && { client=$candidat; break; }
+done
+if [[ -z "$client" ]]; then
     echo "UNKNOWN - Client mysql non installé sur ce système"
     exit $UNKNOWN
 fi
 
 # ── Mesure du temps de réponse avec timeout configurable ──────────────────
 START=$(date +%s%N)
-cmd_stderr=$(timeout "$db_timeout" mysql \
-    -h "$db_host" -P "$db_port" -u "$db_user" -p"$db_pass" \
+# Par l'environnement : en argument, le mot de passe se lirait dans la liste des processus
+cmd_stderr=$(MYSQL_PWD="$db_pass" timeout "$db_timeout" "$client" \
+    -h "$db_host" -P "$db_port" -u "$db_user" \
     --connect-timeout="$db_timeout" -e "SELECT 1;" 2>&1 >/dev/null)
 MYSQL_EXIT=$?
 END=$(date +%s%N)
@@ -122,8 +127,8 @@ PERFDATA="'response_time'=${RESPONSE_TIME}s;${warn_time};${crit_time};0"
 
 # ── Analyse du résultat ────────────────────────────────────────────────────
 if [[ $MYSQL_EXIT -eq 124 ]]; then
-    echo "UNKNOWN - Timeout connexion MySQL (${db_timeout}s dépassé) sur $db_host:$db_port | $PERFDATA"
-    exit $UNKNOWN
+    echo "CRITICAL - Timeout connexion MySQL (${db_timeout}s dépassé) sur $db_host:$db_port | $PERFDATA"
+    exit $CRITICAL
 elif [[ $MYSQL_EXIT -ne 0 ]]; then
     if echo "$cmd_stderr" | grep -qi "connection refused\|Can't connect\|refused"; then
         echo "CRITICAL - Connexion refusée par MySQL sur $db_host:$db_port | $PERFDATA"

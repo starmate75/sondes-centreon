@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_process_python.sh
 # Description : Compte les processus Python actifs et alerte sous un seuil minimum
-# Date        : 2026-05-13
-# Version     : 2.0
+# Date        : 2026-12-22
+# Version     : 2.1
 # Usage       : ./check_process_python.sh [-c <crit_min>] [-w <warn_min>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -47,7 +47,7 @@ readonly UNKNOWN=3
 afficher_aide() {
     echo "Usage : $(basename "$0") [-c <crit_min>] [-w <warn_min>]"
     echo ""
-    echo "  -c  Seuil CRITICAL : alerte si nombre de processus Python <= N (défaut: 1)"
+    echo "  -c  Seuil CRITICAL : alerte si nombre de processus Python <= N (défaut: 0, soit aucun processus)"
     echo "  -w  Seuil WARNING  : alerte si nombre de processus Python <= N (défaut: désactivé)"
     echo "  -h  Afficher cette aide"
     echo ""
@@ -57,7 +57,7 @@ afficher_aide() {
 }
 
 # ── Valeurs par défaut ─────────────────────────────────────────────────────
-seuil_crit=1
+seuil_crit=0
 seuil_warn=-1
 
 # ── Parsing des arguments ──────────────────────────────────────────────────
@@ -71,9 +71,11 @@ while getopts "c:w:h" opt; do
 done
 
 # ── Comptage des processus python/python3 (exclut grep, vim, etc.) ────────
-NB_PROCESSUS=$(pgrep -x "python|python3" | wc -l)
+NB_PROCESSUS=$(pgrep -x 'python[0-9.]*' | wc -l)
 
-PERFDATA="python_processes=${NB_PROCESSUS};${seuil_warn};${seuil_crit};0"
+seuil_warn_perf=""
+[[ "$seuil_warn" -ge 0 ]] && seuil_warn_perf="$seuil_warn"
+PERFDATA="'python_processes'=${NB_PROCESSUS};${seuil_warn_perf};${seuil_crit};0"
 
 if [[ "$NB_PROCESSUS" -le "$seuil_crit" ]]; then
     echo "CRITICAL - Seulement $NB_PROCESSUS processus Python actifs | $PERFDATA"

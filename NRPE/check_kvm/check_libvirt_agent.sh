@@ -9,7 +9,7 @@
 #               fichiers restés gelés après une sauvegarde, dérive de
 #               l'horloge de l'invité
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_agent.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <s>] [-c <s>] [-a] [-t <délai>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -162,8 +162,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 # Uniquement des API de libvirt (guestinfo, domtime) : qemu-agent-command
@@ -173,7 +183,7 @@ signaler() {
 choisir_domaines actifs
 nb_agents=0; sans_canal=0; pire=0; pire_nom=""; perf=""
 for dom in "${domaines[@]}"; do
-    vs_doux xml dumpxml "$dom" || continue
+    vs_doux xml dumpxml "$dom" || { illisible "$dom" "$xml"; continue; }
     canal=$(grep -oE "<target type=['\"]virtio['\"] name=['\"]org\.qemu\.guest_agent\.0['\"][^>]*>" <<< "$xml")
     if [[ -z "$canal" ]]; then
         sans_canal=$(( sans_canal + 1 ))

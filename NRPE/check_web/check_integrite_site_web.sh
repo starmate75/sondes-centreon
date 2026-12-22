@@ -7,8 +7,8 @@
 # Description : Détecte un défacement : compare l'empreinte SHA-256 d'une page
 #               web et de toutes les ressources du même site qu'elle référence
 #               (CSS, JS, images, PDF...) à une référence approuvée.
-# Date        : 2026-10-09
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # MODIF 1.2   : approbation et vérification en parallèle (-p, 4 par défaut) :
 #               un site entier (450 pages) passait de 140 s à moins du délai
 #               de 60 s de Centreon
@@ -289,6 +289,7 @@ while read -r empreinte_attendue url; do
     taches+=("$!")
 done < "$fichier_reference"
 (( ${#taches[@]} > 0 )) && wait "${taches[@]}" 2>/dev/null
+(( nb_total == 0 )) && { echo "UNKNOWN - Référence vide pour ${url_page} : la réapprouver avec -A"; exit $UNKNOWN; }
 
 # Lecture dans l'ordre de la référence, pour un message stable d'un contrôle à l'autre
 for (( i = 1; i <= nb_total; i++ )); do

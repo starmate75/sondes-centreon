@@ -8,8 +8,8 @@
 #               Prometheus (règles de Prometheus, ou Alertmanager une fois
 #               silences et inhibitions appliqués), selon leur sévérité, et les
 #               cibles de collecte injoignables
-# Date        : 2026-10-18
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_prometheus_alertes.sh -u <url> [-m <alertes|alertmanager|cibles>]
 #               [-E <regex_exclusion>] [-a <auth>] [-k] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -106,11 +106,14 @@ case "$mode" in
     alertes|alertmanager)
         if [[ "$mode" == "alertes" ]]; then
             reponse=$(interroger "/api/v1/alerts") || { echo "$reponse"; exit $CRITICAL; }
+            controle='.status == "success" and (.data.alerts | type == "array")'
             filtre='.data.alerts[]? | select(.state == "firing")'
         else
             reponse=$(interroger "/api/v2/alerts?active=true&silenced=false&inhibited=false") || { echo "$reponse"; exit $CRITICAL; }
+            controle='type == "array"'
             filtre='.[]?'
         fi
+        echo "$reponse" | jq -e "$controle" >/dev/null 2>&1 || { echo "UNKNOWN - ${libelle} : réponse inattendue de ${url} ($(echo "$reponse" | jq -r '.error? // .message? // "format non reconnu"' 2>/dev/null | head -1 | cut -c1-100))"; exit $UNKNOWN; }
         # Les caractères hors plan de base (emoji) sont retirés : la base Centreon en
         # utf8mb3 refuserait la sortie entière
         lignes=$(echo "$reponse" | jq -r --arg exclusion "$exclusion" --arg sep "$SEP" "
@@ -151,6 +154,7 @@ case "$mode" in
     cibles)
         reponse=$(interroger "/api/v1/targets?state=active") || { echo "$reponse"; exit $CRITICAL; }
         total=$(echo "$reponse" | jq -r '[.data.activeTargets[]?] | length')
+        [[ "${total:-0}" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucune cible active publiée par ${url}"; exit $UNKNOWN; }
         en_panne=$(echo "$reponse" | jq -r '[.data.activeTargets[]? | select(.health != "up")
             | (.labels.job // "?") + "/" + (.labels.instance // .scrapeUrl // "?")] | join(" ")')
         nombre=$(echo "$en_panne" | wc -w)

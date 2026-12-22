@@ -6,8 +6,8 @@
 # Nom         : check_asterisk.sh
 # Description : Supervise un IPBX Asterisk depuis la machine : trunks SIP
 #               enregistrés, appels en cours, canaux actifs et files d'attente
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_asterisk.sh [-m <trunks|appels|canaux|files>]
 #               [-n <nb_attendu>] [-f <regex>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -82,13 +82,13 @@ case "$mode" in
         sortie=$(executer "pjsip show registrations")
         if echo "$sortie" | grep -qiE 'no such command|command not found'; then
             sortie=$(executer "sip show registry")
-            enregistres=$(echo "$sortie" | grep -ciE 'Registered')
-            total=$(echo "$sortie" | grep -cE '^[0-9a-zA-Z._-]+:[0-9]+')
+            lignes=$(echo "$sortie" | grep -E '^[0-9a-zA-Z._-]+:[0-9]+')
         else
-            enregistres=$(echo "$sortie" | grep -ciE 'Registered')
-            total=$(echo "$sortie" | grep -cE '^ *[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+')
+            lignes=$(echo "$sortie" | grep -E '^ *[a-zA-Z0-9._-]+/sips?:')
         fi
-        [[ -n "$filtre" ]] && total=$(echo "$sortie" | grep -cE "$filtre")
+        [[ -n "$filtre" ]] && lignes=$(echo "$lignes" | grep -E "$filtre")
+        total=$(echo "$lignes" | grep -c .)
+        enregistres=$(echo "$lignes" | grep -cw 'Registered')
 
         non_enregistres=$(( ${total:-0} - ${enregistres:-0} ))
         [[ "$non_enregistres" -lt 0 ]] && non_enregistres=0
@@ -117,8 +117,7 @@ case "$mode" in
         sortie=$(executer "core show channels")
         appels=$(echo "$sortie" | grep -oE '[0-9]+ active call' | grep -oE '^[0-9]+')
         canaux=$(echo "$sortie" | grep -oE '[0-9]+ active channel' | grep -oE '^[0-9]+')
-        [[ -z "$appels" ]] && appels=0
-        [[ -z "$canaux" ]] && canaux=0
+        [[ -z "$appels" || -z "$canaux" ]] && { echo "UNKNOWN - ${libelle} : compteurs d'appels illisibles"; exit $UNKNOWN; }
 
         if [[ "$mode" == "appels" ]]; then valeur="$appels"; sujet="appel(s) en cours"
         else valeur="$canaux"; sujet="canal/canaux actif(s)"; fi
@@ -141,10 +140,13 @@ case "$mode" in
             echo "UNKNOWN - ${libelle} : module de files d'attente non chargé"
             exit $UNKNOWN
         fi
-        [[ -n "$filtre" ]] && sortie=$(echo "$sortie" | grep -A5 -E "$filtre")
+        # Une ligne d'en-tête par file : « support has 3 calls (max unlimited) in ... »
+        entetes=$(echo "$sortie" | grep -E '^[^ ]+ +has [0-9]+ calls')
+        [[ -n "$filtre" ]] && entetes=$(echo "$entetes" | grep -E "$filtre")
         # « N callers » indique les appelants en attente dans chaque file
-        en_attente=$(echo "$sortie" | grep -oE '[0-9]+ callers' | grep -oE '^[0-9]+' | awk '{ somme += $1 } END { print somme+0 }')
-        files=$(echo "$sortie" | grep -cE '^[a-zA-Z0-9._-]+ +has')
+        en_attente=$(echo "$entetes" | grep -oE '[0-9]+ calls' | grep -oE '^[0-9]+' | awk '{ somme += $1 } END { print somme+0 }')
+        files=$(echo "$entetes" | grep -c .)
+        [[ "$files" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucune file d'attente ne correspond"; exit $UNKNOWN; }
         perfdata="'appelants_en_attente'=${en_attente:-0};${seuil_warning};${seuil_critical};0 'files'=${files:-0};;;0"
 
         if [[ "${en_attente:-0}" -ge "$seuil_critical" ]]; then

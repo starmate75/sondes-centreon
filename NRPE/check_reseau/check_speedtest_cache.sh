@@ -6,8 +6,8 @@
 # Nom         : check_speedtest_cache.sh
 # Description : Contrôle le débit Internet en LISANT le cache produit par
 #               mesure_speedtest.sh (cron 04h00). Ne lance JAMAIS de speedtest.
-# Date        : 2026-07-13
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_speedtest_cache.sh -w <warn Mb/s> -c <crit Mb/s>
 #                                          [-W <warn montant>] [-C <crit montant>]
 #                                          [-a <âge max en heures>] [-f <cache>]
@@ -89,11 +89,13 @@ descendant_mbps=$(awk -v v="${descendant_bps}" 'BEGIN { printf "%.1f", v / 10000
 montant_mbps=$(awk    -v v="${montant_bps}"    'BEGIN { printf "%.1f", v / 1000000 }')
 
 # Âge de la mesure : une mesure trop vieille signifie que le cron ne tourne plus
-age_secondes=0
-if [[ -n "${horodatage}" ]]; then
-    date_mesure=$(date -d "${horodatage}" +%s 2>/dev/null) || date_mesure=""
-    [[ -n "${date_mesure}" ]] && age_secondes=$(( $(date +%s) - date_mesure ))
+date_mesure=""
+[[ -n "${horodatage}" ]] && date_mesure=$(date -d "${horodatage}" +%s 2>/dev/null)
+if [[ -z "${date_mesure}" ]]; then
+    echo "UNKNOWN - Date de mesure absente ou illisible dans ${fichier_cache}"
+    exit $UNKNOWN
 fi
+age_secondes=$(( $(date +%s) - date_mesure ))
 [[ ${age_secondes} -lt 0 ]] && age_secondes=0
 age_heures=$(awk -v s="${age_secondes}" 'BEGIN { printf "%.1f", s / 3600 }')
 

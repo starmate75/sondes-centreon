@@ -5,8 +5,8 @@
 # USAGE       : check_connexions_tcp.sh [-s <state>] [-w <warn>] [-c <crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -111,7 +111,13 @@ case "${etat_cible^^}" in
 esac
 
 # --- Construction des perfdata ---
-perfdata="established=${nb_established};${WARN};${CRIT} time_wait=${nb_time_wait} close_wait=${nb_close_wait} syn_recv=${nb_syn_recv}"
+perfdata=""
+for paire in "ESTABLISHED:${nb_established}" "TIME_WAIT:${nb_time_wait}" "CLOSE_WAIT:${nb_close_wait}" "SYN_RECV:${nb_syn_recv}"; do
+    nom="${paire%%:*}"
+    seuils=""
+    [[ "${nom}" == "${etat_cible^^}" ]] && seuils=";${WARN};${CRIT}"
+    perfdata+="'${nom,,}'=${paire##*:}${seuils} "
+done
 
 # --- Message de statut ---
 message="ESTABLISHED=${nb_established} TIME_WAIT=${nb_time_wait} CLOSE_WAIT=${nb_close_wait} SYN_RECV=${nb_syn_recv} (seuils sur ${etat_cible})"

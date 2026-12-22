@@ -11,8 +11,8 @@
 #               WARNING et CRITICAL — les niveaux INFO/NOTICE (ex.
 #               alerts.unconfigured, présent partout) sont ignorés par défaut.
 #               Repose sur le champ "value" (chaîne "true" = déclenchée).
-# Date        : 2026-07-23
-# Version     : 1.3
+# Date        : 2026-12-22
+# Version     : 1.4
 # Usage       : ./check_scale_fleet_conditions.sh [-U <url>] [-e <regex>] [-n] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -172,16 +172,16 @@ while IFS=$'\t' read -r niveau cluster nom description; do
     fi
 
     case "$niveau" in
-        CRITICAL)
+        EMERGENCY|ALERT|CRITICAL|ERROR)
             (( nb_critical++ )); pire=$STATE_CRITICAL
-            (( nb_crit_aff < MAX_DETAIL )) && { detail_crit+="${cluster}(${nom}: ${description}); "; (( nb_crit_aff++ )); } ;;
+            (( nb_crit_aff < MAX_DETAIL )) && { detail_crit+="${cluster}(${nom}: ${description}) / "; (( nb_crit_aff++ )); } ;;
         WARNING)
             (( nb_warning++ )); (( pire < STATE_WARNING )) && pire=$STATE_WARNING
-            (( nb_warn_aff < MAX_DETAIL )) && { detail_warn+="${cluster}(${nom}: ${description}); "; (( nb_warn_aff++ )); } ;;
+            (( nb_warn_aff < MAX_DETAIL )) && { detail_warn+="${cluster}(${nom}: ${description}) / "; (( nb_warn_aff++ )); } ;;
         NOTICE)
             if (( inclure_notice == 1 )); then
                 (( nb_warning++ )); (( pire < STATE_WARNING )) && pire=$STATE_WARNING
-                (( nb_warn_aff < MAX_DETAIL )) && { detail_warn+="${cluster}(${nom}: ${description}) [notice]; "; (( nb_warn_aff++ )); }
+                (( nb_warn_aff < MAX_DETAIL )) && { detail_warn+="${cluster}(${nom}: ${description}) [notice] / "; (( nb_warn_aff++ )); }
             fi ;;
         *) : ;;  # INFO et autres : ignorés
     esac
@@ -194,11 +194,11 @@ done <<< "$toutes_conditions"
 perf="'critical'=${nb_critical};;;0 'warning'=${nb_warning};;;0"
 
 if (( pire == STATE_CRITICAL )); then
-    texte="CRITICAL - Flotte Scale : ${nb_critical} CRITICAL, ${nb_warning} WARNING -> ${detail_crit}${detail_warn}"
+    texte="CRITICAL - Flotte Scale : ${nb_critical} CRITICAL, ${nb_warning} WARNING -> ${detail_crit}${detail_warn}"; texte=${texte% / }
     echo "$(printf '%s' "$texte" | tr '|' '/') | ${perf}"
     exit $STATE_CRITICAL
 elif (( pire == STATE_WARNING )); then
-    texte="WARNING - Flotte Scale : ${nb_warning} WARNING -> ${detail_warn}"
+    texte="WARNING - Flotte Scale : ${nb_warning} WARNING -> ${detail_warn}"; texte=${texte% / }
     echo "$(printf '%s' "$texte" | tr '|' '/') | ${perf}"
     exit $STATE_WARNING
 else

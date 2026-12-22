@@ -5,8 +5,8 @@
 # USAGE       : check_centreon_broker.sh [-w <warn_queue>] [-c <crit_queue>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -42,8 +42,8 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
-readonly BROKER_STATS_FILE="/var/lib/centreon-broker/central-broker-master.json"
+readonly VERSION="1.1"
+readonly BROKER_STATS_FILE="/var/lib/centreon-broker/central-broker-master-stats.json"
 readonly BROKER_LOG="/var/log/centreon-broker/central-broker-master.log"
 
 WARN=1000
@@ -80,23 +80,28 @@ fi
 statut_cbd=$(timeout "${TIMEOUT}" systemctl is-active cbd 2>/dev/null) || statut_cbd="inconnu"
 
 if [[ "${statut_cbd}" != "active" ]]; then
-    echo "CRITICAL - Service cbd arrêté (statut: ${statut_cbd}) | 'queue_events'=0;${WARN};${CRIT} 'latency_ms'=0"
+    echo "CRITICAL - Service cbd arrêté (statut: ${statut_cbd}) | 'queue_events'=0;${WARN};${CRIT}"
     exit $CRITICAL
 fi
 
-queue_events=0
-latency_ms=0
-
-# Lecture des stats broker si le fichier JSON existe
-if [[ -r "${BROKER_STATS_FILE}" ]] && command -v jq &>/dev/null; then
-    # Tentative de lecture de la file d'événements et de la latence
-    queue_events=$(jq -r '.[] | select(.event_queue_max_size // empty) | .event_queue_max_size // 0' \
-        "${BROKER_STATS_FILE}" 2>/dev/null | head -1) || queue_events=0
-    queue_events=${queue_events:-0}
-
-    latency_ms=$(jq -r '.[] | select(.average_latency // empty) | .average_latency // 0' \
-        "${BROKER_STATS_FILE}" 2>/dev/null | head -1) || latency_ms=0
-    latency_ms=${latency_ms:-0}
+# Le fichier de statistiques est un tube nommé : cbd y écrit à chaque lecture
+if ! command -v jq &>/dev/null; then
+    echo "UNKNOWN - jq est requis"
+    exit $UNKNOWN
+fi
+if [[ ! -r "${BROKER_STATS_FILE}" ]]; then
+    echo "UNKNOWN - Broker actif, statistiques illisibles par $(id -un) : ${BROKER_STATS_FILE}"
+    exit $UNKNOWN
+fi
+statistiques=$(timeout "${TIMEOUT}" cat "${BROKER_STATS_FILE}" 2>/dev/null)
+IFS='|' read -r nb_flux queue_events non_acquittes flux_coupes < <(jq -r '
+    [ to_entries[] | select(.key | startswith("endpoint ")) | .value | select(type == "object") ]
+    | [ length, ([.[].queued_events // 0] | add // 0), ([.[].unacknowledged_events // 0] | add // 0),
+        ([ .[] | select(.state != "connected" and .state != "listening") | "\(.name // "?")(\(.state // "?"))" ] | join(" ")) ]
+    | map(tostring) | join("|")' <<< "${statistiques}" 2>/dev/null)
+if [[ "${nb_flux:-0}" -eq 0 ]]; then
+    echo "UNKNOWN - Broker actif, aucune statistique de flux lue dans ${BROKER_STATS_FILE}"
+    exit $UNKNOWN
 fi
 
 # Vérification des erreurs récentes dans les logs
@@ -106,7 +111,7 @@ if [[ -r "${BROKER_LOG}" ]]; then
         grep -ciE "error|cannot|failed|disconnected" 2>/dev/null) || nb_erreurs=0
 fi
 
-perfdata="'queue_events'=${queue_events};${WARN};${CRIT};0; 'latency_ms'=${latency_ms} 'erreurs_recentes'=${nb_erreurs}"
+perfdata="'queue_events'=${queue_events};${WARN};${CRIT};0; 'non_acquittes'=${non_acquittes};;;0 'erreurs_recentes'=${nb_erreurs}"
 
 if (( queue_events >= CRIT )); then
     echo "CRITICAL - Broker actif mais file saturée : ${queue_events} événements en attente | ${perfdata}"
@@ -114,7 +119,10 @@ if (( queue_events >= CRIT )); then
 elif (( queue_events >= WARN )); then
     echo "WARNING - Broker actif, file chargée : ${queue_events} événements en attente | ${perfdata}"
     exit $WARNING
+elif [[ -n "${flux_coupes}" ]]; then
+    echo "WARNING - Broker actif, flux non connecté(s) : ${flux_coupes} | ${perfdata}"
+    exit $WARNING
 fi
 
-echo "OK - Broker Centreon actif (cbd), file: ${queue_events} événements, latence: ${latency_ms}ms | ${perfdata}"
+echo "OK - Broker Centreon actif (cbd), ${nb_flux} flux connectés, ${queue_events} événement(s) en file | ${perfdata}"
 exit $OK

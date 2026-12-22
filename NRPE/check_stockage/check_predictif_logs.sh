@@ -5,7 +5,7 @@
 # -----------------------------------------------------------------------------
 # check_predictif_logs - Prédiction croissance /var/log
 # Nom     : check_predictif_logs.sh
-# Version : 2.1 - Correction codes retour Nagios (seuils renommés)
+# Version : 2.2 - Correction codes retour Nagios (seuils renommés)
 # =============================================
 # EXEMPLES D'UTILISATION :
 #
@@ -59,63 +59,63 @@ done
 
 [[ -z "$LOG_PATH" ]] && LOG_PATH="/var/log"
 CACHE_FILE="${CACHE_DIR}/predictif_logs_$(echo "$LOG_PATH" | tr '/ ' '_').dat"
-mkdir -p "$CACHE_DIR"
+mkdir -p "$CACHE_DIR" 2>/dev/null
 
-CURRENT_USED=$(du -sk "$LOG_PATH" 2>/dev/null | awk '{print $1}' || echo 0)
-CURRENT_TOTAL=$(df -k "$LOG_PATH" | awk 'NR==2 {print $2}')
+# Sous-répertoires illisibles ou fichiers disparus en cours de route : du rend un
+# code d'erreur mais affiche quand même un total exploitable pour la tendance
+CURRENT_USED=$(timeout 45 du -sk "$LOG_PATH" 2>/dev/null | awk '{print $1}')
+[[ "$CURRENT_USED" =~ ^[0-9]+$ ]] || { echo "UNKNOWN - Taille de ${LOG_PATH} illisible ou calcul trop long"; exit $UNKNOWN; }
+read -r CURRENT_TOTAL DISQUE_UTILISE < <(df -Pk "$LOG_PATH" 2>/dev/null | awk 'NR==2 {print $3 + $4, $3}')
+[[ "${CURRENT_TOTAL:-0}" -gt 0 ]] || { echo "UNKNOWN - Occupation du système de fichiers de ${LOG_PATH} illisible"; exit $UNKNOWN; }
 CURRENT_DATE=$(date +%s)
 
-# Mise à jour historique
-echo "$CURRENT_DATE|$CURRENT_USED" >> "$CACHE_FILE"
-
-# Nettoyage
-awk -v limit=$((CURRENT_DATE - HISTORY_DAYS*86400)) '$1 >= limit' "$CACHE_FILE" > "${CACHE_FILE}.tmp" && mv "${CACHE_FILE}.tmp" "$CACHE_FILE"
+echo "$CURRENT_DATE|$CURRENT_USED" >> "$CACHE_FILE" 2>/dev/null || { echo "UNKNOWN - Historique non inscriptible : ${CACHE_FILE}"; exit $UNKNOWN; }
+awk -F'|' -v limit=$((CURRENT_DATE - HISTORY_DAYS*86400)) '$1 + 0 >= limit' "$CACHE_FILE" > "${CACHE_FILE}.tmp" && mv "${CACHE_FILE}.tmp" "$CACHE_FILE"
 
 NB_MESURES=$(wc -l < "$CACHE_FILE")
-
 if [[ $NB_MESURES -lt 5 ]]; then
     echo "UNKNOWN - Données insuffisantes ($NB_MESURES/5 mesures) | 'used'=${CURRENT_USED}KB"
     exit $UNKNOWN
 fi
 
-# === Régression linéaire avec awk ===
-read -r SLOPE INTERCEPT < <(awk -F'|' '
-    BEGIN { n=0; sumx=0; sumy=0; sumxy=0; sumx2=0 }
-    {
-        n++; x=$1; y=$2;
-        sumx += x; sumy += y; sumxy += x*y; sumx2 += x*x;
-    }
+# Régression linéaire centrée (les carrés d'horodatages dépassent la précision
+# d'awk) ; croissance en Ko par jour
+GROWTH_PER_DAY=$(awk -F'|' '
+    { x[NR] = $1; y[NR] = $2; sx += $1; sy += $2 }
     END {
-        if (n<2) { print 0, 0; exit }
-        slope = (n*sumxy - sumx*sumy) / (n*sumx2 - sumx*sumx);
-        intercept = (sumy - slope*sumx)/n;
-        printf "%.2f %.2f", slope, intercept;
-    }
-' "$CACHE_FILE")
+        mx = sx / NR; my = sy / NR
+        for (i = 1; i <= NR; i++) { num += (x[i] - mx) * (y[i] - my); den += (x[i] - mx) ^ 2 }
+        printf "%d", (den > 0) ? num / den * 86400 : 0
+    }' "$CACHE_FILE")
 
-# Conversion en jours (timestamp)
-GROWTH_PER_DAY=$(awk "BEGIN {print int($SLOPE * 86400)}")  # octets par jour
+# Marge restante sur le système de fichiers, que les journaux partagent avec le reste
+MARGE_WARNING=$(( CURRENT_TOTAL * seuil_warning / 100 - DISQUE_UTILISE ))
+MARGE_CRITICAL=$(( CURRENT_TOTAL * seuil_critical / 100 - DISQUE_UTILISE ))
+DIVISEUR=$(( GROWTH_PER_DAY > 0 ? GROWTH_PER_DAY : 1 ))
+DAYS_TO_WARNING=$(( MARGE_WARNING > 0 ? MARGE_WARNING / DIVISEUR : 0 ))
+DAYS_TO_CRITICAL=$(( MARGE_CRITICAL > 0 ? MARGE_CRITICAL / DIVISEUR : 0 ))
 
-# Projection
-DAYS_TO_WARNING=$(( (CURRENT_TOTAL * seuil_warning / 100 - CURRENT_USED) / (GROWTH_PER_DAY > 0 ? GROWTH_PER_DAY : 1) ))
-DAYS_TO_CRITICAL=$(( (CURRENT_TOTAL * seuil_critical / 100 - CURRENT_USED) / (GROWTH_PER_DAY > 0 ? GROWTH_PER_DAY : 1) ))
-
-# Détermination du statut
-if [[ $GROWTH_PER_DAY -le 0 ]]; then
-    STATUS="OK"
-    MSG="Pas de croissance ou décroissance détectée"
-elif [[ $DAYS_TO_CRITICAL -le $DAYS_ALERT && $DAYS_TO_CRITICAL -gt 0 ]]; then
+if [[ $MARGE_CRITICAL -le 0 ]]; then
     STATUS="CRITICAL"
-    MSG="Logs saturés dans ${DAYS_TO_CRITICAL} jours"
-elif [[ $DAYS_TO_WARNING -le $DAYS_ALERT && $DAYS_TO_WARNING -gt 0 ]]; then
+    MSG="Disque des journaux déjà au-delà de ${seuil_critical}%"
+elif [[ $GROWTH_PER_DAY -gt 0 && $DAYS_TO_CRITICAL -le $DAYS_ALERT ]]; then
+    STATUS="CRITICAL"
+    MSG="Disque des journaux à ${seuil_critical}% dans ${DAYS_TO_CRITICAL} jour(s)"
+elif [[ $MARGE_WARNING -le 0 ]]; then
     STATUS="WARNING"
-    MSG="Logs saturés dans ${DAYS_TO_WARNING} jours"
+    MSG="Disque des journaux déjà au-delà de ${seuil_warning}%"
+elif [[ $GROWTH_PER_DAY -gt 0 && $DAYS_TO_WARNING -le $DAYS_ALERT ]]; then
+    STATUS="WARNING"
+    MSG="Disque des journaux à ${seuil_warning}% dans ${DAYS_TO_WARNING} jour(s)"
+elif [[ $GROWTH_PER_DAY -le 0 ]]; then
+    STATUS="OK"
+    MSG="Pas de croissance des journaux"
 else
     STATUS="OK"
-    MSG="Croissance stable (${DAYS_TO_CRITICAL} jours avant critique)"
+    MSG="Croissance lente (${DAYS_TO_CRITICAL} jours avant ${seuil_critical}%)"
 fi
 
-PERFDATA="'used'=${CURRENT_USED}KB;$((${CURRENT_TOTAL}*seuil_warning/100));$((${CURRENT_TOTAL}*seuil_critical/100));0;${CURRENT_TOTAL} "
+PERFDATA="'used'=${CURRENT_USED}KB;$(( CURRENT_USED + MARGE_WARNING ));$(( CURRENT_USED + MARGE_CRITICAL ));0;${CURRENT_TOTAL} "
 PERFDATA+="'growth_day'=${GROWTH_PER_DAY}KB/d;;;0 "
 PERFDATA+="'days_to_warn'=${DAYS_TO_WARNING}j;;;0 "
 PERFDATA+="'days_to_crit'=${DAYS_TO_CRITICAL}j;;;0 "

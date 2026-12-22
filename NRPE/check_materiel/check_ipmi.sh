@@ -7,8 +7,8 @@
 # Description : Interroge les capteurs IPMI d'un serveur, en local ou à distance :
 #               températures, ventilateurs, alimentations, tensions et entrées
 #               critiques du journal SEL
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_ipmi.sh -m <capteurs|temperature|ventilateurs|alimentations|sel>
 #               [-H <hote>] [-u <utilisateur>] [-p <motdepasse>] [-f <regex>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]
@@ -94,8 +94,10 @@ if [[ "$mode" == "sel" ]]; then
         exit $CRITICAL
     fi
 
-    critiques=$(echo "$sortie" | grep -icE 'critical|non-recoverable|failure|fault')
-    derniere=$(echo "$sortie" | grep -iE 'critical|non-recoverable|failure|fault' | tail -1 | cut -c1-140)
+    # « Deasserted » signale la fin d'un défaut
+    anomalies=$(echo "$sortie" | grep -vi 'deasserted' | grep -iE 'critical|non-recoverable|failure|fault|AC lost')
+    critiques=$(echo "$anomalies" | grep -c .)
+    derniere=$(echo "$anomalies" | tail -1 | sed 's/ *| */ \/ /g' | cut -c1-140)
     total=$(echo "$sortie" | grep -c .)
 
     perfdata="'entrees_critiques'=${critiques};${seuil_warning};${seuil_critical};0 'entrees_sel'=${total};;;0"
@@ -108,7 +110,8 @@ if [[ "$mode" == "sel" ]]; then
     exit $OK
 fi
 
-sortie=$(ipmi sdr elist full)
+# « full » écarterait les capteurs discrets, dont l'état des alimentations
+sortie=$(ipmi sdr elist all)
 code=$?
 [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
 if [[ $code -ne 0 ]] || [[ -z "$sortie" ]]; then
@@ -139,11 +142,13 @@ case "$mode" in
             # « ns » signale un capteur non branché, ce n'est pas une panne
             [[ "$etat" == "ns" || "$etat" == "Not Present" || -z "$etat" ]] && continue
             total=$((total + 1))
-            if [[ "$etat" != "ok" && "$etat" != "nc" ]]; then
+            if [[ "$etat" != "ok" ]] || [[ "${valeur,,}" =~ (failure|ac\ lost|fault|redundancy\ lost|non-redundant) ]]; then
+                [[ "$etat" == "ok" ]] && etat="$valeur"
                 anormaux=$((anormaux + 1)); liste+="${nom}(${etat}) "
             fi
         done <<< "$lignes"
 
+        [[ "$total" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun capteur actif"; exit $UNKNOWN; }
         perfdata="'capteurs_anormaux'=${anormaux};${seuil_warning};${seuil_critical};0 'capteurs'=${total};;;0"
         if [[ "$anormaux" -ge "$seuil_critical" ]]; then
             echo "CRITICAL - ${libelle} : ${anormaux}/${total} capteur(s) en défaut : $(echo "$liste" | cut -c1-150)| ${perfdata}"; exit $CRITICAL
@@ -212,8 +217,9 @@ case "$mode" in
             echo "$nom" | grep -qiE 'ps|power supply|pwr' || continue
             [[ "$etat" == "ns" || -z "$etat" ]] && continue
             total=$((total + 1))
-            if [[ "$etat" != "ok" ]]; then
-                en_defaut=$((en_defaut + 1)); liste+="${nom}(${etat}) "
+            # Capteur discret : l'état reste « ok » même secteur coupé, seul le texte le dit
+            if [[ "$etat" != "ok" ]] || [[ "${valeur,,}" =~ (failure|ac\ lost|fault|redundancy\ lost|non-redundant) ]]; then
+                en_defaut=$((en_defaut + 1)); liste+="${nom}(${valeur:-$etat}) "
             fi
         done <<< "$lignes"
 

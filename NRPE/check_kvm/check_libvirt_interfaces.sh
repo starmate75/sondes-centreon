@@ -8,7 +8,7 @@
 #               libvirt : interface tap disparue ou détachée de son pont,
 #               lien coupé, paquets perdus ou en erreur, débit
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_libvirt_interfaces.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <pertes_min>] [-c <pertes_min>]
 #               [-t <délai>] [-h]
@@ -182,8 +182,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 fichier_etat="/var/tmp/check_libvirt_interfaces_$(id -u)_$(tr -c 'a-zA-Z0-9' '_' <<< "$uri").etat"
@@ -220,7 +230,7 @@ declare -A stats=()
 
 nb=0; debit=0; pire=0; perf=""
 for dom in "${domaines[@]}"; do
-    vs_doux xml dumpxml "$dom" || continue
+    vs_doux xml dumpxml "$dom" || { illisible "$dom" "$xml"; continue; }
     # Un bloc <interface> par ligne
     blocs=$(tr -d '\n' <<< "$xml" | sed 's#</interface>#</interface>\n#g' | grep -oE "<interface type=['\"][a-z]+['\"].*</interface>$")
     while IFS= read -r bloc; do

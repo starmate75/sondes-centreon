@@ -11,8 +11,8 @@
 #               jour même. Sonde de veille, à seuil volontairement large — le
 #               DND est une fonction normale, c'est son accumulation qui
 #               signale un oubli.
-# Date        : 2026-08-31
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_sewan_postes_ne_pas_deranger.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-P] [-F <min>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -150,8 +150,8 @@ if (( nb_dnd > 0 )); then
           | select(.isActive != false)
           | select(.detail.ne_pas_deranger.isEnabled == true)
           | "\(.voipLogin // .id)@\(.siteName // "site inconnu")" ]
-        | (.[0:$max] | join("; ")) as $liste
-        | if length > $max then "\($liste); (+\(length - $max) autres)" else $liste end' \
+        | (.[0:$max] | join(" / ")) as $liste
+        | if length > $max then "\($liste) / (+\(length - $max) autres)" else $liste end' \
         "$fichier_cache" 2>/dev/null)
 fi
 

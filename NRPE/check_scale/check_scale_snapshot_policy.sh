@@ -21,8 +21,8 @@
 #               Sur une VM qui a la bonne politique, un disque exclu des
 #               snapshots (blockDevs[].disableSnapshotting) n'est pas protégé
 #               alors que rien ne le signale : WARNING.
-# Date        : 2026-07-28
-# Version     : 2.3
+# Date        : 2026-12-22
+# Version     : 2.4
 # Usage       : ./check_scale_snapshot_policy.sh -H <ip_cluster> [-p <politique>] [-e <vms_exclues>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -247,7 +247,7 @@ while IFS='|' read -r nom_vm schedule_uuid_actuel disques_exclus; do
         [[ -z "$nom_politique_actuelle" ]] && nom_politique_actuelle="politique inconnue (${schedule_uuid_actuel})"
         message_sortie+="${nom_vm}: politique actuelle \"${nom_politique_actuelle}\" au lieu de \"${politique_attendue}\" / "
     fi
-done < <(echo "$json_vms" | jq -r '.[] | select(.sourceVirDomainUUID == "") | "\(.name)|\(.snapshotScheduleUUID)|\([ (.blockDevs // [])[] | select(.disableSnapshotting == true and ((.type // "") | IN("IDE_DISK", "SCSI_DISK", "VIRTIO_DISK"))) | (.name // "" | if . == "" then "slot ?" else . end) ] | join(", "))"' 2>/dev/null)
+done < <(echo "$json_vms" | jq -r '.[] | select((.sourceVirDomainUUID // "") == "") | "\(.name)|\(.snapshotScheduleUUID // "")|\([ (.blockDevs // [])[] | select(.disableSnapshotting == true and ((.type // "") | IN("IDE_DISK", "SCSI_DISK", "VIRTIO_DISK"))) | (.name // "" | if . == "" then "slot ?" else . end) ] | join(", "))"' 2>/dev/null)
 
 nb_verifiees=$((nb_ok + nb_warning + nb_critique))
 

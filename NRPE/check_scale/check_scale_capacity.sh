@@ -15,8 +15,8 @@
 #               condition.capacity.restricted) — contrairement au champ
 #               "isOK", qui n'indique que la validité du polling interne et
 #               non l'état du défaut.
-# Date        : 2026-07-23
-# Version     : 1.4
+# Date        : 2026-12-22
+# Version     : 1.5
 # Usage       : ./check_scale_capacity.sh -H <ip_noeud> [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -220,7 +220,7 @@ if echo "$resultat" | grep -q "^CRITICAL|"; then
     code_final=$STATE_CRITICAL
 fi
 
-liste_defauts=$(echo "$resultat" | awk -F'|' '{print $2 ": " $3}' | paste -sd ';' -)
+liste_defauts=$(echo "$resultat" | awk -F'|' '{print $2 ": " $3}' | paste -sd $'\x1f' - | sed 's/\x1f/ \/ /g')
 
 echo "${etat_final} - Capacité de stockage en défaut sur ${ip_noeud} : ${liste_defauts}"
 exit $code_final

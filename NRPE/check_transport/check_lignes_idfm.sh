@@ -17,8 +17,8 @@
 #               « Arrêt(s) non desservi(s) » reste un WARNING même publié
 #               BLOQUANTE sur la ligne : le bus est dévié, il roule.
 #               Les emojis des titres sont retirés (centreon_storage en utf8mb3).
-# Date        : 2026-10-09
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_lignes_idfm.sh -l <id_ligne> [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -78,7 +78,7 @@ source "$CREDS_FILE"
 # Un seul téléchargement à la fois pour tous les services ; les autres
 # attendent puis lisent la copie fraîche
 exec 9>"${CACHE}.lock"
-flock -w 60 9 || { echo "UNKNOWN - Verrou du cache PRIM non obtenu en 60 s"; exit $UNKNOWN; }
+flock -w 25 9 || { echo "UNKNOWN - Verrou du cache PRIM non obtenu en 25 s"; exit $UNKNOWN; }
 if [[ ! -s "$CACHE" ]] || (( $(date +%s) - $(stat -c %Y "$CACHE") > AGE_CACHE_MAX )); then
     code_http=$(curl -s --max-time "$timeout" -H "apikey: ${PRIM_CLE}" -o "${CACHE}.$$" -w '%{http_code}' "$API" 2>/dev/null)
     code=$?

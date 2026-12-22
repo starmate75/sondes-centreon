@@ -16,8 +16,8 @@
 #               devient visible à l'œil nu vers Kp 7 et photographiable vers
 #               Kp 6 : défauts -w 6 et -c 7. Sans créneau, le message donne
 #               la meilleure heure de nuit et son Kp.
-# Date        : 2026-10-09
-# Version     : 1.5
+# Date        : 2026-12-22
+# Version     : 1.6
 # Usage       : ./check_aurores.sh -l <lat,lon> [-H <heures>] [-w <kp>] [-c <kp>] [-n <%>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -46,6 +46,14 @@ readonly ACTUEL="https://services.swpc.noaa.gov/json/planetary_k_index_1m.json"
 readonly ALERTES="https://services.swpc.noaa.gov/products/alerts.json"
 readonly METEO="https://api.open-meteo.com/v1/forecast"
 export LC_ALL=C
+
+# Temps accordé au prochain appel : -t au plus, 50 s pour l'ensemble (Centreon coupe à 60 s)
+reste() {
+    local r=$(( 50 - SECONDS ))
+    (( r > timeout )) && r=$timeout
+    (( r < 1 )) && r=1
+    echo "$r"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -l <lat,lon> [-H <heures>] [-w <kp>] [-c <kp>] [-n <%>] [-t <timeout>]"
@@ -85,13 +93,13 @@ latitude=${BASH_REMATCH[1]}
 longitude=${BASH_REMATCH[2]}
 command -v jq &>/dev/null || { echo "UNKNOWN - la commande jq est requise"; exit $UNKNOWN; }
 
-prevision=$(curl -s --max-time "$timeout" "$PREVISION" 2>/dev/null)
+prevision=$(curl -s --max-time "$(reste)" "$PREVISION" 2>/dev/null)
 jq -e 'type == "array" and length > 0' <<< "$prevision" &>/dev/null || { echo "UNKNOWN - Prévision Kp de la NOAA injoignable ou illisible"; exit $UNKNOWN; }
 
 maintenant=$(date +%s)
 fin=$(( maintenant + horizon * 3600 ))
 
-meteo=$(curl -s --max-time "$timeout" "${METEO}?latitude=${latitude}&longitude=${longitude}&hourly=cloud_cover&daily=sunrise,sunset&timeformat=unixtime&forecast_days=5&past_days=1" 2>/dev/null)
+meteo=$(curl -s --max-time "$(reste)" "${METEO}?latitude=${latitude}&longitude=${longitude}&hourly=cloud_cover&daily=sunrise,sunset&timeformat=unixtime&forecast_days=5&past_days=1" 2>/dev/null)
 jq -e '.daily.sunset' <<< "$meteo" &>/dev/null || { echo "UNKNOWN - Heures de lever/coucher du soleil indisponibles (Open-Meteo)"; exit $UNKNOWN; }
 
 # Tranches horaires de nuit noire dans l'horizon, coupées aux bornes de la
@@ -112,8 +120,8 @@ heures=$(TZ=UTC jq -r --argjson debut "$(( maintenant - maintenant % 3600 ))" --
 ' <<< "$meteo" 2>/dev/null)
 [[ -z "$heures" ]] && { echo "UNKNOWN - Aucune heure de nuit couverte par la prévision Kp dans les ${horizon} h"; exit $UNKNOWN; }
 
-kp_actuel=$(curl -s --max-time "$timeout" "$ACTUEL" 2>/dev/null | jq -r '.[-1].estimated_kp // empty' 2>/dev/null)
-veille=$(curl -s --max-time "$timeout" "$ALERTES" 2>/dev/null | jq -r --arg depuis "$(date -u -d '-36 hours' '+%Y-%m-%d %H:%M')" '
+kp_actuel=$(curl -s --max-time "$(reste)" "$ACTUEL" 2>/dev/null | jq -r '.[-1].estimated_kp // empty' 2>/dev/null)
+veille=$(curl -s --max-time "$(reste)" "$ALERTES" 2>/dev/null | jq -r --arg depuis "$(date -u -d '-36 hours' '+%Y-%m-%d %H:%M')" '
     [.[] | select(.issue_datetime >= $depuis) | .message | split("\n")[] | select(test("^(WATCH|WARNING|ALERT): Geomagnetic")) | sub(" +$"; "")] | first // empty' 2>/dev/null)
 
 # Heures où le ciel est assez dégagé pour voir quelque chose (nébulosité

@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_scale_vdisks.sh
 # Description : Supervise l'utilisation des disques virtuels Scale Computing
-# Date        : 2026-05-13
-# Version     : 3.3
+# Date        : 2026-12-22
+# Version     : 3.4
 # Usage       : ./check_scale_vdisks.sh -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -152,19 +152,20 @@ verifier_reponse_api "$json" "${ip_cluster}" "VirtualDisk"
 status=0
 output=""
 perfdata=""
+declare -A vus
 
-while IFS= read -r disk; do
+while IFS=$'\x1f' read -r disk capacity allocated; do
     [[ -z "$disk" ]] && continue
-    capacity=$(echo "$json" | jq -r --arg d "$disk" '.[] | select(.name==$d) | .capacityBytes' 2>/dev/null)
-    allocated=$(echo "$json" | jq -r --arg d "$disk" '.[] | select(.name==$d) | .totalAllocationBytes' 2>/dev/null)
-
-    if [[ -z "$capacity" || "$capacity" -eq 0 ]]; then
+    if [[ ! "$capacity" =~ ^[1-9][0-9]*$ || ! "$allocated" =~ ^[0-9]+$ ]]; then
         output+="${disk}: capacité inconnue (ignoré) / "
         continue
     fi
 
     usage=$(( allocated * 100 / capacity ))
     disk_label=$(echo "$disk" | tr ' ' '_' | tr -cd '[:alnum:]_-')
+    # Deux VM peuvent avoir un disque de même nom : une métrique en double écraserait l'autre
+    vus[$disk_label]=$(( ${vus[$disk_label]:-0} + 1 ))
+    (( vus[$disk_label] > 1 )) && disk_label+="_${vus[$disk_label]}"
     perfdata+="'${disk_label}'=${usage}%;${seuil_warning};${seuil_critique};0;100 "
 
     if (( usage >= seuil_critique )); then
@@ -174,7 +175,7 @@ while IFS= read -r disk; do
         output+="${disk}: ${usage}% (WARNING) / "
         (( status < 1 )) && status=1
     fi
-done < <(echo "$json" | jq -r '.[].name' 2>/dev/null)
+done < <(echo "$json" | jq -r '.[] | [(.name // .uuid // ""), (.capacityBytes // 0), (.totalAllocationBytes // 0)] | map(tostring) | join("\u001f")' 2>/dev/null)
 
 case $status in
     2) echo "CRITICAL - ${output% / } | ${perfdata}"; exit $STATE_CRITICAL ;;

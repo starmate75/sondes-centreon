@@ -8,8 +8,8 @@
 #               vérifie son intégrité : répond à « la sauvegarde est-elle
 #               restaurable ? » et non « existe-t-elle ? ». Espacé par un cache,
 #               car l'opération est coûteuse
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_restauration_test.sh -m <tar|restic|borg|commande>
 #               -a <archive_ou_depot> -f <fichier_temoin> [-S <somme_sha256>]
 #               [-C <commande>] [-P <fichier_motdepasse>] [-A <archive_borg>]
@@ -97,6 +97,13 @@ if [[ -r "$fichier_cache" ]]; then
         age_resultat=$(( (maintenant - date_test) / 3600 ))
         perfdata="'duree_restauration'=${duree_test}s;${seuil_warning};${seuil_critical};0 'restaurable'=$([[ $code_test -eq 0 ]] && echo 1 || echo 0);;;0;1"
         if [[ "$code_test" -eq 0 ]]; then
+            if [[ -n "$seuil_critical" && "$duree_test" -ge "$seuil_critical" ]]; then
+                echo "CRITICAL - ${libelle} : ${message_test} (test d'il y a ${age_resultat}h) | ${perfdata}"
+                exit $CRITICAL
+            elif [[ -n "$seuil_warning" && "$duree_test" -ge "$seuil_warning" ]]; then
+                echo "WARNING - ${libelle} : ${message_test} (test d'il y a ${age_resultat}h) | ${perfdata}"
+                exit $WARNING
+            fi
             echo "OK - ${libelle} : ${message_test} (test d'il y a ${age_resultat}h) | ${perfdata}"
             exit $OK
         fi

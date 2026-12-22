@@ -7,8 +7,8 @@
 # Description : Compte les occurrences d'une expression régulière dans un journal
 #               depuis le passage précédent, à l'aide d'un curseur de position.
 #               Gère la rotation du fichier et les motifs d'exclusion
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_motif_log.sh -f <fichier> -p <motif> [-E <exclusion>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-s] [-I] [-R] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -76,15 +76,19 @@ taille_actuelle=$(stat -c %s "$fichier" 2>/dev/null) || \
     { echo "UNKNOWN - Taille de ${fichier} illisible"; exit $UNKNOWN; }
 
 position=0
+inode_lu=""
 if [[ $relire_tout -eq 0 && -r "$fichier_curseur" ]]; then
-    position=$(cat "$fichier_curseur" 2>/dev/null)
+    read -r position inode_lu < "$fichier_curseur" 2>/dev/null
     [[ "$position" =~ ^[0-9]+$ ]] || position=0
 fi
 
 # Fichier plus petit qu'au passage précédent : rotation, on repart du début
-[[ $position -gt $taille_actuelle ]] && position=0
+# Fichier tronqué, ou remplacé par une rotation même s'il a déjà dépassé l'ancienne taille
+inode=$(stat -c %i "$fichier" 2>/dev/null)
+[[ $position -gt $taille_actuelle || ( -n "$inode_lu" && "$inode_lu" != "$inode" ) ]] && position=0
 
-echo "$taille_actuelle" > "$fichier_curseur" 2>/dev/null
+echo "$taille_actuelle $inode" 2>/dev/null > "$fichier_curseur" || \
+    { echo "UNKNOWN - ${libelle} : position de lecture non mémorisable (${fichier_curseur})"; exit $UNKNOWN; }
 
 if [[ $position -eq $taille_actuelle ]]; then
     echo "OK - ${libelle} : aucune nouvelle ligne | 'occurrences'=0;${seuil_warning};${seuil_critical};0 'lignes_lues'=0;;;0"

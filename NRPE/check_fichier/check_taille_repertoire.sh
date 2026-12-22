@@ -6,8 +6,8 @@
 #               [-e] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -46,7 +46,7 @@ readonly WARNING=1
 readonly CRITICAL=2
 readonly UNKNOWN=3
 readonly PROGNAME=$(basename "$0")
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 readonly CACHE_DIR="/var/cache/centreon"
 
 WARN=10240
@@ -91,11 +91,17 @@ if [[ ! -d "${REPERTOIRE}" ]]; then
 fi
 
 # Calcul de la taille (en octets via du -sb, plus précis)
-taille_octets=$(timeout "${TIMEOUT}" du -sb "${REPERTOIRE}" 2>/dev/null | awk '{print $1}') || {
-    echo "UNKNOWN - Impossible de calculer la taille de ${REPERTOIRE} (timeout ou erreur)"
+sortie_du=$(LC_ALL=C timeout "${TIMEOUT}" du -sb "${REPERTOIRE}" 2>&1)
+if [[ $? -eq 124 ]]; then
+    echo "UNKNOWN - Calcul de la taille de ${REPERTOIRE} interrompu après ${TIMEOUT}s (-t)"
     exit $UNKNOWN
-}
-
+fi
+taille_octets=$(awk -F'\t' '$1 ~ /^[0-9]+$/ { t = $1 } END { print t }' <<< "${sortie_du}")
+if [[ -z "${taille_octets}" ]]; then
+    echo "UNKNOWN - Impossible de calculer la taille de ${REPERTOIRE} ($(head -1 <<< "${sortie_du}" | cut -c1-120))"
+    exit $UNKNOWN
+fi
+nb_illisibles=$(grep -ci 'permission denied' <<< "${sortie_du}")
 taille_mb=$(( ${taille_octets:-0} / 1024 / 1024 ))
 
 delta_mb=0
@@ -138,6 +144,10 @@ if (( taille_mb >= CRIT )); then
 elif (( taille_mb >= WARN )); then
     echo "WARNING - Répertoire ${REPERTOIRE} : ${taille_mb}MB (delta: ${delta_mb}MB) | ${perfdata}"
     exit $WARNING
+fi
+if (( nb_illisibles > 0 )); then
+    echo "UNKNOWN - Répertoire ${REPERTOIRE} : au moins ${taille_mb}MB, ${nb_illisibles} sous-répertoire(s) illisible(s) par $(id -un) | ${perfdata}"
+    exit $UNKNOWN
 fi
 
 echo "OK - Répertoire ${REPERTOIRE} : ${taille_mb}MB (delta: ${delta_mb}MB) | ${perfdata}"

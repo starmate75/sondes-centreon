@@ -7,8 +7,8 @@
 # Description : Vérifie que le contrôle d'accès obligatoire est actif et
 #               appliqué : mode de SELinux ou d'AppArmor, profils en plainte et
 #               refus récents
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_selinux_apparmor.sh [-m <mode|profils|refus>]
 #               [-H <heures>] [-w <warn>] [-c <crit>] [-l <libelle>]
 #               [-t <timeout>] [-h]
@@ -138,10 +138,22 @@ case "$mode" in
         [[ -z "$seuil_warning"  ]] && seuil_warning=1
         [[ -z "$seuil_critical" ]] && seuil_critical=50
         command -v journalctl >/dev/null 2>&1 || { echo "UNKNOWN - journalctl introuvable"; exit $UNKNOWN; }
-        motif='apparmor="DENIED"'
-        [[ "$mecanisme" == "selinux" ]] && motif='avc: *denied'
-
-        sortie=$(timeout "$delai" journalctl -k --since "${heures} hours ago" --no-pager 2>/dev/null | grep -E "$motif")
+        if [[ "$mecanisme" == "selinux" ]] && pgrep -x auditd >/dev/null 2>&1; then
+            # Avec auditd, les refus SELinux vont dans audit.log et non dans le journal du noyau
+            brut=$(LC_ALL=C timeout "$delai" sudo -n ausearch -m AVC,USER_AVC --raw 2>&1)
+            if [[ $? -ne 0 ]] && ! grep -q '<no matches>' <<< "$brut"; then
+                echo "UNKNOWN - ${libelle} : ausearch inaccessible, droits root nécessaires ($(head -1 <<< "$brut" | cut -c1-100))"
+                exit $UNKNOWN
+            fi
+            sortie=$(awk -v limite="$(( $(date +%s) - heures * 3600 ))" '
+                /avc: *denied/ && match($0, /audit\([0-9]+/) && substr($0, RSTART + 6, RLENGTH - 6) + 0 >= limite' <<< "$brut")
+        else
+            # Sans droit de lecture, journalctl rend une liste vide et non une erreur
+            [[ -z "$(timeout 10 journalctl -q -n 1 _PID=1 --no-pager 2>/dev/null)" ]] && { echo "UNKNOWN - ${libelle} : journal du noyau illisible par $(id -un) (groupe systemd-journal)"; exit $UNKNOWN; }
+            motif='apparmor="DENIED"'
+            [[ "$mecanisme" == "selinux" ]] && motif='avc: *denied'
+            sortie=$(timeout "$delai" journalctl -k --since "${heures} hours ago" --no-pager 2>/dev/null | grep -E "$motif")
+        fi
         nombre=$(echo "$sortie" | grep -c .)
         [[ -z "$sortie" ]] && nombre=0
         derniere=$(echo "$sortie" | tail -1 | cut -c1-140)

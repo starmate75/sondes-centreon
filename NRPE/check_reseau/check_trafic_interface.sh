@@ -5,8 +5,8 @@
 # USAGE       : check_trafic_interface.sh -i <interface> [-w <warn>] [-c <crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
@@ -113,28 +113,17 @@ rx_errors_actuel=$(cat "${chemin_rx_errors}")
 tx_errors_actuel=$(cat "${chemin_tx_errors}")
 
 # --- Vérification des droits sur le répertoire de cache ---
-if [[ ! -d "${repertoire_cache}" ]]; then
-    mkdir -p "${repertoire_cache}" 2>/dev/null || \
-    sudo mkdir -p "${repertoire_cache}" 2>/dev/null || {
-        echo "UNKNOWN - Impossible de créer ${repertoire_cache} (même avec sudo)"
-        exit "${UNKNOWN}"
-    }
-    sudo chown "$(whoami):$(whoami)" "${repertoire_cache}" 2>/dev/null || true
-fi
-
+mkdir -p "${repertoire_cache}" 2>/dev/null
 if [[ ! -w "${repertoire_cache}" ]]; then
-    sudo chown "$(whoami):$(whoami)" "${repertoire_cache}" 2>/dev/null || {
-        echo "UNKNOWN - Répertoire ${repertoire_cache} non accessible en écriture"
-        exit "${UNKNOWN}"
-    }
+    echo "UNKNOWN - Répertoire ${repertoire_cache} non accessible en écriture par $(id -un)"
+    exit "${UNKNOWN}"
 fi
-
 fichier_cache="${repertoire_cache}/netif_${interface}.cache"
 
 if [[ ! -f "${fichier_cache}" ]]; then
     # Pas de cache : initialisation et sortie OK
     echo "${horodatage_actuel} ${rx_bytes_actuel} ${tx_bytes_actuel} ${rx_errors_actuel} ${tx_errors_actuel}" > "${fichier_cache}"
-    echo "OK - Initialisation du cache pour ${interface} | rx_mbps=0;${WARN};${CRIT} tx_mbps=0;${WARN};${CRIT} rx_errors=0 tx_errors=0"
+    echo "OK - Initialisation du cache pour ${interface} | 'rx_mbps'=0;${WARN};${CRIT} 'tx_mbps'=0;${WARN};${CRIT} 'rx_errors'=0 'tx_errors'=0"
     exit ${OK}
 fi
 
@@ -176,15 +165,15 @@ rx_mbps_decimal=$(( rx_mbps_millieme % 1000 ))
 tx_mbps_entier=$(( tx_mbps_millieme / 1000 ))
 tx_mbps_decimal=$(( tx_mbps_millieme % 1000 ))
 
-rx_mbps="${rx_mbps_entier}.${rx_mbps_decimal}"
-tx_mbps="${tx_mbps_entier}.${tx_mbps_decimal}"
+printf -v rx_mbps '%d.%03d' "${rx_mbps_entier}" "${rx_mbps_decimal}"
+printf -v tx_mbps '%d.%03d' "${tx_mbps_entier}" "${tx_mbps_decimal}"
 
 # --- Calcul des erreurs/s ---
 rx_err_s=$(( delta_rx_errors / delta_temps ))
 tx_err_s=$(( delta_tx_errors / delta_temps ))
 
 # --- Construction des perfdata ---
-perfdata="rx_mbps=${rx_mbps};${WARN};${CRIT} tx_mbps=${tx_mbps};${WARN};${CRIT} rx_errors=${rx_err_s} tx_errors=${tx_err_s}"
+perfdata="'rx_mbps'=${rx_mbps};${WARN};${CRIT} 'tx_mbps'=${tx_mbps};${WARN};${CRIT} 'rx_errors'=${rx_err_s} 'tx_errors'=${tx_err_s}"
 
 # --- Évaluation des seuils (comparaison entière) ---
 debit_max=${rx_mbps_entier}

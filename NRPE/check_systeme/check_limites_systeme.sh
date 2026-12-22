@@ -7,8 +7,8 @@
 # Description : Surveille les limites que le noyau impose et que rien ne signale
 #               avant la panne : descripteurs de fichiers, processus, table de
 #               suivi de connexions et ports éphémères disponibles
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_limites_systeme.sh [-m <descripteurs|processus|conntrack|ports>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
@@ -98,11 +98,11 @@ case "$mode" in
         read -r debut fin <<< "$plage"
         limite=$(( fin - debut + 1 ))
         # Les sockets en TIME_WAIT occupent toujours leur port
-        valeur=$(ss -tan 2>/dev/null | awk -v d="$debut" '
+        valeur=$(timeout 20 ss -tan 2>/dev/null | awk -v d="$debut" -v f="$fin" '
             NR > 1 {
                 n = split($4, adresse, ":")
                 port = adresse[n]
-                if (port ~ /^[0-9]+$/ && port >= d) vus[port] = 1
+                if (port ~ /^[0-9]+$/ && port >= d && port <= f) vus[port] = 1
             }
             END { print length(vus) }')
         unite=""

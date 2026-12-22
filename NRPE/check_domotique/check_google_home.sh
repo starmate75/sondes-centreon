@@ -7,8 +7,8 @@
 # Description : Supervise les appareils Google Home / Cast (enceintes, SHIELD) et
 #               les doorbell Nest, à partir de l'inventaire construit par
 #               decouverte_google_home.sh
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_google_home.sh -m <mode> [-H <ip_box>] [-w <warn>] [-c <crit>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN
 # -----------------------------------------------------------------------------
@@ -186,6 +186,7 @@ case "${mode}" in
 
         perfdata="'maj_en_attente'=${a_mettre_a_jour};;;0; 'a_jour'=${a_jour};;;0; 'injoignables'=${injoignables};;;0;"
 
+        [[ $(( a_jour + a_mettre_a_jour )) -eq 0 ]] && { echo "UNKNOWN - Aucun appareil joignable (${injoignables} dans l'inventaire)"; exit $UNKNOWN; }
         if [[ ${a_mettre_a_jour} -gt 0 ]]; then
             echo "WARNING - ${a_mettre_a_jour} appareil(s) avec une mise à jour en attente : ${liste} (${a_jour} à jour) | ${perfdata}"
             exit $WARNING
@@ -219,6 +220,7 @@ case "${mode}" in
 
         perfdata="'redemarrages_recents'=$(( redemarres_warn + redemarres_crit ));;;0; 'controles'=${controles};;;0;"
 
+        [[ ${controles} -eq 0 ]] && { echo "UNKNOWN - Aucune enceinte joignable"; exit $UNKNOWN; }
         if [[ ${redemarres_crit} -gt 0 ]]; then
             echo "CRITICAL - Redémarrage très récent : ${liste} | ${perfdata}"
             exit $CRITICAL
@@ -237,6 +239,7 @@ case "${mode}" in
         [[ -z "${seuil_warning}"  ]] && seuil_warning=6
         [[ -z "${seuil_critical}" ]] && seuil_critical=24
 
+        [[ ${uptime_box} -eq 0 ]] && { echo "UNKNOWN - Uptime de la box illisible (${box}) : ancienneté des contacts incalculable"; exit $UNKNOWN; }
         warn_s=$(( seuil_warning  * 3600 ))
         crit_s=$(( seuil_critical * 3600 ))
 

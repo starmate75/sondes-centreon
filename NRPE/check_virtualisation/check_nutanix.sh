@@ -7,8 +7,8 @@
 # Description : Supervise un cluster Nutanix via l'API Prism v2 : alertes
 #               critiques actives, état des hôtes et des disques, occupation du
 #               pool de stockage et résilience du cluster
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_nutanix.sh -H <prism> -u <utilisateur> -p <motdepasse>
 #               -m <alertes|hotes|stockage|resilience> [-P <port>] [-w <warn>]
 #               [-c <crit>] [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -90,6 +90,10 @@ verifier() {
         echo "CRITICAL - ${libelle} : Prism injoignable ou identifiants refusés sur ${hote}"
         exit $CRITICAL
     fi
+    if [[ "$mode" != "resilience" ]] && ! echo "$reponse" | jq -e '.entities | type == "array"' >/dev/null 2>&1; then
+        echo "UNKNOWN - ${libelle} : réponse inattendue de Prism ($(echo "$reponse" | jq -r '.message? // "champ entities absent"' 2>/dev/null | head -1 | cut -c1-120))"
+        exit $UNKNOWN
+    fi
 }
 
 case "$mode" in
@@ -101,7 +105,7 @@ case "$mode" in
 
         critiques=$(echo "$reponse" | jq -r '[.entities[]? | select(.severity == "kCritical")] | length' 2>/dev/null)
         avertissements=$(echo "$reponse" | jq -r '[.entities[]? | select(.severity == "kWarning")] | length' 2>/dev/null)
-        resume=$(echo "$reponse" | jq -r '[.entities[]? | select(.severity == "kCritical") | .alert_title // .alert_type_uuid] | join(" ; ")' 2>/dev/null | cut -c1-150)
+        resume=$(echo "$reponse" | jq -r '[.entities[]? | select(.severity == "kCritical") | .alert_title // .alert_type_uuid] | join(" / ")' 2>/dev/null | cut -c1-150)
 
         perfdata="'alertes_critiques'=${critiques:-0};${seuil_warning};${seuil_critical};0 'alertes_avertissement'=${avertissements:-0};;;0"
         if [[ "${critiques:-0}" -ge "$seuil_critical" ]]; then
@@ -120,6 +124,7 @@ case "$mode" in
         verifier "$reponse"
 
         total=$(echo "$reponse" | jq -r '.entities | length' 2>/dev/null)
+        [[ "${total:-0}" -eq 0 ]] && { echo "UNKNOWN - ${libelle} : aucun hôte retourné"; exit $UNKNOWN; }
         injoignables=$(echo "$reponse" | jq -r '[.entities[]? | select(.state != "NORMAL")] | length' 2>/dev/null)
         noms=$(echo "$reponse" | jq -r '[.entities[]? | select(.state != "NORMAL") | .name + "(" + .state + ")"] | join(" ")' 2>/dev/null | cut -c1-150)
 

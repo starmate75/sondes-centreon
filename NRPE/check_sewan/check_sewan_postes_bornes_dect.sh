@@ -16,8 +16,8 @@
 #               supervisés. Une borne d'un site sans compte DECT est en stock ou
 #               déposée, pas en panne. Lit l'instantané de collecte_sewan_endpoints.sh
 #               et interroge le stock (une à deux requêtes).
-# Date        : 2026-09-11
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_sewan_postes_bornes_dect.sh [-o <organizationId>] [-C <conf>] [-d <rep>] [-F <min>] [-m <motif>] [-S <motif>] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -173,7 +173,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(printf '%s' "$corps" | curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(printf '%s' "$corps" | curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data-binary @- \
@@ -305,11 +310,11 @@ while IFS=$'\x1f' read -r etat modele identifiant site comptes_dect vus satellit
         hs)
             (( nb_maitres++ )); (( nb_hs++ ))
             combines_touches=$(( combines_touches + comptes_dect ))
-            (( nb_aff < MAX_DETAIL )) && { detail_hs+="${modele} ${identifiant}@${site} (${comptes_dect} combiné(s) injoignable(s), ${satellites} satellite(s)); "; (( nb_aff++ )); }
+            (( nb_aff < MAX_DETAIL )) && { detail_hs+="${modele} ${identifiant}@${site} (${comptes_dect} combiné(s) injoignable(s), ${satellites} satellite(s)) / "; (( nb_aff++ )); }
             long_output+="  - ${site} : ${modele} ${identifiant} HS, aucun des ${comptes_dect} compte(s) DECT enregistré"$'\n' ;;
     esac
 done <<< "$lignes"
-(( nb_hs > nb_aff )) && detail_hs+="(+$(( nb_hs - nb_aff )) autres) "
+(( nb_hs > nb_aff )) && detail_hs+="(+$(( nb_hs - nb_aff )) autres) / "
 
 perf="'bornes_maitres'=${nb_maitres};;;0 'bornes_hs'=${nb_hs};;1;0 'bornes_en_service'=${nb_service};;;0 'combines_injoignables'=${combines_touches};;;0 'enregistrements_via_bornes'=${comptes_enregistres};;;0 'satellites_non_supervises'=${nb_satellites_total};;;0 'bornes_non_raccordees'=${nb_non_raccordees};;;0"
 
@@ -319,7 +324,7 @@ if (( nb_maitres == 0 )); then
     exit $STATE_OK
 fi
 if (( nb_hs > 0 )); then
-    echo "CRITICAL - ${nb_hs}/${nb_maitres} borne(s) DECT maître(s) HS -> ${detail_hs}| ${perf}"
+    echo "CRITICAL - ${nb_hs}/${nb_maitres} borne(s) DECT maître(s) HS -> ${detail_hs% / } | ${perf}"
     printf '%s' "$long_output"
     exit $STATE_CRITICAL
 fi

@@ -9,7 +9,7 @@
 #               loin de leur mémoire, nœud saturé sous un domaine épinglé
 #               (numatune strict) et accès mémoire distants de l'hôte
 # Date        : 2026-12-22
-# Version     : 1.0
+# Version     : 1.1
 # Usage       : ./check_kvm_numa.sh [-U <uri>] [-d <regex>] [-x <regex>]
 #               [-l <local_pct>] [-m <miss_pct>] [-f <libre_pct>]
 #               [-t <délai>] [-h]
@@ -200,8 +200,18 @@ problemes=()
 
 # Élève l'état courant au niveau donné et mémorise le problème
 signaler() {
-    (( $1 > etat )) && etat=$1
+    if (( $1 == UNKNOWN )); then
+        (( etat == OK )) && etat=$UNKNOWN
+    elif (( etat == UNKNOWN || $1 > etat )); then
+        etat=$1
+    fi
     problemes+=("$2")
+}
+
+# Domaine illisible : signalé, sauf s'il vient de s'arrêter ou de disparaître
+illisible() {
+    grep -qiE 'domain is not running|failed to get domain|domain not found|no domain with' <<< "$2" && return
+    signaler $UNKNOWN "${1} illisible ($(erreur_virsh "${2:-pas de réponse de libvirt}"))"
 }
 
 prefixe="NUMA $(uname -n)"
@@ -286,7 +296,7 @@ for dom in "${domaines[@]}"; do
     done <<< "$repartition"
     (( total == 0 )) && continue
 
-    vs_doux xml dumpxml "$dom" || continue
+    vs_doux xml dumpxml "$dom" || { illisible "$dom" "$xml"; continue; }
     numatune=$(sed -n '/<numatune>/,/<\/numatune>/p' <<< "$xml")
     # Domaine épinglé en strict : contrôle de la mémoire libre des nœuds imposés
     if grep -qE "<memory mode=['\"]strict['\"]" <<< "$numatune"; then

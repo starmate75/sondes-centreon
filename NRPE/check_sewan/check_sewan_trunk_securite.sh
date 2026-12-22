@@ -10,8 +10,8 @@
 #               parfaitement fonctionnel — c'est bien le problème : rien ne le
 #               signale, et la facture de trafic détourné arrive un mois plus
 #               tard. Sonde de dérive de configuration, pas de disponibilité.
-# Date        : 2026-08-31
-# Version     : 1.2
+# Date        : 2026-12-22
+# Version     : 1.3
 # Usage       : ./check_sewan_trunk_securite.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-I] [-t <sec>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -167,7 +167,12 @@ appel_graphql() {
     # 60 s, et l'API Sewan a des lenteurs isolées (timeouts du 2026-09-25).
     local essai
     for essai in 1 2; do
-        reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
+        # Budget commun à tous les appels : les pages s'additionnent, Centreon coupe à 60 s
+        if (( SECONDS >= 52 )); then
+            ERREUR_GQL="Délai de 52 s épuisé avant la fin de la lecture (API lente ou trop de pages)"
+            return 3
+        fi
+        reponse=$(curl -s --max-time $(( SECONDS + timeout_api > 54 ? 54 - SECONDS : timeout_api )) --connect-timeout 5 \
             "${entetes_auth[@]}" \
             -H "Content-Type: application/json" \
             -X POST --data "$corps" \
@@ -313,7 +318,7 @@ while IFS=$'\x1f' read -r id nb_acl restriction limiteur methode; do
 
     if [[ -n "$manques" ]]; then
         (( nb_faibles++ ))
-        (( nb_aff < MAX_DETAIL )) && { detail+="${nom} [${manques%, }]; "; (( nb_aff++ )); }
+        (( nb_aff < MAX_DETAIL )) && { detail+="${nom} [${manques%, }] / "; (( nb_aff++ )); }
     fi
 done < <(jq -r '
     [ .id,
@@ -323,15 +328,15 @@ done < <(jq -r '
       (.valeur.authentication.method // "") ]
     | map(if . == null then "" else tostring end) | join("\u001f")' "$resultats" 2>/dev/null)
 
-(( nb_faibles > nb_aff )) && detail+="(+$(( nb_faibles - nb_aff )) autres) "
+(( nb_faibles > nb_aff )) && detail+="(+$(( nb_faibles - nb_aff )) autres) / "
 
 perf="'trunks_actifs'=${nb_trunks};;;0 'trunks_exposes'=${nb_faibles};${seuil_warning};${seuil_critical};0 'sans_acl'=${nb_sans_acl};;;0 'sans_restriction'=${nb_sans_restriction};;;0 'sans_limiteur'=${nb_sans_limiteur};;;0"
 
 if (( nb_faibles >= seuil_critical )); then
-    echo "CRITICAL - ${nb_faibles}/${nb_trunks} trunk(s) sans garde-fou -> ${detail}| ${perf}"
+    echo "CRITICAL - ${nb_faibles}/${nb_trunks} trunk(s) sans garde-fou -> ${detail% / } | ${perf}"
     exit $STATE_CRITICAL
 elif (( nb_faibles >= seuil_warning )); then
-    echo "WARNING - ${nb_faibles}/${nb_trunks} trunk(s) sans garde-fou -> ${detail}| ${perf}"
+    echo "WARNING - ${nb_faibles}/${nb_trunks} trunk(s) sans garde-fou -> ${detail% / } | ${perf}"
     exit $STATE_WARNING
 else
     echo "OK - ${nb_trunks} trunk(s) actif(s), tous avec ACL, profil de restriction et limiteur | ${perf}"

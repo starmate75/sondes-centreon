@@ -20,8 +20,8 @@
 #               CRITICAL au-delà d'un multiple du seuil.
 #               Cache : /var/tmp/centreon_sentinelles_<indicateur>.json (6 h) ;
 #               l'API limite à 15 requêtes par 10 minutes et par IP.
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-22
+# Version     : 1.2
 # Usage       : ./check_epidemies.sh [-R <code région>] [-I <indicateurs>] [-a <années>] [-c <multiple>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -120,6 +120,7 @@ for i in "${suivis[@]}"; do
             exit $UNKNOWN
         fi
     fi
+    (( $(date +%s) - $(stat -c %Y "$cache") > 604800 )) && { echo "UNKNOWN - API Sentinelles injoignable depuis le $(date -d "@$(stat -c %Y "$cache")" '+%d/%m %Hh%M')"; exit $UNKNOWN; }
     serie=$(jq -r --argjson r "$region" '.data[] | select(.geo_insee == $r and .inc100 != null) | "\(.week) \(.inc100) \(.geo_name)"' "$cache" | sort -n)
     [[ -z "$serie" ]] && { echo "UNKNOWN - Aucune donnée Sentinelles pour la région ${region} (${LIBELLE[$i]})"; exit $UNKNOWN; }
     [[ -z "$nom_region" ]] && nom_region=$(tail -1 <<< "$serie" | cut -d' ' -f3-)

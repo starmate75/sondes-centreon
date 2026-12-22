@@ -5,8 +5,8 @@
 # USAGE       : check_mailq_postfix.sh [-w <warn>] [-c <crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-22
 # =============================================================================
 # EXIT CODES  : 0=OK, 1=WARNING, 2=CRITICAL, 3=UNKNOWN
 # EXEMPLES    :
@@ -127,7 +127,7 @@ elif echo "${sortie_queue}" | grep -q 'Kbytes in [0-9]* Request'; then
 else
     # Méthode 2 : comptage des lignes d'ID de message Postfix
     # Les IDs Postfix commencent par une séquence hexadécimale
-    nb_mails=$(echo "${sortie_queue}" | grep -cE '^[A-F0-9]{10,}|^[0-9A-F]{9,}[*!]?\s' 2>/dev/null || echo "0")
+    nb_mails=$(echo "${sortie_queue}" | grep -cE '^[A-Za-z0-9]{6,20}[*!]?[[:space:]]+[0-9]+[[:space:]]')
 fi
 
 # Valeur par défaut si vide

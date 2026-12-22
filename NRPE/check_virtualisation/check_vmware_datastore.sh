@@ -6,8 +6,8 @@
 # Nom         : check_vmware_datastore.sh
 # Description : Surveille l'occupation des datastores VMware et leur
 #               sur-allocation (provisionnement dynamique dépassant la capacité)
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_vmware_datastore.sh -m <occupation|surallocation|accessibilite>
 #               [-d <datastore>] [-f <regex>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -25,7 +25,7 @@ filtre=""
 seuil_warning=""
 seuil_critical=""
 libelle=""
-delai=60
+delai=50
 
 afficher_aide() {
     cat <<AIDE
@@ -40,7 +40,7 @@ Usage: $(basename "$0") -m <mode> [options]
   -w  Seuil warning
   -c  Seuil critical
   -l  Libellé affiché dans la sortie
-  -t  Délai maximum en secondes (défaut 60)
+  -t  Délai maximum en secondes (défaut 50)
 
 Prérequis : govc et jq, avec GOVC_URL et identifiants dans l'environnement.
 AIDE
@@ -72,32 +72,32 @@ case "$mode" in
     *) echo "UNKNOWN - Mode inconnu : ${mode} (occupation, surallocation, accessibilite)"; exit $UNKNOWN ;;
 esac
 
-cible="/"
-[[ -n "$datastore" ]] && cible="$datastore"
-json=$(timeout "$delai" govc datastore.info -json "$cible" 2>&1)
+# Un objet JSON par élément de l'inventaire : seules les propriétés utiles sont
+# demandées au vCenter, quel que soit le dossier où l'élément est rangé
+collecter() {
+    timeout "$delai" govc object.collect -json "$@" 2>&1
+}
+APLATIR='select(type == "object" and has("changeSet")) | .changeSet | map({key: .name, value: .val}) | from_entries'
+
+json=$(collecter -type s / name summary)
 code=$?
 [[ $code -eq 124 ]] && { echo "CRITICAL - ${libelle} : délai de ${delai}s dépassé"; exit $CRITICAL; }
-if [[ $code -ne 0 ]] || ! echo "$json" | jq -e . >/dev/null 2>&1; then
+if [[ $code -ne 0 ]]; then
     echo "CRITICAL - ${libelle} : vCenter injoignable ($(echo "$json" | head -1 | cut -c1-120))"
     exit $CRITICAL
 fi
 
-# govc a changé la casse de la racine JSON selon les versions
-lignes=$(echo "$json" | jq -r '(.Datastores // .datastores // [])[] |
-    [ (.Name // .name),
-      ((.Summary // .summary).Capacity // 0),
-      ((.Summary // .summary).FreeSpace // 0),
-      ((.Summary // .summary).Uncommitted // 0),
-      ((.Summary // .summary).Accessible // true) ] | @tsv' 2>/dev/null)
-
+lignes=$(echo "$json" | jq -r --arg nom "$datastore" "$APLATIR"' | select($nom == "" or .name == $nom) |
+    [ .name, (.summary.capacity // 0), (.summary.freeSpace // 0), (.summary.uncommitted // 0),
+      (.summary.accessible | tostring) ] | @tsv' 2>/dev/null)
 [[ -z "$lignes" ]] && { echo "UNKNOWN - ${libelle} : aucun datastore retourné"; exit $UNKNOWN; }
 
-pire=0; nom_pire=""; nombre=0; perfdata=""; inaccessibles=""
+pire=-1; nom_pire=""; nombre=0; perfdata=""; inaccessibles=""
 while IFS=$'\t' read -r nom capacite libre non_engage accessible; do
     [[ -z "$nom" ]] && continue
     [[ -n "$filtre" && ! "$nom" =~ $filtre ]] && continue
     nombre=$((nombre + 1))
-    [[ "$accessible" == "false" ]] && inaccessibles+="${nom} "
+    [[ "$accessible" == "false" ]] && inaccessibles+="${nom// /_} "
     [[ "${capacite:-0}" -eq 0 ]] && continue
 
     case "$mode" in
@@ -132,6 +132,7 @@ if [[ "$mode" == "accessibilite" ]]; then
     exit $OK
 fi
 
+[[ -z "$perfdata" ]] && { echo "UNKNOWN - ${libelle} : capacité illisible (datastores inaccessibles ?)"; exit $UNKNOWN; }
 etiquette="occupé"
 [[ "$mode" == "surallocation" ]] && etiquette="provisionné"
 

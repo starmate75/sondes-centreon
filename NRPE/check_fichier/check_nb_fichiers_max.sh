@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_nb_fichiers_max.sh
 # Description : Alerte si trop de fichiers dans un répertoire (queue de traitement, logs)
-# Date        : 2026-05-13
-# Version     : 1.0
+# Date        : 2026-12-22
+# Version     : 1.1
 # Usage       : ./check_nb_fichiers_max.sh -d <repertoire> -e <extension> -w <warning> -c <critical>
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -88,6 +88,10 @@ fi
 if [[ ! -d "$repertoire" ]]; then
     echo "CRITICAL - Répertoire introuvable : $repertoire"
     exit $CRITICAL
+fi
+if [[ ! -r "$repertoire" || ! -x "$repertoire" ]]; then
+    echo "UNKNOWN - Répertoire illisible par $(id -un) : $repertoire"
+    exit $UNKNOWN
 fi
 
 # ── Comptage des fichiers ──────────────────────────────────────────────────
