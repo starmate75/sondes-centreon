@@ -12,8 +12,8 @@
 #                   (localRetainUntilTimestamp) est dépassée de plus de -g
 #                   heures : le nettoyage ne se fait plus → WARNING ;
 #                 - optionnel (-n) : plus de N snapshots sur une même VM.
-#               Complète check_scale_snapshots.sh, qui ne regarde que la
-#               fraîcheur du dernier snapshot. Les snapshots en cours de
+#               Complète check_scale_snapshots.sh, qui signale tout snapshot
+#               de plus de 6 jours. Les snapshots en cours de
 #               suppression (DELETING) et ceux des VMs cibles de réplication
 #               (rétention pilotée par le cluster source) sont ignorés.
 # Date        : 2026-10-07
