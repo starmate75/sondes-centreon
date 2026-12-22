@@ -48,6 +48,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_centreon` — Centreon | 18 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, pollers, prédictif. |
 | `check_cloud` — Multi-cloud | 8 | Une même sonde chez AWS, Azure et GCP : coûts et budget, quotas, buckets publics, ressources orphelines. |
 | `check_conteneur` — Registres et versions | 14 | Registres d'images et retard des conteneurs sur leur version amont, tous moteurs. |
+| `check_devops` — DevOps | 38 | Les autres outils de l'usine logicielle. |
 | `check_domotique` — Domotique | 8 | Philips Hue et Google Home. |
 | `check_environnement` — Environnement et open data | 30 | Météo-France, Vigicrues, Géorisques, qualité de l'air : l'open data public mis sous surveillance. |
 | `check_fichier` — Fichiers | 8 | Âge, présence, nombre, taille, dépôts git. |
@@ -59,6 +60,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_mediatheque` — Médiathèque | 3 | La chaîne *arr, Prowlarr et Android TV, supervisées de bout en bout. |
 | `check_messagerie` — Messagerie | 8 | SMTP/IMAP, file Postfix, SPF/DKIM/DMARC, listes noires, bout en bout. |
 | `check_nas` — NAS Synology | 10 | Cluster, conteneurs, tâches planifiées, exposition et tentatives de connexion. |
+| `check_observabilite` — Observabilité | 29 | Les autres outils de supervision et de journalisation. |
 | `check_paquets` — Paquets et mises à jour | 10 | APT, DNF, dépôts, phasage, versions attendues. |
 | `check_processus` — Processus et services | 9 | Processus, services systemd, cron, zombies. |
 | `check_reseau` — Réseau | 32 | Routage BGP/OSPF, VPN, DNS, NTP, Wi-Fi, qualité de liaison. |
