@@ -5,21 +5,21 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_scale_snapshots.sh
 # Description : Vérifie l'ancienneté des snapshots des VMs Scale Computing
-# Date        : 2026-06-10
-# Version     : 3.4
-# Usage       : ./check_scale_snapshots.sh -H <ip_cluster> [-c <critical_days>] [-t <timeout>]
+# Date        : 2026-12-22
+# Version     : 3.5
+# Usage       : ./check_scale_snapshots.sh <ip_cluster> [-c <critical_days>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
 #   Vérification de l'ancienneté des snapshots :
-#   ./check_scale_snapshots.sh -H 10.172.120.69
+#   ./check_scale_snapshots.sh 10.172.120.69
 #
 #   Avec seuil d'ancienneté personnalisé :
-#   ./check_scale_snapshots.sh -H 10.172.120.69 -c 14 -t 15
+#   ./check_scale_snapshots.sh 10.172.120.69 -c 14 -t 15
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_scale_snapshots.sh -H $HOSTADDRESS$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_scale_snapshots.sh $HOSTADDRESS$
 # =============================================================================
 readonly CREDS_FILE="/etc/centreon/scale_credentials.conf"
 readonly STATE_OK=0
@@ -28,16 +28,16 @@ readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
 # ── Fonctions ──────────────────────────────────────────────────────────────
 afficher_aide() {
-    echo "Usage : $(basename "$0") -H <ip_cluster> [-c <critical_days>] [-t <timeout>]"
+    echo "Usage : $(basename "$0") <ip_cluster> [-c <critical_days>] [-t <timeout>]"
     echo ""
-    echo " -H Adresse IP du cluster Scale Computing (obligatoire)"
+    echo " <ip_cluster> Adresse IP du cluster Scale Computing (obligatoire, premier argument)"
     echo " -c Seuil CRITICAL : âge maximum des snapshots en jours (défaut: 6)"
     echo " -t Timeout des appels API REST en secondes (défaut: 10)"
     echo " -h Afficher cette aide"
     echo ""
     echo "Exemples :"
-    echo " $(basename "$0") -H 10.172.120.69"
-    echo " $(basename "$0") -H 10.172.120.69 -c 14 -t 15"
+    echo " $(basename "$0") 10.172.120.69"
+    echo " $(basename "$0") 10.172.120.69 -c 14 -t 15"
     echo ""
     echo "Prérequis : $CREDS_FILE contenant UTILISATEUR_SCALE et MOT_DE_PASSE_SCALE"
     echo ""
@@ -84,17 +84,22 @@ ip_cluster=""
 critical_days=6          # ← Modifié
 timeout_api=10
 # ── Parsing des arguments ──────────────────────────────────────────────────
-while getopts "H:c:t:h" opt; do
+if [[ -n "${1:-}" && "$1" != -* ]]; then
+    ip_cluster=$1
+    shift
+fi
+while getopts ":c:t:h" opt; do
     case $opt in
-        H) ip_cluster="$OPTARG" ;;
         c) critical_days="$OPTARG" ;;
         t) timeout_api="$OPTARG" ;;
         h) afficher_aide ;;
-        *) echo "UNKNOWN - Option invalide : -${OPTARG}"; exit $STATE_UNKNOWN ;;
+        *) echo "UNKNOWN - Option invalide ou incomplète : -${OPTARG} (l'adresse IP est le premier argument, sans option)"; exit $STATE_UNKNOWN ;;
     esac
 done
+shift $((OPTIND - 1))
 # ── Vérification des arguments obligatoires ────────────────────────────────
-[[ -z "${ip_cluster:-}" ]] && { echo "UNKNOWN - Adresse IP du cluster manquante (-H)"; exit $STATE_UNKNOWN; }
+[[ -z "${ip_cluster:-}" ]] && { echo "UNKNOWN - Adresse IP du cluster manquante (premier argument)"; exit $STATE_UNKNOWN; }
+[[ $# -gt 0 ]] && { echo "UNKNOWN - Argument inattendu : $1"; exit $STATE_UNKNOWN; }
 # ── Lecture des credentials depuis le fichier de configuration ────────────
 if [[ ! -f "$CREDS_FILE" ]]; then
     echo "UNKNOWN - Fichier credentials Scale introuvable : $CREDS_FILE"
@@ -127,6 +132,8 @@ fi
 # Seuls les snapshots à l'état CREATED comptent : CREATING n'est pas terminé,
 # DELETING est en cours de suppression. Une VM sans snapshot CREATED est
 # traitée comme une VM sans snapshot (OK, cf. aide).
+# Un snapshot garde le nom que portait la VM à sa création : le nom affiché
+# est celui du snapshot le plus récent, donc le nom actuel après un renommage.
 # Une ligne par VM : nom<US>timestamp du dernier snapshot CREATED.
 current_ts=$(date +%s)
 status_crit=0
@@ -148,7 +155,8 @@ while IFS=$'\x1f' read -r vm last_ts; do
 done < <(echo "$json" | jq -r '
     [ .[] | select(.state == "CREATED") ]
     | group_by(.domainUUID // .domain.uuid)[]
-    | [ (.[0].domain.name // .[0].domainUUID // "VM inconnue"),
+    | sort_by(.timestamp // 0)
+    | [ (.[-1].domain.name // .[-1].domainUUID // "VM inconnue"),
         ([ .[].timestamp // 0 ] | max // 0 | tostring) ]
     | join("\u001f")
 ' 2>/dev/null)
