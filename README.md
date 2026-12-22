@@ -66,7 +66,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_observabilite` — Observabilité | 33 | Les autres outils de supervision et de journalisation. |
 | `check_paquets` — Paquets et mises à jour | 20 | APT, DNF, Flatpak, Snap, dépôts et signatures, paquets cassés ou modifiés, noyaux. |
 | `check_processus` — Processus et services | 13 | Processus, services systemd, cron, zombies. |
-| `check_reseau` — Réseau | 34 | Routage BGP/OSPF, VPN, DNS, NTP, Wi-Fi, qualité de liaison. |
+| `check_reseau` — Liaisons et interfaces | 59 | Agrégats, VLAN, MTU, optiques, débit, qualité de liaison et pile TCP d'un serveur Linux. |
 | `check_saas` — Twilio, Telegram et Tailscale | 37 | SMS, robots et réseau privé : solde, livraison des messages, clés expirées. |
 | `check_sauvegarde` — Sauvegardes | 39 | Fraîcheur, taille, rétention, chiffrement, copies, et la seule preuve qui compte : la restauration. |
 | `check_scale` — Scale Computing HC3 | 40 | Une gamme complète écrite sur l'API d'un hyperviseur hyperconvergé. |
