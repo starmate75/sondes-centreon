@@ -47,7 +47,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_bdd` — Bases de données | 52 | PostgreSQL, MariaDB, Oracle, SQL Server, MongoDB, Redis, Elasticsearch, et leurs réplications. |
 | `check_centreon` — Centreon | 18 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, pollers, prédictif. |
 | `check_cloud` — Multi-cloud | 8 | Une même sonde chez AWS, Azure et GCP : coûts et budget, quotas, buckets publics, ressources orphelines. |
-| `check_conteneur` — Conteneurs | 14 | Docker, Podman, registres, images et versions amont. |
+| `check_conteneur` — Registres et versions | 14 | Registres d'images et retard des conteneurs sur leur version amont, tous moteurs. |
 | `check_domotique` — Domotique | 8 | Philips Hue et Google Home. |
 | `check_environnement` — Environnement et open data | 30 | Météo-France, Vigicrues, Géorisques, qualité de l'air : l'open data public mis sous surveillance. |
 | `check_fichier` — Fichiers | 8 | Âge, présence, nombre, taille, dépôts git. |
@@ -69,7 +69,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_systeme` — Système | 20 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, horloge. |
 | `check_telephonie` — Téléphonie | 2 | Asterisk et SIP. |
 | `check_transport` — Transports | 7 | Trains, bus GTFS temps réel, routes nationales, prix des carburants. |
-| `check_virtualisation` — Virtualisation | 10 | VMware, Proxmox, KVM, oVirt, Nutanix, OpenStack. |
+| `check_virtualisation` — Virtualisation | 10 | Les autres hyperviseurs. |
 | `check_web` — Web | 13 | Apache, Nginx, PHP-FPM, certificats, domaines, URL. |
 
 ## Utilisation
