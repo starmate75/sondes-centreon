@@ -25,7 +25,8 @@
 # =============================================================================
 # CONFIGURATION :
 #
-#   Accès en lecture via une clé SSH VERROUILLÉE sur le collecteur.
+#   Accès en lecture via une clé SSH VERROUILLÉE sur
+#   collecteur_supervision.sh, dont la fiche détaille la mise en place.
 #   Sur le NAS, dans ~/.ssh/authorized_keys :
 #
 #   command="/volume1/docker/_scripts/collecteur_supervision.sh",

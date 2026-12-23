@@ -54,7 +54,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_collaboration` — check_collaboration | 10 |  |
 | `check_conteneur` — Registres et versions | 39 | Registres d'images et retard des conteneurs sur leur version amont, tous moteurs. |
 | `check_devops` — DevOps | 39 | Les autres outils de l'usine logicielle. |
-| `check_domotique` — Philips Hue | 8 | Pont, ampoules, piles, capteurs et automatisations. |
+| `check_domotique` — Philips Hue | 9 | Pont, ampoules, piles, capteurs et automatisations. |
 | `check_ecrans` — Écrans et enceintes | 2 | Kodi, Android TV, Google Home et Sonos. |
 | `check_energie` — Énergie | 3 | Tempo, prix de gros de l'électricité et intensité carbone du réseau français. |
 | `check_energie_maison` — Énergie de la maison | 3 | Compteur Linky, panneaux solaires et borne de recharge. |
@@ -69,11 +69,11 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_mediatheque` — Médiathèque | 7 | Jellyfin, Plex, Sonarr, Radarr, Prowlarr, Bazarr et Seerr, supervisés de bout en bout. |
 | `check_messagerie` — Messagerie | 19 | SMTP et IMAP de bout en bout, SPF/DKIM/DMARC, listes noires, Rspamd, Zimbra. |
 | `check_modules_connectes` — Zigbee et modules | 4 | Zigbee2MQTT, Shelly, Tasmota et ESPHome : signal, température et micrologiciels. |
-| `check_nas` — NAS Synology | 12 | Cluster, conteneurs, tâches planifiées, exposition et tentatives de connexion. |
+| `check_nas` — NAS Synology | 13 | Cluster, conteneurs, tâches planifiées, exposition et tentatives de connexion. |
 | `check_observabilite` — Observabilité | 33 | Les autres outils de supervision et de journalisation. |
 | `check_paquets` — Paquets et mises à jour | 21 | APT, DNF, Flatpak, Snap, dépôts et signatures, paquets cassés ou modifiés, noyaux. |
 | `check_processus` — Processus et services | 13 | Processus, services systemd, cron, zombies. |
-| `check_reseau` — Liaisons et interfaces | 81 | Agrégats, VLAN, MTU, optiques, débit, qualité de liaison et pile TCP d'un serveur Linux. |
+| `check_reseau` — Liaisons et interfaces | 82 | Agrégats, VLAN, MTU, optiques, débit, qualité de liaison et pile TCP d'un serveur Linux. |
 | `check_saas` — Twilio, Telegram et Tailscale | 37 | SMS, robots et réseau privé : solde, livraison des messages, clés expirées. |
 | `check_sauvegarde` — Sauvegardes | 41 | Fraîcheur, taille, rétention, chiffrement, copies, et la seule preuve qui compte : la restauration. |
 | `check_scale` — Scale Computing HC3 | 40 | Une gamme complète écrite sur l'API d'un hyperviseur hyperconvergé. |
