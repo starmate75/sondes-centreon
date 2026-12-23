@@ -5,8 +5,8 @@
 # USAGE       : check_sendgrid_quota.sh [-k <api_key>] [-w <warn>] [-c <crit>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.0
-# DATE        : 2026-05-18
+# VERSION     : 1.1
+# DATE        : 2026-12-23
 # =============================================================================
 # EXIT CODES  : 0=OK, 1=WARNING, 2=CRITICAL, 3=UNKNOWN
 # =============================================================================
@@ -23,22 +23,19 @@
 #     sudo chmod 640 /etc/centreon/sendgrid_credentials.conf
 #     sudo chown root:centreon-engine /etc/centreon/sendgrid_credentials.conf
 #
-#   La clé API peut aussi être passée en option : -k
+#   La clé API peut aussi être passée en option : -k (visible alors dans la
+#   liste des processus ; le fichier, lui, ne la montre pas)
 #   Les options de ligne de commande ont priorité sur le fichier.
 #
 # PRÉREQUIS   : curl, jq
 # =============================================================================
 # EXEMPLES    :
-#   check_sendgrid_quota.sh -k "SG.xxxxx" -w 1000 -c 100
 #   check_sendgrid_quota.sh -w 500 -c 50
 #   check_sendgrid_quota.sh -t 20
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
-#   Vérification avec clé API en ligne de commande :
-#   ./check_sendgrid_quota.sh -k "SG.xxxxx" -w 1000 -c 100
-#
-#   Avec credentials via fichier :
+#   Clé lue dans le fichier d'identifiants :
 #   ./check_sendgrid_quota.sh -w 500 -c 50
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
@@ -123,7 +120,7 @@ fi
 # --- Chargement de la clé API depuis le fichier si non fournie en option ---
 if [[ -z "${api_key}" ]]; then
     if [[ -f "${CREDENTIALS_FILE}" ]]; then
-        api_key_fichier=$(grep '^SENDGRID_API_KEY=' "${CREDENTIALS_FILE}" | cut -d'"' -f2 | head -1)
+        api_key_fichier=$(grep -E '^(SENDGRID_API_KEY|TOKEN_SENDGRID)=' "${CREDENTIALS_FILE}" | cut -d'"' -f2 | head -1)
         api_key="${api_key_fichier}"
     fi
 fi
@@ -135,7 +132,7 @@ fi
 
 # --- Appel de l'API SendGrid ---
 reponse_api=$(timeout "${TIMEOUT}" curl -s \
-    -H "Authorization: Bearer ${api_key}" \
+    --config <(printf 'header = "Authorization: Bearer %s"\n' "${api_key}") \
     -H "Content-Type: application/json" \
     --connect-timeout "${TIMEOUT}" \
     "${SENDGRID_API_URL}" 2>/dev/null)
