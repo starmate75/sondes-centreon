@@ -83,10 +83,6 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 
 Les sondes qui ont besoin d'identifiants les lisent dans un fichier de configuration à créer sur la machine qui les exécute ; le chemin et le modèle à remplir sont donnés dans leur en-tête et sur leur fiche.
 
-## Note
-
-Le code publié ici est une copie anonymisée de la bibliothèque de production : adresses, noms d'hôtes et comptes ont été remplacés par des valeurs d'exemple.
-
 ## Auteur
 
 **Romain Joire** — [www.romain.joire.fr](https://www.romain.joire.fr/) · [LinkedIn](https://www.linkedin.com/in/romain-joire/) · [www.supervision.joire.fr](https://www.supervision.joire.fr/)
