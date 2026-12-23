@@ -11,8 +11,8 @@
 #               WARNING et CRITICAL — les niveaux INFO/NOTICE (ex.
 #               alerts.unconfigured, présent partout) sont ignorés par défaut.
 #               Repose sur le champ "value" (chaîne "true" = déclenchée).
-# Date        : 2026-12-22
-# Version     : 1.4
+# Date        : 2026-12-23
+# Version     : 1.5
 # Usage       : ./check_scale_fleet_conditions.sh [-U <url>] [-e <regex>] [-n] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -50,6 +50,12 @@ readonly STATE_OK=0
 readonly STATE_WARNING=1
 readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") [-U <url>] [-e <regex>] [-n] [-t <timeout>]"
@@ -132,7 +138,7 @@ total=-1
 
 while (( total < 0 )) || (( offset < total )); do
     reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
-        -H "api-key: ${CLE_API_FLEET}" \
+        --config <(option_curl header "api-key: ${CLE_API_FLEET}") \
         "${base_url}/api/v2/conditions?limit=${limit}&offset=${offset}" 2>/dev/null)
     curl_exit=$?
 

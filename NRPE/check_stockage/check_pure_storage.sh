@@ -7,8 +7,8 @@
 # Description : Supervise une baie Pure Storage FlashArray via son API REST :
 #               occupation et taux de réduction, composants matériels en défaut
 #               et réplications en retard
-# Date        : 2026-12-22
-# Version     : 1.1
+# Date        : 2026-12-23
+# Version     : 1.2
 # Usage       : ./check_pure_storage.sh -H <baie> -T <jeton_api>
 #               -m <capacite|materiel|replication> [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -29,6 +29,12 @@ seuil_critical=""
 libelle=""
 ignorer_certificat=0
 delai=30
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     cat <<AIDE
@@ -74,7 +80,7 @@ arguments=(-s -S --max-time "$delai")
 
 # L'API v2 échange le jeton d'API contre un jeton de session à durée limitée
 jeton_session=$(curl "${arguments[@]}" -D - -o /dev/null -X POST \
-    "https://${hote}/api/${VERSION_API}/login" -H "api-token: ${jeton_api}" 2>/dev/null \
+    "https://${hote}/api/${VERSION_API}/login" --config <(option_curl header "api-token: ${jeton_api}") 2>/dev/null \
     | grep -i '^x-auth-token:' | sed 's/^[^:]*:[[:space:]]*//' | tr -d '\r')
 
 if [[ -z "$jeton_session" ]]; then
@@ -84,7 +90,7 @@ fi
 
 interroger() {
     curl "${arguments[@]}" "https://${hote}/api/${VERSION_API}$1" \
-        -H "x-auth-token: ${jeton_session}" 2>/dev/null
+        --config <(option_curl header "x-auth-token: ${jeton_session}") 2>/dev/null
 }
 
 verifier() {

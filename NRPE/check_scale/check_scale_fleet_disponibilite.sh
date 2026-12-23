@@ -11,8 +11,8 @@
 #               WARNING). Signal de disponibilité pur, sans recouvrement avec
 #               les conditions/alertes (check_scale_fleet_conditions.sh) ni la
 #               capacité (check_scale_fleet_capacite.sh).
-# Date        : 2026-12-22
-# Version     : 1.4
+# Date        : 2026-12-23
+# Version     : 1.5
 # Usage       : ./check_scale_fleet_disponibilite.sh [-U <url>] [-A <min>] [-T <tag>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -43,6 +43,12 @@ readonly STATE_OK=0
 readonly STATE_WARNING=1
 readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") [-U <url>] [-A <min>] [-T <tag>] [-t <timeout>]"
@@ -119,7 +125,7 @@ total=-1
 
 while (( total < 0 )) || (( offset < total )); do
     reponse=$(curl -s --max-time "$timeout_api" --connect-timeout 5 \
-        -H "api-key: ${CLE_API_FLEET}" \
+        --config <(option_curl header "api-key: ${CLE_API_FLEET}") \
         "${base_url}/api/v2/clusters?limit=${limit}&offset=${offset}" 2>/dev/null)
     curl_exit=$?
     if [[ $curl_exit -ne 0 || -z "$reponse" ]]; then

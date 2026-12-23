@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_scale_cpu.sh
 # Description : Supervise l'utilisation CPU moyenne des nœuds Scale Computing
-# Date        : 2026-12-22
-# Version     : 3.3
+# Date        : 2026-12-23
+# Version     : 3.4
 # Usage       : ./check_scale_cpu.sh -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -51,6 +51,12 @@ readonly STATE_UNKNOWN=3
 export LC_ALL=C
 
 # ── Fonctions ──────────────────────────────────────────────────────────────
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]"
@@ -141,7 +147,7 @@ fi
 
 # ── Appel API REST Scale ───────────────────────────────────────────────────
 json=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     "https://${ip_cluster}/rest/v1/Node" 2>/dev/null)
 curl_exit=$?
 

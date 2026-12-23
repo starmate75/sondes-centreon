@@ -7,8 +7,8 @@
 # Description : Supervise une infrastructure oVirt ou RHV via son API REST :
 #               état des hôtes et des domaines de stockage, VM non réactives et
 #               santé du moteur
-# Date        : 2026-12-22
-# Version     : 1.1
+# Date        : 2026-12-23
+# Version     : 1.2
 # Usage       : ./check_ovirt.sh -H <moteur> -u <utilisateur@profil> -p <motdepasse>
 #               -m <hotes|stockage|vm|moteur> [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -29,6 +29,12 @@ seuil_critical=""
 libelle=""
 ignorer_certificat=0
 delai=30
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     cat <<AIDE
@@ -73,12 +79,12 @@ done
 command -v jq >/dev/null 2>&1 || { echo "UNKNOWN - jq est requis"; exit $UNKNOWN; }
 [[ -z "$libelle" ]] && libelle="oVirt"
 
-arguments=(-s -S --max-time "$delai" -u "${utilisateur}:${motdepasse}"
+arguments=(-s -S --max-time "$delai"
            -H "Accept: application/json" -H "Version: 4")
 [[ $ignorer_certificat -eq 1 ]] && arguments+=(-k)
 
 interroger() {
-    curl "${arguments[@]}" "https://${hote}/ovirt-engine/api$1" 2>/dev/null
+    curl "${arguments[@]}" --config <(option_curl user "${utilisateur}:${motdepasse}") "https://${hote}/ovirt-engine/api$1" 2>/dev/null
 }
 
 verifier() {

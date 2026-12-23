@@ -8,8 +8,8 @@
 #               conteneur, par comparaison de digests avec le registre amont
 #               ou, pour une image construite localement, par comparaison du
 #               commit de build avec la branche amont du dépôt GitHub
-# Date        : 2026-12-22
-# Version     : 1.3
+# Date        : 2026-12-23
+# Version     : 1.4
 # Usage       : ./check_maj_conteneur.sh -n <conteneur> [-m auto|registre|git]
 #               [-d <owner/repo>] [-b <branche>] [-r <clone>] [-w <n>] [-c <n>]
 #               [-s warning|critical] [-T <fichier_token>] [-t <timeout>]
@@ -84,6 +84,12 @@ seuil_warning=1
 seuil_critical=""
 severite="warning"
 timeout=15
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -n <conteneur> [options]"
@@ -177,7 +183,7 @@ digest_amont() {
         [[ -z "$jeton" ]] && return 1
 
         entetes=$(curl -sI --max-time "$timeout" -H "Accept: $accept" \
-            -H "Authorization: Bearer $jeton" \
+            --config <(option_curl header "Authorization: Bearer $jeton") \
             "https://${registre}/v2/${depot_image}/manifests/${tag}" 2>/dev/null) || return 1
     fi
 
@@ -190,7 +196,7 @@ appel_github() {
     local chemin="$1" jeton=""
     [[ -n "$fichier_token" && -r "$fichier_token" ]] && jeton=$(head -1 "$fichier_token" | tr -d '\r\n')
     if [[ -n "$jeton" ]]; then
-        curl -s --max-time "$timeout" -H "Authorization: Bearer $jeton" \
+        curl -s --max-time "$timeout" --config <(option_curl header "Authorization: Bearer $jeton") \
             -H "Accept: application/vnd.github+json" "https://api.github.com/${chemin}" 2>/dev/null
     else
         curl -s --max-time "$timeout" -H "Accept: application/vnd.github+json" \

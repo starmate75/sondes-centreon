@@ -7,8 +7,8 @@
 # Description : Supervise Veeam Backup & Replication par son API REST v1 :
 #               résultat des jobs, âge de la dernière sauvegarde réussie et
 #               espace restant sur les dépôts
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-23
+# Version     : 1.1
 # Usage       : ./check_veeam_api.sh -H <hote> -u <utilisateur> -p <motdepasse>
 #               -m <jobs|sessions|depots> [-P <port>] [-w <warn>] [-c <crit>]
 #               [-f <regex_filtre>] [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -32,6 +32,12 @@ filtre=""
 libelle=""
 ignorer_certificat=0
 delai=30
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     cat <<AIDE
@@ -87,7 +93,7 @@ jeton=$(curl "${arguments[@]}" -X POST "${racine}/api/oauth2/token" \
     -H "Content-Type: application/x-www-form-urlencoded" \
     --data-urlencode "grant_type=password" \
     --data-urlencode "username=${utilisateur}" \
-    --data-urlencode "password=${motdepasse}" 2>/dev/null | jq -r '.access_token // empty' 2>/dev/null)
+    --config <(option_curl data-urlencode "password=${motdepasse}") 2>/dev/null | jq -r '.access_token // empty' 2>/dev/null)
 
 if [[ -z "$jeton" ]]; then
     echo "CRITICAL - Veeam ${hote} : authentification refusée ou API injoignable"
@@ -98,7 +104,7 @@ fi
 interroger() {
     curl "${arguments[@]}" -X GET "${racine}$1" \
         -H "x-api-version: ${VERSION_API}" \
-        -H "Authorization: Bearer ${jeton}" \
+        --config <(option_curl header "Authorization: Bearer ${jeton}") \
         -H "Accept: application/json" 2>/dev/null
 }
 

@@ -10,8 +10,8 @@
 #               nœuds), car le champ "memUsagePercentage" renvoyé par l'API
 #               ne correspond PAS au pourcentage affiché dans l'interface
 #               web HC3.
-# Date        : 2026-12-22
-# Version     : 3.3
+# Date        : 2026-12-23
+# Version     : 3.4
 # Usage       : ./check_scale_ram.sh -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -44,6 +44,12 @@ readonly STATE_UNKNOWN=3
 # printf "%.2f" et bc exigent le point décimal : en locale française, printf
 # écrit une virgule, bc échoue et la sonde répond OK quel que soit le seuil.
 export LC_ALL=C
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]"
@@ -134,7 +140,7 @@ fi
 
 # ── Appel API REST Scale ───────────────────────────────────────────────────
 json=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     "https://${ip_cluster}/rest/v1/Node" 2>/dev/null)
 curl_exit=$?
 

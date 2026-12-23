@@ -14,22 +14,22 @@
 #               Couvre ce que check_hue_ampoules_globale.sh ne voit pas
 #               (capteurs, interrupteurs) ; le niveau de batterie est ajouté
 #               au message, une pile vide expliquant souvent la perte.
-# Date        : 2026-12-22
-# Version     : 1.2
-# Usage       : ./check_hue_connectivite.sh -H <bridge_ip> -T <token> [-x <app1,app2>] [-t <timeout>]
+# Date        : 2026-12-23
+# Version     : 1.3
+# Usage       : ./check_hue_connectivite.sh -H <bridge_ip> [-T <token>] [-x <app1,app2>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
 #   Vérification de tous les appareils :
-#   ./check_hue_connectivite.sh -H 10.172.120.225 -T <token>
+#   ./check_hue_connectivite.sh -H 10.172.120.225
 #
 #   En excluant un appareil rangé :
-#   ./check_hue_connectivite.sh -H 10.172.120.225 -T <token> -x "Hue go 1"
+#   ./check_hue_connectivite.sh -H 10.172.120.225 -x "Hue go 1"
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
-#   Hôte = bridge Hue, token API dans la macro d'hôte TOKEN.
+#   Hôte = bridge Hue, clé dans /etc/centreon/hue_credentials.conf (TOKEN_HUE).
 #   Commande Centreon :
-#   /usr/lib/centreon/plugins/check_hue_connectivite.sh -H $HOSTADDRESS$ -T $_HOSTTOKEN$
+#   /usr/lib/centreon/plugins/check_hue_connectivite.sh -H $HOSTADDRESS$
 #
 # =============================================================================
 
@@ -39,6 +39,12 @@ readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
 
 # ── Fonctions ──────────────────────────────────────────────────────────────
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 # Prend le verrou partagé par toutes les sondes Hue (même nom que
 # check_hue_temperature.sh) : le bridge Hue supporte mal les requêtes
@@ -72,7 +78,7 @@ liberer_verrou() {
 appeler_hue() {
     local ressource=$1 reponse code_curl erreur
     reponse=$(curl -sk --max-time "$timeout_api" --connect-timeout 5 \
-        -H "hue-application-key: ${token}" \
+        --config <(option_curl header "hue-application-key: ${token}") \
         "https://${hote}/clip/v2/resource/${ressource}" 2>/dev/null)
     code_curl=$?
     if [[ $code_curl -ne 0 || -z "$reponse" ]]; then
@@ -88,10 +94,10 @@ appeler_hue() {
 }
 
 afficher_aide() {
-    echo "Usage : $(basename "$0") -H <bridge_ip> -T <token> [-x <app1,app2>] [-t <timeout>]"
+    echo "Usage : $(basename "$0") -H <bridge_ip> [-T <token>] [-x <app1,app2>] [-t <timeout>]"
     echo ""
     echo "  -H  Adresse IP du bridge Hue (obligatoire)"
-    echo "  -T  Clé d'application (token) Hue (obligatoire)"
+    echo "  -T  Clé d'application (token) Hue (défaut : TOKEN_HUE de /etc/centreon/hue_credentials.conf)"
     echo "  -x  Appareils exclus, noms exacts séparés par des virgules (défaut: aucun)"
     echo "  -t  Timeout des appels API en secondes (défaut: 10)"
     echo "  -h  Afficher cette aide"
@@ -123,7 +129,13 @@ while getopts "H:T:x:t:h" opt; do
 done
 
 # ── Vérification des arguments obligatoires ────────────────────────────────
-[[ -z "${hote:-}" || -z "${token:-}" ]] && { echo "UNKNOWN - Options -H (bridge) et -T (token) obligatoires"; exit $STATE_UNKNOWN; }
+# Sans -T, la clé vient du fichier : elle n'apparaît pas dans la liste des processus
+if [[ -z "${token:-}" && -r /etc/centreon/hue_credentials.conf ]]; then
+    # shellcheck source=/dev/null
+    source /etc/centreon/hue_credentials.conf
+    token="${TOKEN_HUE:-}"
+fi
+[[ -z "${hote:-}" || -z "${token:-}" ]] && { echo "UNKNOWN - Adresse du bridge (-H) ou clé Hue manquante (-T, ou TOKEN_HUE dans /etc/centreon/hue_credentials.conf)"; exit $STATE_UNKNOWN; }
 if ! command -v jq &>/dev/null; then
     echo "UNKNOWN - la commande jq est requise mais absente sur ce poller"
     exit $STATE_UNKNOWN

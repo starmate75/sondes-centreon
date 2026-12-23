@@ -13,8 +13,8 @@
 #               CRITICAL si le retrait est motivé par une faille de sécurité.
 #               Les extensions absentes de wordpress.org (payantes, maison)
 #               sont ignorées.
-# Date        : 2026-12-22
-# Version     : 1.2
+# Date        : 2026-12-23
+# Version     : 1.3
 # Usage       : ./check_wordpress_maj.sh [-f <fichier_conf>] [-c <nb>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -39,6 +39,12 @@ readonly UNKNOWN=3
 # le lot d'écritures en cours, pas seulement ce service
 exec > >(LC_ALL=C sed 's/[\xF0-\xF4][\x80-\xBF][\x80-\xBF][\x80-\xBF]//g')
 readonly API_WPORG="https://api.wordpress.org"
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") [-f <fichier_conf>] [-c <nb>] [-t <timeout>]"
@@ -88,7 +94,7 @@ plus_recente() {
 # GET authentifié sur l'API REST du site ; sort en UNKNOWN sur erreur
 api_site() {
     local reponse code
-    reponse=$(curl -s --max-time "$timeout_http" -w '\n%{http_code}' -u "${WP_USER}:${WP_APP_PASS}" "${WP_URL%/}/wp-json/$1" 2>/dev/null)
+    reponse=$(curl -s --max-time "$timeout_http" -w '\n%{http_code}' --config <(option_curl user "${WP_USER}:${WP_APP_PASS}") "${WP_URL%/}/wp-json/$1" 2>/dev/null)
     code=$(tail -n1 <<< "$reponse")
     case "$code" in
         200) sed '$d' <<< "$reponse" ;;

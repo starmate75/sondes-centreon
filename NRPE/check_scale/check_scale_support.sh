@@ -16,8 +16,8 @@
 #               en WARNING (-w) ou ignorées (-i) ; aucune par défaut : une
 #               coupure électrique (condition.crash.filesFound et
 #               condition.crash.coreFound) reste CRITICAL, comme toute cause.
-# Date        : 2026-07-22
-# Version     : 1.10
+# Date        : 2026-12-23
+# Version     : 1.11
 # Usage       : ./check_scale_support.sh -H <ip_noeud> [-t <timeout>]
 #                   [-w <conditions>] [-i <conditions>]
 # =============================================================================
@@ -76,6 +76,12 @@ readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
 
 # ── Fonctions ──────────────────────────────────────────────────────────────
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -H <ip_noeud> [-t <timeout>] [-w <conditions>] [-i <conditions>]"
@@ -173,7 +179,7 @@ fi
 
 # ── Appel API REST Scale ───────────────────────────────────────────────────
 json=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     "https://${ip_noeud}/rest/v1/Condition" 2>/dev/null)
 curl_exit=$?
 

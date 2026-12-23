@@ -7,8 +7,8 @@
 # Description : Exécute une requête PromQL sur un serveur Prometheus et applique
 #               des seuils au résultat. Ouvre la supervision de tout ce qui
 #               expose des métriques par un exporter
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-23
+# Version     : 1.1
 # Usage       : ./check_prometheus_query.sh -u <url> -q <requete> [-w <warn>] [-c <crit>]
 #               [-a <auth>] [-n <nom_metrique>] [-l <libelle>] [-U <unite>]
 #               [-x <diviseur>] [-i] [-z] [-k] [-t <timeout>] [-h]
@@ -82,14 +82,21 @@ command -v jq >/dev/null 2>&1 || { echo "UNKNOWN - jq est requis"; exit $UNKNOWN
 arguments=(-s -S --max-time "$delai" --get --data-urlencode "query=${requete}")
 [[ $ignorer_certificat -eq 1 ]] && arguments+=(-k)
 
+# Options de curl portant un secret : lues par --config, absentes de la liste des processus
+options_secretes=""
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    options_secretes+="$1 = \"${valeur//\"/\\\"}\""$'\n'
+}
+
 case "$authentification" in
-    basic:*)  arguments+=(-u "${authentification#basic:}") ;;
-    bearer:*) arguments+=(-H "Authorization: Bearer ${authentification#bearer:}") ;;
+    basic:*)  option_curl user "${authentification#basic:}" ;;
+    bearer:*) option_curl header "Authorization: Bearer ${authentification#bearer:}" ;;
     "")       ;;
     *)        echo "UNKNOWN - Format d'authentification invalide (-a)"; exit $UNKNOWN ;;
 esac
 
-reponse=$(curl "${arguments[@]}" "${url%/}/api/v1/query" 2>/dev/null)
+reponse=$(curl "${arguments[@]}" --config <(printf '%s' "$options_secretes") "${url%/}/api/v1/query" 2>/dev/null)
 if [[ $? -ne 0 || -z "$reponse" ]]; then
     echo "CRITICAL - ${libelle} : Prometheus injoignable sur ${url}"
     exit $CRITICAL

@@ -12,8 +12,8 @@
 #               n'apparaît ni dans la commande Centreon ni dans ps.
 #               -r mesure un en-tête de réponse (quota restant d'une API,
 #               ex. x-ratelimit-remaining-day) au lieu du corps.
-# Date        : 2026-10-09
-# Version     : 1.4
+# Date        : 2026-12-23
+# Version     : 1.5
 # Usage       : ./check_api_rest.sh -u <url> [-j <chemin_jq>] [-w <warn>] [-c <crit>]
 #               [-e <valeur_attendue>] [-a <auth>] [-E <entete>] [-S <code_http>]
 #               [-F <fichier> -A <spec>] [-r <en-tête>] [-m <methode>] [-d <donnees>] [-n <nom_metrique>] [-l <libelle>]
@@ -117,9 +117,16 @@ arguments=(-s -S --compressed -w '%{http_code} %{time_total}' -X "$methode" --ma
 [[ $ignorer_certificat -eq 1 ]] && arguments+=(-k)
 [[ -n "$donnees" ]] && arguments+=(-d "$donnees" -H 'Content-Type: application/json')
 
+# Options de curl portant un secret : lues par --config, absentes de la liste des processus
+options_secretes=""
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    options_secretes+="$1 = \"${valeur//\"/\\\"}\""$'\n'
+}
+
 case "$authentification" in
-    basic:*)  arguments+=(-u "${authentification#basic:}") ;;
-    bearer:*) arguments+=(-H "Authorization: Bearer ${authentification#bearer:}") ;;
+    basic:*)  option_curl user "${authentification#basic:}" ;;
+    bearer:*) option_curl header "Authorization: Bearer ${authentification#bearer:}" ;;
     "")       ;;
     *)        echo "UNKNOWN - Format d'authentification invalide (-a)"; exit $UNKNOWN ;;
 esac
@@ -133,17 +140,17 @@ if [[ -n "$fichier_identifiants" ]]; then
     [[ -r "$fichier_identifiants" ]] || { echo "UNKNOWN - Fichier d'identifiants illisible : ${fichier_identifiants}"; exit $UNKNOWN; }
     IFS=':' read -r mode p1 p2 <<< "$usage_identifiants"
     case "$mode" in
-        entete) secret=$(lire_identifiant "$p2"); arguments+=(-H "${p1}: ${secret}") ;;
-        bearer) secret=$(lire_identifiant "$p1"); arguments+=(-H "Authorization: Bearer ${secret}") ;;
-        token)  secret=$(lire_identifiant "$p1"); arguments+=(-H "Authorization: Token ${secret}") ;;
-        basic)  secret=$(lire_identifiant "$p2"); arguments+=(-u "$(lire_identifiant "$p1"):${secret}") ;;
+        entete) secret=$(lire_identifiant "$p2"); option_curl header "${p1}: ${secret}" ;;
+        bearer) secret=$(lire_identifiant "$p1"); option_curl header "Authorization: Bearer ${secret}" ;;
+        token)  secret=$(lire_identifiant "$p1"); option_curl header "Authorization: Token ${secret}" ;;
+        basic)  secret=$(lire_identifiant "$p2"); option_curl user "$(lire_identifiant "$p1"):${secret}" ;;
         *)      echo "UNKNOWN - Usage des identifiants invalide (-A)"; exit $UNKNOWN ;;
     esac
     [[ -n "$secret" ]] || { echo "UNKNOWN - Variable absente ou vide dans ${fichier_identifiants} (-A ${usage_identifiants})"; exit $UNKNOWN; }
 fi
 
 for entete in "${entetes[@]}"; do
-    arguments+=(-H "$entete")
+    option_curl header "$entete"
 done
 
 corps=$(mktemp) || { echo "UNKNOWN - Fichier temporaire impossible"; exit $UNKNOWN; }
@@ -152,7 +159,7 @@ erreur_curl=$(mktemp) || { echo "UNKNOWN - Fichier temporaire impossible"; exit 
 trap 'rm -f "$corps" "$reponse_entetes" "$erreur_curl"' EXIT
 arguments+=(-D "$reponse_entetes")
 
-metadonnees=$(curl "${arguments[@]}" -o "$corps" "$url" 2>"$erreur_curl")
+metadonnees=$(curl "${arguments[@]}" --config <(printf '%s' "$options_secretes") -o "$corps" "$url" 2>"$erreur_curl")
 code_curl=$?
 if [[ $code_curl -ne 0 || -z "$metadonnees" ]]; then
     # Message de curl (-S) : distingue délai dépassé (28), DNS (6), refus (7), TLS (35, 60)…

@@ -7,8 +7,8 @@
 # Description : Supervise un pare-feu par son API REST, sans SNMP : sessions en
 #               cours, état du cluster de haute disponibilité, tunnels VPN et
 #               échéance des licences. Prend en charge Fortinet et OPNsense
-# Date        : 2026-12-22
-# Version     : 1.1
+# Date        : 2026-12-23
+# Version     : 1.2
 # Usage       : ./check_firewall_api.sh -H <pare-feu> -T <jeton> -F <fortinet|opnsense>
 #               -m <sessions|ha|vpn|licence> [-S <secret>] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -30,6 +30,12 @@ seuil_critical=""
 libelle="Pare-feu"
 ignorer_certificat=0
 delai=30
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     cat <<AIDE
@@ -80,9 +86,9 @@ arguments=(-s -S --max-time "$delai")
 
 interroger() {
     if [[ "$famille" == "opnsense" ]]; then
-        curl "${arguments[@]}" -u "${jeton}:${secret}" "https://${hote}$1" 2>/dev/null
+        curl "${arguments[@]}" --config <(option_curl user "${jeton}:${secret}") "https://${hote}$1" 2>/dev/null
     else
-        curl "${arguments[@]}" -H "Authorization: Bearer ${jeton}" "https://${hote}$1" 2>/dev/null
+        curl "${arguments[@]}" --config <(option_curl header "Authorization: Bearer ${jeton}") "https://${hote}$1" 2>/dev/null
     fi
 }
 

@@ -13,8 +13,8 @@
 #               quart d'heure × 4) : fortes pluies, orage.
 #               Une requête par quart d'heure (quota de l'API : 50 par
 #               minute) : -H 3 en fait 12, en 4 requêtes parallèles.
-# Date        : 2026-12-22
-# Version     : 1.2
+# Date        : 2026-12-23
+# Version     : 1.3
 # Usage       : ./check_pluie_imminente.sh [-l <lat,lon>] [-H <heures>] [-w <mm/h>] [-c <mm/h>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -46,6 +46,12 @@ readonly CHAMP="TOTAL_PRECIPITATION__GROUND_OR_WATER_SURFACE"
 readonly CREDENTIALS="/etc/centreon/meteofrance_credentials.conf"
 export LC_ALL=C
 
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
+
 afficher_aide() {
     echo "Usage : $(basename "$0") [-l <lat,lon>] [-H <heures>] [-w <mm/h>] [-c <mm/h>] [-t <timeout>]"
     echo ""
@@ -66,7 +72,7 @@ cumul_quart() {
     local reste=$(( ECHEANCE - $(date +%s) ))
     (( reste > timeout )) && reste=$timeout
     (( reste < 1 )) && return
-    curl -s --max-time "$reste" -H "apikey: ${cle}" \
+    curl -s --max-time "$reste" --config <(option_curl header "apikey: ${cle}") \
         "${API}/GetCoverage?service=WCS&version=2.0.1&coverageid=${CHAMP}___$(date -u -d "@${run}" +%Y-%m-%dT%H.%M.%SZ)_PT15M&subset=lat(${latitude})&subset=long(${longitude})&subset=time($(date -u -d "@${fin}" +%Y-%m-%dT%H:%M:%SZ))&format=image/tiff" 2>/dev/null \
         | sed -n '/<gml:tupleList>/,/<\/gml:tupleList>/p' | /usr/bin/grep -oE '^ *-?[0-9.]+(e-?[0-9]+)? *$' | tr -d ' '
 }
@@ -111,7 +117,7 @@ done
 premier=$(( (maintenant / 900 + 1) * 900 ))
 dernier=$(( (maintenant + horizon * 3600) / 900 * 900 ))
 (( dernier > run + 21600 )) && dernier=$(( run + 21600 ))
-export -f cumul_quart
+export -f cumul_quart option_curl
 export API CHAMP cle latitude longitude timeout ECHEANCE
 serie=$(for (( q = premier; q <= dernier; q += 900 )); do echo "$q"; done \
     | xargs -P 4 -I{} bash -c 'v=$(cumul_quart '"$run"' {}); echo "{} ${v:-NA}"' | sort -n)

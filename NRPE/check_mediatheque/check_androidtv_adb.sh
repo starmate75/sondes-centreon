@@ -13,8 +13,8 @@
 #               [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.8
-# DATE        : 2026-12-22
+# VERSION     : 1.9
+# DATE        : 2026-12-23
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -155,6 +155,12 @@ readonly ETAT_DIR="/var/lib/centreon/centplugins"
 readonly MIROIR_KODI="https://mirrors.kodi.tv/releases/android"
 readonly PLAY_STORE="https://play.google.com/store/apps/details"
 readonly CREDENTIALS_ARR="/etc/centreon/supervision_arr.conf"
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 usage() {
     echo "Usage: ${PROGNAME} -H <hote> -m <mode> [-P <port>] [-w <warning>] [-c <critical>]"
@@ -961,7 +967,7 @@ imports_arr() {
         filtre='group_by(.episodeId) | map(max_by(.date)) | .[] | [.date, .data.importedPath, ((.series.title // "série") + " S" + (.episode.seasonNumber | tostring) + "E" + (.episode.episodeNumber | tostring))] | @tsv'
     fi
     [[ -z "${cle}" ]] && return 1
-    reponse=$(curl -sS -m 20 -H "X-Api-Key: ${cle}" \
+    reponse=$(curl -sS -m 20 --config <(option_curl header "X-Api-Key: ${cle}") \
         "http://${cible}/api/v3/history/since?date=${depuis}&eventType=downloadFolderImported&includeMovie=true&includeSeries=true&includeEpisode=true" 2>/dev/null)
     jq -e 'type == "array"' <<< "${reponse}" &>/dev/null || return 1
     jq -r "${filtre}" <<< "${reponse}" 2>/dev/null \

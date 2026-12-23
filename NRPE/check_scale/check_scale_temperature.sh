@@ -11,8 +11,8 @@
 #               condition.slot.X.temperature*) — contrairement au champ
 #               "isOK", qui n'indique que la validité du polling interne et
 #               non l'état du défaut.
-# Date        : 2026-12-22
-# Version     : 2.4
+# Date        : 2026-12-23
+# Version     : 2.5
 # Usage       : ./check_scale_temperature.sh -H <ip_noeud> [-t <timeout>]
 # =============================================================================
 # NOTE IMPORTANTE : l'API /rest/v1/Condition renvoie l'état de TOUT le
@@ -67,6 +67,12 @@ readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
 
 # ── Fonctions ──────────────────────────────────────────────────────────────
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -H <ip_noeud> [-t <timeout>]"
@@ -159,7 +165,7 @@ fi
 # ── Appel API REST Scale ───────────────────────────────────────────────────
 # Un seul nœud suffit : l'API renvoie l'état de tout le cluster (voir NOTE en en-tête).
 json=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     "https://${ip_noeud}/rest/v1/Condition" 2>/dev/null)
 curl_exit=$?
 

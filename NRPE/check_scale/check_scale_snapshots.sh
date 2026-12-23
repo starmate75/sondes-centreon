@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_scale_snapshots.sh
 # Description : Signale les snapshots de VMs Scale Computing trop anciens, à supprimer
-# Date        : 2026-12-22
-# Version     : 3.6
+# Date        : 2026-12-23
+# Version     : 3.7
 # Usage       : ./check_scale_snapshots.sh <ip_cluster> [-c <critical_days>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -26,6 +26,12 @@ readonly STATE_OK=0
 readonly STATE_WARNING=1
 readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
+
 # ── Fonctions ──────────────────────────────────────────────────────────────
 afficher_aide() {
     echo "Usage : $(basename "$0") <ip_cluster> [-c <critical_days>] [-t <timeout>]"
@@ -112,7 +118,7 @@ if [[ -z "${UTILISATEUR_SCALE:-}" || -z "${MOT_DE_PASSE_SCALE:-}" ]]; then
 fi
 # ── Appel API REST Scale ───────────────────────────────────────────────────
 json=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     "https://${ip_cluster}/rest/v1/VirDomainSnapshot" 2>/dev/null)
 curl_exit=$?
 if [[ $curl_exit -ne 0 || -z "$json" ]]; then

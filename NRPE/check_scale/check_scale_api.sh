@@ -11,8 +11,8 @@
 #               en UNKNOWN quand l'API ne répond pas, sans le dire aussi
 #               clairement. Le ping est authentifié comme les autres appels,
 #               ce qui valide aussi les credentials.
-# Date        : 2026-10-07
-# Version     : 1.0
+# Date        : 2026-12-23
+# Version     : 1.1
 # Usage       : ./check_scale_api.sh -H <ip> [-w <s>] [-c <s>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -50,6 +50,12 @@ readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
 
 # ── Fonctions ──────────────────────────────────────────────────────────────
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 # Traduit un code de sortie curl en message explicite (voir table de
 # référence curl(1) - EXIT CODES). Ne couvre que les codes rencontrés en
@@ -134,7 +140,7 @@ fi
 # /ping renvoie un objet (et non un tableau) : appel direct, avec code HTTP
 # et durée totale en fin de sortie. LC_ALL=C : time_total au point décimal.
 reponse=$(LC_ALL=C curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     -w '\n%{http_code} %{time_total}' \
     "https://${ip_scale}/rest/v1/ping" 2>/dev/null)
 code_curl=$?

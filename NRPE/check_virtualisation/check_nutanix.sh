@@ -7,8 +7,8 @@
 # Description : Supervise un cluster Nutanix via l'API Prism v2 : alertes
 #               critiques actives, état des hôtes et des disques, occupation du
 #               pool de stockage et résilience du cluster
-# Date        : 2026-12-22
-# Version     : 1.1
+# Date        : 2026-12-23
+# Version     : 1.2
 # Usage       : ./check_nutanix.sh -H <prism> -u <utilisateur> -p <motdepasse>
 #               -m <alertes|hotes|stockage|resilience> [-P <port>] [-w <warn>]
 #               [-c <crit>] [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -30,6 +30,12 @@ seuil_critical=""
 libelle=""
 ignorer_certificat=0
 delai=30
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     cat <<AIDE
@@ -76,12 +82,12 @@ done
 command -v jq >/dev/null 2>&1 || { echo "UNKNOWN - jq est requis"; exit $UNKNOWN; }
 [[ -z "$libelle" ]] && libelle="Nutanix"
 
-arguments=(-s -S --max-time "$delai" -u "${utilisateur}:${motdepasse}" -H "Accept: application/json")
+arguments=(-s -S --max-time "$delai" -H "Accept: application/json")
 [[ $ignorer_certificat -eq 1 ]] && arguments+=(-k)
 
 # Interroge l'API Prism v2
 interroger() {
-    curl "${arguments[@]}" "https://${hote}:${port}/PrismGateway/services/rest/v2.0$1" 2>/dev/null
+    curl "${arguments[@]}" --config <(option_curl user "${utilisateur}:${motdepasse}") "https://${hote}:${port}/PrismGateway/services/rest/v2.0$1" 2>/dev/null
 }
 
 verifier() {

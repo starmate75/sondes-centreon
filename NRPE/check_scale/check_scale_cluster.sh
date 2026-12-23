@@ -7,8 +7,8 @@
 # Description : Vérifie l'état global du cluster Scale Computing via API REST
 #               (dernière tâche cluster non en erreur + nom et version HyperCore).
 #               Le décompte des nœuds relève de check_scale_nodes.sh.
-# Date        : 2026-07-23
-# Version     : 3.3
+# Date        : 2026-12-23
+# Version     : 3.4
 # Usage       : ./check_scale_cluster.sh -H <ip_cluster> [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -49,6 +49,12 @@ readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
 
 # ── Fonctions ──────────────────────────────────────────────────────────────
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -H <ip_cluster> [-t <timeout>]"
@@ -132,7 +138,7 @@ fi
 
 # ── Appel API REST Scale ───────────────────────────────────────────────────
 json=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     "https://${ip_cluster}/rest/v1/Cluster" 2>/dev/null)
 curl_exit=$?
 

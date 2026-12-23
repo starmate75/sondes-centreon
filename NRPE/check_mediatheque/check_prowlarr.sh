@@ -8,8 +8,8 @@
 #               [-R] [-i <minutes>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.3
-# DATE        : 2026-12-22
+# VERSION     : 1.4
+# DATE        : 2026-12-23
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -86,6 +86,12 @@ TIMEOUT=15
 RELANCE=1
 ANTI_REBOND=20
 
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
+
 usage() {
     echo "Usage: ${PROGNAME} -H <host> [-p <port>] [-k <api_key>]"
     echo "       [-w <warn_indexeurs_hs>] [-c <crit_indexeurs_hs>] [-t <timeout>] [-R] [-i <minutes>] [-h]"
@@ -148,7 +154,7 @@ else
 fi
 
 interroger() {
-    curl -sS -m "${TIMEOUT}" -H "X-Api-Key: ${API_KEY}" "${BASE_URL}/$1" 2>/dev/null
+    curl -sS -m "${TIMEOUT}" --config <(option_curl header "X-Api-Key: ${API_KEY}") "${BASE_URL}/$1" 2>/dev/null
 }
 
 # Vrai si aucune relance d'indexeurs n'a eu lieu depuis ANTI_REBOND minutes.
@@ -167,7 +173,7 @@ relance_autorisee() {
 # l'enregistrement indexerStatus, seul moyen de sortir de la quarantaine.
 tester_indexeurs() {
     curl -sS -m "$(( TIMEOUT * 2 ))" -X POST \
-        -H "X-Api-Key: ${API_KEY}" -H "Content-Type: application/json" \
+        --config <(option_curl header "X-Api-Key: ${API_KEY}") -H "Content-Type: application/json" \
         -d '{}' "${BASE_URL}/indexer/testall" &>/dev/null
     date +%s > "${ETAT_FICHIER}" 2>/dev/null
 }
@@ -177,7 +183,7 @@ tester_indexeurs() {
 rafraichir_sante() {
     local id etat
     id=$(curl -sS -m "${TIMEOUT}" -X POST \
-        -H "X-Api-Key: ${API_KEY}" -H "Content-Type: application/json" \
+        --config <(option_curl header "X-Api-Key: ${API_KEY}") -H "Content-Type: application/json" \
         -d '{"name":"CheckHealth"}' "${BASE_URL}/command" 2>/dev/null | jq -r '.id // empty' 2>/dev/null)
     [[ -z "${id}" ]] && return 1
     for _ in $(seq 1 15); do
@@ -216,7 +222,7 @@ collecter() {
 
 # Le code HTTP distingue un service injoignable d'une clé refusée : sans cette
 # distinction, une mauvaise clé ferait chercher une panne réseau inexistante.
-CODE_HTTP=$(curl -sS -m "${TIMEOUT}" -o /dev/null -H "X-Api-Key: ${API_KEY}" \
+CODE_HTTP=$(curl -sS -m "${TIMEOUT}" -o /dev/null --config <(option_curl header "X-Api-Key: ${API_KEY}") \
     -w '%{http_code}' "${BASE_URL}/health" 2>/dev/null)
 
 case "${CODE_HTTP}" in

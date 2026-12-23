@@ -9,8 +9,8 @@
 #               [-m <minutes>] [-w <warn_echecs>] [-c <crit_echecs>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.2
-# DATE        : 2026-12-22
+# VERSION     : 1.3
+# DATE        : 2026-12-23
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #
@@ -90,6 +90,12 @@ WARN=5
 CRIT=15
 TIMEOUT=20
 
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
+
 usage() {
     echo "Usage: ${PROGNAME} -H <host> [-p <port>] [-T <token>]"
     echo "       [-m <minutes>] [-M <minutes>] [-w <warn_echecs>] [-c <crit_echecs>] [-t <timeout>] [-h]"
@@ -159,7 +165,7 @@ fi
 # noierait donc les échecs de connexion dans le trafic courant. On interroge
 # chaque action séparément : le filtre "action" est, lui, bien pris en compte.
 recuperer_action() {
-    curl -sS -m "${TIMEOUT}" -H "Authorization: Bearer ${TOKEN}" \
+    curl -sS -m "${TIMEOUT}" --config <(option_curl header "Authorization: Bearer ${TOKEN}") \
         "${BASE_URL}/api/v3/events/events/?action=$1&page_size=100" 2>/dev/null
 }
 

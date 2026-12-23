@@ -17,8 +17,8 @@
 #               passage), puis restent en cache.
 #               Cache : /var/tmp/centreon_climat_<station>_* (normales
 #               permanentes, mesures récentes 6 h).
-# Date        : 2026-12-22
-# Version     : 1.2
+# Date        : 2026-12-23
+# Version     : 1.3
 # Usage       : ./check_climat_normales.sh [-s <station>] [-w <%>] [-c <%>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -53,6 +53,12 @@ readonly ANNEES_PAR_PASSAGE=15
 readonly DUREE_CACHE=21600
 export LC_ALL=C
 
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
+
 # Temps accordé au prochain appel : -t au plus, 50 s pour l'ensemble (Centreon coupe à 60 s)
 reste() {
     local r=$(( 50 - SECONDS ))
@@ -75,12 +81,12 @@ afficher_aide() {
 # Commande asynchrone DPClim : $1 fréquence, $2 début, $3 fin (ISO) → CSV sur la sortie
 commande() {
     local id code reponse i
-    id=$(curl -s --max-time "$(reste)" -H "apikey: ${cle}" "${API}/commande-station/$1?id-station=${station}&date-deb-periode=$2&date-fin-periode=$3" 2>/dev/null \
+    id=$(curl -s --max-time "$(reste)" --config <(option_curl header "apikey: ${cle}") "${API}/commande-station/$1?id-station=${station}&date-deb-periode=$2&date-fin-periode=$3" 2>/dev/null \
         | jq -r '.elaboreProduitAvecDemandeResponse.return // empty' 2>/dev/null)
     [[ -n "$id" ]] || return 1
     for i in 1 2 3 4 5; do
         (( SECONDS < 45 )) || return 1
-        reponse=$(curl -s --max-time "$(reste)" -w '\n%{http_code}' -H "apikey: ${cle}" "${API}/commande/fichier?id-cmde=${id}" 2>/dev/null)
+        reponse=$(curl -s --max-time "$(reste)" -w '\n%{http_code}' --config <(option_curl header "apikey: ${cle}") "${API}/commande/fichier?id-cmde=${id}" 2>/dev/null)
         code=${reponse##*$'\n'}
         [[ "$code" == 20[01] ]] && break
         sleep 3
@@ -120,7 +126,7 @@ cle=$(sed -n 's/^MF_CLE=//p' "$CREDENTIALS")
 
 base="/var/tmp/centreon_climat_${station}"
 if [[ ! -s "${base}_nom" ]]; then
-    curl -s --max-time "$(reste)" -H "apikey: ${cle}" "${API}/information-station?id-station=${station}" 2>/dev/null \
+    curl -s --max-time "$(reste)" --config <(option_curl header "apikey: ${cle}") "${API}/information-station?id-station=${station}" 2>/dev/null \
         | jq -r '.[0].nom // empty' 2>/dev/null > "${base}_nom"
 fi
 nom=$(LC_ALL=C.UTF-8 sed 's/.*/\L&/; s/\b\(.\)/\u\1/g' "${base}_nom" 2>/dev/null)

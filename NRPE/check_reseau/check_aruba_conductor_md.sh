@@ -2,7 +2,7 @@
 #
 # Nom         : check_aruba_conductor_md.sh
 # Description : État des contrôleurs gérés vus par un Aruba Mobility Conductor
-# Version     : 1.0
+# Version     : 1.1
 #
 # Supervision des contrôleurs gérés (managed devices) vus par un Aruba
 # Mobility Master / Mobility Conductor, via la table wlsxSysExtSwitchListTable
@@ -98,11 +98,17 @@ if ! command -v snmpwalk >/dev/null 2>&1; then
     exit $ETAT_UNKNOWN
 fi
 
+# Identifiants dans un snmp.conf privé : absents de la liste des processus
+dossier_snmp=$(mktemp -d) || { echo "UNKNOWN: mktemp impossible"; exit $ETAT_UNKNOWN; }
+trap 'rm -rf "$dossier_snmp"' EXIT
+export SNMPCONFPATH="$dossier_snmp"
+printf 'defAuthPassphrase "%s"\ndefPrivPassphrase "%s"\n' "$PASS_AUTH" "$PASS_PRIV" > "${dossier_snmp}/snmp.conf"
+
 # Interrogation SNMPv3 d'une colonne de la table (sortie numérique : "OID valeur")
 interroger() {
     timeout "$DELAI" snmpwalk -v3 -l authPriv \
-        -u "$UTILISATEUR" -a "$PROTO_AUTH" -A "$PASS_AUTH" \
-        -x "$PROTO_PRIV" -X "$PASS_PRIV" \
+        -u "$UTILISATEUR" -a "$PROTO_AUTH" \
+        -x "$PROTO_PRIV" \
         -On -Oq -Oe -t 5 -r 1 "$HOTE" "$1" 2>&1
 }
 

@@ -10,8 +10,8 @@
 #               listées dans VMS_EXCLUES. Remonte CRITICAL si une VM source
 #               n'a aucune réplication configurée (VirDomainReplication) ou
 #               si toutes ses réplications sont désactivées (enable = false).
-# Date        : 2026-07-23
-# Version     : 2.3
+# Date        : 2026-12-23
+# Version     : 2.4
 # Usage       : ./check_scale_replication_vms.sh -H <ip_cluster> [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -46,6 +46,12 @@ readonly STATE_UNKNOWN=3
 
 # Liste des VMs à exclure de la supervision (séparées par des espaces)
 readonly VMS_EXCLUES="uponscale"
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -H <ip_cluster> [-t <timeout>]"
@@ -131,7 +137,7 @@ fi
 
 # ── Appel API REST Scale ───────────────────────────────────────────────────
 json=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     "https://${ip_cluster}/rest/v1/VirDomain" 2>/dev/null)
 curl_exit=$?
 
@@ -144,7 +150,7 @@ verifier_reponse_api "$json" "${ip_cluster}" "VirDomain"
 
 # ── Appel API REST Scale : réplications (enable = active ou non) ──────────
 json_repl=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     "https://${ip_cluster}/rest/v1/VirDomainReplication" 2>/dev/null)
 curl_exit=$?
 

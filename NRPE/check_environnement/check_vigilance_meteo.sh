@@ -15,8 +15,8 @@
 #               Le bulletin de suivi, quand il existe, part dans la sortie
 #               longue. Couleurs : 1 vert, 2 jaune, 3 orange, 4 rouge.
 #               Cache : /var/tmp/centreon_vigilance_meteo.json (10 min).
-# Date        : 2026-12-22
-# Version     : 1.2
+# Date        : 2026-12-23
+# Version     : 1.3
 # Usage       : ./check_vigilance_meteo.sh [-d <département>] [-w <couleur>] [-c <couleur>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -48,6 +48,12 @@ readonly CREDENTIALS="/etc/centreon/meteofrance_credentials.conf"
 readonly CACHE="/var/tmp/centreon_vigilance_meteo.json"
 readonly DUREE_CACHE=600
 export LC_ALL=C
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") [-d <département>] [-w <couleur>] [-c <couleur>] [-t <timeout>]"
@@ -90,8 +96,8 @@ cle=$(sed -n 's/^MF_CLE=//p' "$CREDENTIALS")
 [[ -n "$cle" ]] || { echo "UNKNOWN - MF_CLE absente de ${CREDENTIALS}"; exit $UNKNOWN; }
 
 if [[ ! -s "$CACHE" || $(( $(date +%s) - $(stat -c %Y "$CACHE") )) -gt $DUREE_CACHE ]]; then
-    curl -s --max-time "$timeout" -H "apikey: ${cle}" "${API}/cartevigilance/encours" -o "${CACHE}.carte.$$" 2>/dev/null
-    curl -s --max-time "$timeout" -H "apikey: ${cle}" "${API}/textesvigilance/encours" -o "${CACHE}.textes.$$" 2>/dev/null
+    curl -s --max-time "$timeout" --config <(option_curl header "apikey: ${cle}") "${API}/cartevigilance/encours" -o "${CACHE}.carte.$$" 2>/dev/null
+    curl -s --max-time "$timeout" --config <(option_curl header "apikey: ${cle}") "${API}/textesvigilance/encours" -o "${CACHE}.textes.$$" 2>/dev/null
     jq -e . "${CACHE}.textes.$$" &>/dev/null || echo null > "${CACHE}.textes.$$"
     if jq -e '.product.periods' "${CACHE}.carte.$$" &>/dev/null; then
         jq -n --slurpfile c "${CACHE}.carte.$$" --slurpfile t "${CACHE}.textes.$$" '{carte: $c[0], textes: $t[0]}' > "${CACHE}.$$" && mv -f "${CACHE}.$$" "$CACHE"

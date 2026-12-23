@@ -9,8 +9,8 @@
 #               ou en % de la vitesse du lien, et alerte sur une interface
 #               activée mais sans lien. SNMP v2c ou v3. Équivalent NRPE :
 #               check_trafic_interface.sh
-# Date        : 2026-09-18
-# Version     : 1.0
+# Date        : 2026-12-23
+# Version     : 1.1
 # Usage       : ./check_trafic_mikrotik_snmp.sh -H <hote> [-i <regex_interface>]
 #               [-v 3 -u <utilisateur> -A <mdp_auth> -X <mdp_chiffrement>
 #               [-L <niveau>] [-a <SHA|MD5|...>] [-x <AES|DES|...>]]
@@ -120,11 +120,17 @@ if [[ -n "$vitesse_forcee" ]]; then
     vitesse_forcee_out="${vitesse_forcee##*:}"
 fi
 
+# Identifiants dans un snmp.conf privé : absents de la liste des processus
+dossier_snmp=$(mktemp -d) || { echo "UNKNOWN - mktemp impossible"; exit $UNKNOWN; }
+trap 'rm -rf "$dossier_snmp"' EXIT
+export SNMPCONFPATH="$dossier_snmp"
+
 # Paramètres d'authentification communs à toutes les requêtes
 case "$version" in
     2c|2|1)
         [[ "$version" == "2" ]] && version="2c"
-        snmp_args=(-v "$version" -c "$communaute")
+        snmp_args=(-v "$version")
+        printf 'defCommunity "%s"\n' "$communaute" > "${dossier_snmp}/snmp.conf"
         ;;
     3)
         [[ -z "$utilisateur" ]] && { echo "UNKNOWN - Utilisateur SNMPv3 manquant (-u)"; exit $UNKNOWN; }
@@ -133,10 +139,12 @@ case "$version" in
             authPriv)
                 [[ -z "$mdp_auth" || -z "$mdp_chiffrement" ]] \
                     && { echo "UNKNOWN - authPriv exige -A et -X"; exit $UNKNOWN; }
-                snmp_args+=(-a "$proto_auth" -A "$mdp_auth" -x "$proto_chiffrement" -X "$mdp_chiffrement") ;;
+                snmp_args+=(-a "$proto_auth" -x "$proto_chiffrement")
+                printf 'defAuthPassphrase "%s"\ndefPrivPassphrase "%s"\n' "$mdp_auth" "$mdp_chiffrement" > "${dossier_snmp}/snmp.conf" ;;
             authNoPriv)
                 [[ -z "$mdp_auth" ]] && { echo "UNKNOWN - authNoPriv exige -A"; exit $UNKNOWN; }
-                snmp_args+=(-a "$proto_auth" -A "$mdp_auth") ;;
+                snmp_args+=(-a "$proto_auth")
+                printf 'defAuthPassphrase "%s"\n' "$mdp_auth" > "${dossier_snmp}/snmp.conf" ;;
             noAuthNoPriv) ;;
             *) echo "UNKNOWN - Niveau de sécurité invalide (-L) : ${niveau}"; exit $UNKNOWN ;;
         esac

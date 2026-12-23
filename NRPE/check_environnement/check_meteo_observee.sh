@@ -13,8 +13,8 @@
 #               sur 3 h. Alerte sur la rafale maximale de l'heure (km/h) et
 #               sur le gel (température sous -g).
 #               Cache : /var/tmp/centreon_mf_stations.csv (noms, 30 jours).
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-23
+# Version     : 1.2
 # Usage       : ./check_meteo_observee.sh [-s <station>] [-w <km/h>] [-c <km/h>] [-g <°C>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -46,6 +46,12 @@ readonly CREDENTIALS="/etc/centreon/meteofrance_credentials.conf"
 readonly CACHE_STATIONS="/var/tmp/centreon_mf_stations.csv"
 export LC_ALL=C
 
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
+
 afficher_aide() {
     echo "Usage : $(basename "$0") [-s <station>] [-w <km/h>] [-c <km/h>] [-g <°C>] [-t <timeout>]"
     echo ""
@@ -67,7 +73,7 @@ direction() {
 
 # Appel de l'API d'observation (chemin et paramètres en argument)
 appel() {
-    curl -s --max-time "$timeout" -H "apikey: ${cle}" "${API}/$1" 2>/dev/null
+    curl -s --max-time "$timeout" --config <(option_curl header "apikey: ${cle}") "${API}/$1" 2>/dev/null
 }
 
 station=56185001

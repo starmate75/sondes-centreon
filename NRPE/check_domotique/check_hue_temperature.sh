@@ -5,9 +5,9 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_hue_temperature.sh
 # Description : Vérifie les températures des capteurs Hue (plage crit-min/warn-min/warn-max/crit-max)
-# Date        : 2026-12-22
-# Version     : 4.5
-# Usage       : ./check_hue_temperature.sh -H <bridge_ip> -T <api_token>
+# Date        : 2026-12-23
+# Version     : 4.6
+# Usage       : ./check_hue_temperature.sh -H <bridge_ip> [-T <api_token>]
 #               [-i <sensor_id>]
 #               [--crit-min <val>] [--warn-min <val>]
 #               [--warn-max <val>] [--crit-max <val>]
@@ -16,17 +16,17 @@
 # EXEMPLES D'UTILISATION :
 #
 #   Lister les capteurs disponibles :
-#   ./check_hue_temperature.sh -H 10.172.120.225 -T <api_token> -l
+#   ./check_hue_temperature.sh -H 10.172.120.225 -l
 #
 #   Vérification avec plage de température (18-26°C normal) :
-#   ./check_hue_temperature.sh -H 10.172.120.225 -T <api_token> --crit-min 14 --warn-min 17 --warn-max 27 --crit-max 30
+#   ./check_hue_temperature.sh -H 10.172.120.225 --crit-min 14 --warn-min 17 --warn-max 27 --crit-max 30
 #
 #   Vérification d'un capteur spécifique :
-#   ./check_hue_temperature.sh -H 10.172.120.225 -T <api_token> -i 3 --warn-min 18 --warn-max 26
+#   ./check_hue_temperature.sh -H 10.172.120.225 -i 3 --warn-min 18 --warn-max 26
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_hue_temperature.sh -H $_SERVICEHUEIP$$ -T $_SERVICEHUETOKEN$$ --crit-min $_SERVICECRITMIN$$ --warn-min $_SERVICEWARNMIN$$ --warn-max $_SERVICEWARNMAX$$ --crit-max $_SERVICECRITMAX$$
+#   $USER1$/check_hue_temperature.sh -H $_SERVICEHUEIP$$ --crit-min $_SERVICECRITMIN$$ --warn-min $_SERVICEWARNMIN$$ --warn-max $_SERVICEWARNMAX$$ --crit-max $_SERVICECRITMAX$$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -66,6 +66,12 @@ CRIT_MAX=""
 # ── Nettoyage des fichiers temporaires à la sortie ────────────────────────────
 TMP_MAC_MAP=""
 LOCK_FILE=""
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
+
 nettoyage() {
     [[ -n "${TMP_MAC_MAP:-}" && -f "$TMP_MAC_MAP" ]] && rm -f "$TMP_MAC_MAP"
     [[ -n "${LOCK_FILE:-}" ]] && rmdir "${LOCK_FILE}" 2>/dev/null || true
@@ -73,10 +79,10 @@ nettoyage() {
 trap nettoyage EXIT
 
 usage() {
-    echo "Usage : $0 -H <bridge_ip> -T <api_token> [-i <id>] [--crit-min <v>] [--warn-min <v>] [--warn-max <v>] [--crit-max <v>] [-l]"
+    echo "Usage : $0 -H <bridge_ip> [-T <api_token>] [-i <id>] [--crit-min <v>] [--warn-min <v>] [--warn-max <v>] [--crit-max <v>] [-l]"
     echo ""
     echo "  -H          Adresse IP du bridge Hue"
-    echo "  -T          Token API Hue"
+    echo "  -T          Token API Hue (défaut : TOKEN_HUE de /etc/centreon/hue_credentials.conf)"
     echo "  -i          ID numérique du capteur (voir -l)"
     echo "  --crit-min  Seuil CRITICAL bas  (ex: 16)"
     echo "  --warn-min  Seuil WARNING bas   (ex: 18)"
@@ -106,8 +112,14 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# Sans -T, la clé vient du fichier : elle n'apparaît pas dans la liste des processus
+if [[ -z "${API_TOKEN:-}" && -r /etc/centreon/hue_credentials.conf ]]; then
+    # shellcheck source=/dev/null
+    source /etc/centreon/hue_credentials.conf
+    API_TOKEN="${TOKEN_HUE:-}"
+fi
 if [[ -z "$BRIDGE_IP" || -z "$API_TOKEN" ]]; then
-    echo "UNKNOWN - Les paramètres -H (bridge IP) et -T (token API) sont obligatoires"
+    echo "UNKNOWN - Adresse du bridge (-H) ou clé Hue manquante (-T, ou TOKEN_HUE dans /etc/centreon/hue_credentials.conf)"
     usage
 fi
 
@@ -143,7 +155,7 @@ while ! mkdir "${LOCK_FILE}" 2>/dev/null; do
 done
 
 API_URL="http://${BRIDGE_IP}/api/${API_TOKEN}/sensors"
-RESPONSE=$(curl -s --max-time 10 "$API_URL" 2>/dev/null)
+RESPONSE=$(curl -s --max-time 10 --config <(option_curl url "$API_URL") 2>/dev/null)
 CURL_EXIT=$?
 # Appel au bridge terminé : le verrou est rendu avant le traitement local
 rmdir "${LOCK_FILE}" 2>/dev/null

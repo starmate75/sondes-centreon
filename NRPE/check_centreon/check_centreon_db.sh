@@ -5,8 +5,8 @@
 # USAGE       : check_centreon_db.sh [-w <warn_gb>] [-c <crit_gb>] [-t <timeout>] [-h]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.1
-# DATE        : 2026-12-22
+# VERSION     : 1.2
+# DATE        : 2026-12-23
 # =============================================================================
 # CONFIGURATION : Créer le fichier de credentials MariaDB avant utilisation
 #
@@ -111,8 +111,8 @@ fi
 
 # Fonction pour exécuter une requête SQL
 sql_query() {
-    timeout "${TIMEOUT}" mysql -h "${DB_HOST}" -P "${DB_PORT}" \
-        -u "${DB_USER}" -p"${DB_PASSWORD}" \
+    MYSQL_PWD="${DB_PASSWORD}" timeout "${TIMEOUT}" mysql -h "${DB_HOST}" -P "${DB_PORT}" \
+        -u "${DB_USER}" \
         --connect-timeout=5 \
         -N -e "$1" 2>/dev/null
 }

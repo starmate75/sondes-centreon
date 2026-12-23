@@ -5,21 +5,21 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_hue_ampoules_globale.sh
 # Description : Vérifie la joignabilité des ampoules Philips Hue
-# Date        : 2026-12-22
-# Version     : 2.3
-# Usage       : ./check_hue_ampoules_globale.sh -H <bridge_ip> -T <token> [-t <timeout>]
+# Date        : 2026-12-23
+# Version     : 2.4
+# Usage       : ./check_hue_ampoules_globale.sh -H <bridge_ip> [-T <token>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
 #   Vérification des ampoules Hue :
-#   ./check_hue_ampoules_globale.sh -H 10.172.120.225 -T <api_token>
+#   ./check_hue_ampoules_globale.sh -H 10.172.120.225
 #
 #   Avec timeout personnalisé :
-#   ./check_hue_ampoules_globale.sh -H 10.172.120.225 -T <api_token> -t 15
+#   ./check_hue_ampoules_globale.sh -H 10.172.120.225 -t 15
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_hue_ampoules_globale.sh -H $HOSTADDRESS$ -T $_HOSTTOKEN$
+#   $USER1$/check_hue_ampoules_globale.sh -H $HOSTADDRESS$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -50,10 +50,16 @@ HOST=""
 TOKEN=""
 TIMEOUT=10
 
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
+
 usage() {
-    echo "Usage: $(basename "$0") -H <bridge_ip> -T <token> [-t <timeout>]"
+    echo "Usage: $(basename "$0") -H <bridge_ip> [-T <token>] [-t <timeout>]"
     echo "  -H  Adresse IP du bridge Hue (obligatoire)"
-    echo "  -T  Token API Hue (obligatoire)"
+    echo "  -T  Token API Hue (défaut : TOKEN_HUE de /etc/centreon/hue_credentials.conf)"
     echo "  -t  Timeout en secondes (défaut: ${TIMEOUT})"
     echo "  -h  Aide"
     exit $STATE_UNKNOWN
@@ -69,14 +75,20 @@ while getopts "H:T:t:h" opt; do
     esac
 done
 
+# Sans -T, la clé vient du fichier : elle n'apparaît pas dans la liste des processus
+if [[ -z "${TOKEN:-}" && -r /etc/centreon/hue_credentials.conf ]]; then
+    # shellcheck source=/dev/null
+    source /etc/centreon/hue_credentials.conf
+    TOKEN="${TOKEN_HUE:-}"
+fi
 if [[ -z "${HOST}" || -z "${TOKEN}" ]]; then
-    echo "UNKNOWN - Les options -H (bridge IP) et -T (token) sont obligatoires"
+    echo "UNKNOWN - Adresse du bridge (-H) ou clé Hue manquante (-T, ou TOKEN_HUE dans /etc/centreon/hue_credentials.conf)"
     usage
 fi
 
 command -v jq &>/dev/null || { echo "UNKNOWN - jq n'est pas installé sur ce système"; exit $STATE_UNKNOWN; }
 
-REPONSE=$(curl -s --max-time "${TIMEOUT}" "http://${HOST}/api/${TOKEN}/lights" 2>/dev/null)
+REPONSE=$(curl -s --max-time "${TIMEOUT}" --config <(option_curl url "http://${HOST}/api/${TOKEN}/lights") 2>/dev/null)
 CURL_EXIT=$?
 
 if [[ $CURL_EXIT -ne 0 ]]; then

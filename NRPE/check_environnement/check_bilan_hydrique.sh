@@ -20,8 +20,8 @@
 #               pluie tombée, en mm) : la pluie prévue sur 2 jours est
 #               affichée mais ne lève jamais l'alerte, une prévision de
 #               pluie n'étant pas une pluie tombée.
-# Date        : 2026-12-22
-# Version     : 1.4
+# Date        : 2026-12-23
+# Version     : 1.5
 # Usage       : ./check_bilan_hydrique.sh -l <lat,lon> [-s <station>] [-j <jours>] [-w <mm>] [-c <mm>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -56,6 +56,12 @@ readonly API_MF="https://public-api.meteofrance.fr/public/DPClim/v1"
 readonly CREDENTIALS="/etc/centreon/meteofrance_credentials.conf"
 readonly DUREE_CACHE=21600
 export LC_ALL=C
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 # Temps accordé au prochain appel : -t au plus, 50 s pour l'ensemble (Centreon coupe à 60 s)
 reste() {
@@ -115,11 +121,11 @@ pluie_mesuree() {
     [[ -n "$cle" ]] || return
     debut=$(date -u -d "-${jours} days" +%Y-%m-%dT00:00:00Z)
     fin=$(date -u +%Y-%m-%dT00:00:00Z)
-    id=$(curl -s --max-time "$(reste)" -H "apikey: ${cle}" "${API_MF}/commande-station/quotidienne?id-station=${station}&date-deb-periode=${debut}&date-fin-periode=${fin}" 2>/dev/null | jq -r '.elaboreProduitAvecDemandeResponse.return // empty' 2>/dev/null)
+    id=$(curl -s --max-time "$(reste)" --config <(option_curl header "apikey: ${cle}") "${API_MF}/commande-station/quotidienne?id-station=${station}&date-deb-periode=${debut}&date-fin-periode=${fin}" 2>/dev/null | jq -r '.elaboreProduitAvecDemandeResponse.return // empty' 2>/dev/null)
     [[ -n "$id" ]] || return
     for i in 1 2 3 4 5; do
         (( SECONDS < 28 )) || return
-        csv=$(curl -s --max-time "$(reste)" -w '\n%{http_code}' -H "apikey: ${cle}" "${API_MF}/commande/fichier?id-cmde=${id}" 2>/dev/null)
+        csv=$(curl -s --max-time "$(reste)" -w '\n%{http_code}' --config <(option_curl header "apikey: ${cle}") "${API_MF}/commande/fichier?id-cmde=${id}" 2>/dev/null)
         code=${csv##*$'\n'}
         [[ "$code" == 20[01] ]] && break
         csv=""; sleep 3

@@ -5,22 +5,22 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_hue_batterie_globale.sh
 # Description : Surveille le niveau de batterie des capteurs Philips Hue
-# Date        : 2026-12-22
-# Version     : 1.4
+# Date        : 2026-12-23
+# Version     : 1.5
 # MODIF       : 2026-07-13 - Ajout du nombre de batteries concernées dans la sortie
-# Usage       : ./check_hue_batterie_globale.sh -H <bridge_ip> -T <token> [-w <warning>] [-c <critical>]
+# Usage       : ./check_hue_batterie_globale.sh -H <bridge_ip> [-T <token>] [-w <warning>] [-c <critical>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
 #   Vérification avec seuils par défaut (warn=20, crit=10) :
-#   ./check_hue_batterie_globale.sh -H 10.172.120.225 -T <api_token>
+#   ./check_hue_batterie_globale.sh -H 10.172.120.225
 #
 #   Seuils plus stricts :
-#   ./check_hue_batterie_globale.sh -H 10.172.120.225 -T <api_token> -w 30 -c 15
+#   ./check_hue_batterie_globale.sh -H 10.172.120.225 -w 30 -c 15
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_hue_batterie_globale.sh -H $HOSTADDRESS$ -T $_HOSTTOKEN$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_hue_batterie_globale.sh -H $HOSTADDRESS$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -53,10 +53,16 @@ WARN_THRESHOLD=20
 CRIT_THRESHOLD=10
 TIMEOUT=10
 
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
+
 usage() {
-    echo "Usage: $(basename "$0") -H <bridge_ip> -T <token> [-w <warning>] [-c <critical>] [-t <timeout>]"
+    echo "Usage: $(basename "$0") -H <bridge_ip> [-T <token>] [-w <warning>] [-c <critical>] [-t <timeout>]"
     echo "  -H  Adresse IP du bridge Hue (obligatoire)"
-    echo "  -T  Token API Hue (obligatoire)"
+    echo "  -T  Token API Hue (défaut : TOKEN_HUE de /etc/centreon/hue_credentials.conf)"
     echo "  -w  Seuil WARNING batterie en % (défaut: ${WARN_THRESHOLD})"
     echo "  -c  Seuil CRITICAL batterie en % (défaut: ${CRIT_THRESHOLD})"
     echo "  -t  Timeout en secondes (défaut: ${TIMEOUT})"
@@ -85,14 +91,20 @@ while getopts "H:T:w:c:t:h" opt; do
     esac
 done
 
+# Sans -T, la clé vient du fichier : elle n'apparaît pas dans la liste des processus
+if [[ -z "${TOKEN:-}" && -r /etc/centreon/hue_credentials.conf ]]; then
+    # shellcheck source=/dev/null
+    source /etc/centreon/hue_credentials.conf
+    TOKEN="${TOKEN_HUE:-}"
+fi
 if [[ -z "${HOST}" || -z "${TOKEN}" ]]; then
-    echo "UNKNOWN - Les options -H (bridge IP) et -T (token) sont obligatoires"
+    echo "UNKNOWN - Adresse du bridge (-H) ou clé Hue manquante (-T, ou TOKEN_HUE dans /etc/centreon/hue_credentials.conf)"
     usage
 fi
 
 command -v jq &>/dev/null || { echo "UNKNOWN - jq n'est pas installé sur ce système"; exit $STATE_UNKNOWN; }
 
-RESPONSE=$(curl -s --max-time "${TIMEOUT}" "http://${HOST}/api/${TOKEN}/sensors" 2>/dev/null)
+RESPONSE=$(curl -s --max-time "${TIMEOUT}" --config <(option_curl url "http://${HOST}/api/${TOKEN}/sensors") 2>/dev/null)
 CURL_EXIT=$?
 if [[ $CURL_EXIT -ne 0 ]]; then
     echo "UNKNOWN - Impossible de joindre le bridge Hue - code curl: $CURL_EXIT"

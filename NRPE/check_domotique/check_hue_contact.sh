@@ -5,30 +5,30 @@
 #               via l'API v2 du bridge Hue. Vérifie l'état ouvert/fermé et
 #               la batterie de chaque capteur, et l'ouverture du boîtier
 #               (ressource tamper : trappe à pile ouverte ou sabotage) → WARNING.
-# USAGE       : check_hue_contact.sh -H <bridge_ip> -T <token> [-i <id>] [-w <warn_bat>] [-c <crit_bat>] [-l] [-t <timeout>]
+# USAGE       : check_hue_contact.sh -H <bridge_ip> [-T <token>] [-i <id>] [-w <warn_bat>] [-c <crit_bat>] [-l] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.3
-# DATE        : 2026-12-22
+# VERSION     : 1.4
+# DATE        : 2026-12-23
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
 #   Lister tous les capteurs contact disponibles :
-#   ./check_hue_contact.sh -H 10.172.120.225 -T <token> -l
+#   ./check_hue_contact.sh -H 10.172.120.225 -l
 #
 #   Surveiller tous les capteurs (alerte si l'un est ouvert) :
-#   ./check_hue_contact.sh -H 10.172.120.225 -T <token>
+#   ./check_hue_contact.sh -H 10.172.120.225
 #
 #   Surveiller un capteur spécifique par son ID :
-#   ./check_hue_contact.sh -H 10.172.120.225 -T <token> -i 3f2a9c1e-0000-4000-8000-000000000001
+#   ./check_hue_contact.sh -H 10.172.120.225 -i 3f2a9c1e-0000-4000-8000-000000000001
 #
 #   Avec seuils batterie personnalisés :
-#   ./check_hue_contact.sh -H 10.172.120.225 -T <token> -w 30 -c 15
+#   ./check_hue_contact.sh -H 10.172.120.225 -w 30 -c 15
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_hue_contact.sh -H $HOSTADDRESS$ -T $_HOSTTOKEN$
-#   $USER1$/check_hue_contact.sh -H $HOSTADDRESS$ -T $_HOSTTOKEN$ -i $_SERVICEID$$
+#   $USER1$/check_hue_contact.sh -H $HOSTADDRESS$
+#   $USER1$/check_hue_contact.sh -H $HOSTADDRESS$ -i $_SERVICEID$$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -63,11 +63,17 @@ CRIT_BAT=10
 TIMEOUT=10
 LIST_MODE=0
 
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
+
 # --- Aide ---
 usage() {
-    echo "Usage: $(basename "$0") -H <bridge_ip> -T <token> [-i <sensor_id>] [-w <warn_bat>] [-c <crit_bat>] [-l] [-t <timeout>]"
+    echo "Usage: $(basename "$0") -H <bridge_ip> [-T <token>] [-i <sensor_id>] [-w <warn_bat>] [-c <crit_bat>] [-l] [-t <timeout>]"
     echo "  -H  Adresse IP du bridge Hue (obligatoire)"
-    echo "  -T  Token API Hue (obligatoire)"
+    echo "  -T  Token API Hue (défaut : TOKEN_HUE de /etc/centreon/hue_credentials.conf)"
     echo "  -i  ID du capteur à surveiller (défaut: tous)"
     echo "  -w  Seuil WARNING batterie en % (défaut: ${WARN_BAT})"
     echo "  -c  Seuil CRITICAL batterie en % (défaut: ${CRIT_BAT})"
@@ -93,8 +99,14 @@ while getopts "H:T:i:w:c:lt:h" opt; do
 done
 
 # --- Vérifications ---
+# Sans -T, la clé vient du fichier : elle n'apparaît pas dans la liste des processus
+if [[ -z "${TOKEN:-}" && -r /etc/centreon/hue_credentials.conf ]]; then
+    # shellcheck source=/dev/null
+    source /etc/centreon/hue_credentials.conf
+    TOKEN="${TOKEN_HUE:-}"
+fi
 if [[ -z "${HOST}" || -z "${TOKEN}" ]]; then
-    echo "UNKNOWN - Options -H et -T obligatoires"
+    echo "UNKNOWN - Adresse du bridge (-H) ou clé Hue manquante (-T, ou TOKEN_HUE dans /etc/centreon/hue_credentials.conf)"
     exit "${UNKNOWN}"
 fi
 
@@ -121,23 +133,23 @@ trap 'rmdir "${LOCK_DIR}" 2>/dev/null' EXIT
 
 # --- Récupération des données API v2 ---
 BASE_URL="https://${HOST}/clip/v2/resource"
-CURL_OPTS=(-sk --max-time "${TIMEOUT}" -H "hue-application-key: ${TOKEN}")
+CURL_OPTS=(-sk --max-time "${TIMEOUT}")
 
 # Capteurs contact
-json_contact=$(curl "${CURL_OPTS[@]}" "${BASE_URL}/contact" 2>/dev/null)
-if [[ -z "${json_contact}" ]] || echo "${json_contact}" | jq -e '.errors | length > 0' &>/dev/null; then
-    echo "UNKNOWN - Impossible de joindre le bridge Hue (${HOST})"
+json_contact=$(curl "${CURL_OPTS[@]}" --config <(option_curl header "hue-application-key: ${TOKEN}") "${BASE_URL}/contact" 2>/dev/null)
+if ! jq -e '(.errors | length == 0) and (.data | length > 0)' <<< "${json_contact}" &>/dev/null; then
+    echo "UNKNOWN - Bridge Hue ${HOST} : injoignable, clé refusée ou aucun capteur de contact"
     exit "${UNKNOWN}"
 fi
 
 # Devices (pour les noms)
-json_devices=$(curl "${CURL_OPTS[@]}" "${BASE_URL}/device" 2>/dev/null)
+json_devices=$(curl "${CURL_OPTS[@]}" --config <(option_curl header "hue-application-key: ${TOKEN}") "${BASE_URL}/device" 2>/dev/null)
 
 # Alimentation (pour les batteries)
-json_power=$(curl "${CURL_OPTS[@]}" "${BASE_URL}/device_power" 2>/dev/null)
+json_power=$(curl "${CURL_OPTS[@]}" --config <(option_curl header "hue-application-key: ${TOKEN}") "${BASE_URL}/device_power" 2>/dev/null)
 
 # Ouverture du boîtier (tamper)
-json_tamper=$(curl "${CURL_OPTS[@]}" "${BASE_URL}/tamper" 2>/dev/null)
+json_tamper=$(curl "${CURL_OPTS[@]}" --config <(option_curl header "hue-application-key: ${TOKEN}") "${BASE_URL}/tamper" 2>/dev/null)
 
 # Appels au bridge terminés : le verrou est rendu avant le traitement local
 rmdir "${LOCK_DIR}" 2>/dev/null

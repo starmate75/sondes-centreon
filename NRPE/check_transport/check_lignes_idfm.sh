@@ -17,8 +17,8 @@
 #               « Arrêt(s) non desservi(s) » reste un WARNING même publié
 #               BLOQUANTE sur la ligne : le bus est dévié, il roule.
 #               Les emojis des titres sont retirés (centreon_storage en utf8mb3).
-# Date        : 2026-12-22
-# Version     : 1.3
+# Date        : 2026-12-23
+# Version     : 1.4
 # Usage       : ./check_lignes_idfm.sh -l <id_ligne> [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -44,6 +44,12 @@ readonly CREDS_FILE="/etc/centreon/prim_credentials.conf"
 readonly API="https://prim.iledefrance-mobilites.fr/marketplace/disruptions_bulk/disruptions/v2"
 readonly CACHE="/var/tmp/prim_disruptions.json"
 readonly AGE_CACHE_MAX=180
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -l <id_ligne> [-t <timeout>]"
@@ -80,7 +86,7 @@ source "$CREDS_FILE"
 exec 9>"${CACHE}.lock"
 flock -w 25 9 || { echo "UNKNOWN - Verrou du cache PRIM non obtenu en 25 s"; exit $UNKNOWN; }
 if [[ ! -s "$CACHE" ]] || (( $(date +%s) - $(stat -c %Y "$CACHE") > AGE_CACHE_MAX )); then
-    code_http=$(curl -s --max-time "$timeout" -H "apikey: ${PRIM_CLE}" -o "${CACHE}.$$" -w '%{http_code}' "$API" 2>/dev/null)
+    code_http=$(curl -s --max-time "$timeout" --config <(option_curl header "apikey: ${PRIM_CLE}") -o "${CACHE}.$$" -w '%{http_code}' "$API" 2>/dev/null)
     code=$?
     if [[ $code -ne 0 || "$code_http" != "200" ]] || ! jq -e '.lines' "${CACHE}.$$" &>/dev/null; then
         message=$(jq -r '.message // empty' "${CACHE}.$$" 2>/dev/null)

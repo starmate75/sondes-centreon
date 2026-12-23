@@ -13,8 +13,8 @@
 #               un bulletin de plus de 36 h est signalé et laisse OK.
 #               Complète check_risque_incendie.sh (indice calculé au point).
 #               Cache : /var/tmp/centreon_meteo_forets.csv (1 h).
-# Date        : 2026-12-22
-# Version     : 1.2
+# Date        : 2026-12-23
+# Version     : 1.3
 # Usage       : ./check_meteo_forets.sh [-d <département>] [-w <niveau>] [-c <niveau>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -46,6 +46,12 @@ readonly CREDENTIALS="/etc/centreon/meteofrance_credentials.conf"
 readonly CACHE="/var/tmp/centreon_meteo_forets.csv"
 readonly DUREE_CACHE=3600
 export LC_ALL=C
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") [-d <département>] [-w <niveau>] [-c <niveau>] [-t <timeout>]"
@@ -81,7 +87,7 @@ cle=$(sed -n 's/^MF_CLE=//p' "$CREDENTIALS")
 [[ -n "$cle" ]] || { echo "UNKNOWN - MF_CLE absente de ${CREDENTIALS}"; exit $UNKNOWN; }
 
 if [[ ! -s "$CACHE" || $(( $(date +%s) - $(stat -c %Y "$CACHE") )) -gt $DUREE_CACHE ]]; then
-    csv=$(curl -s --max-time "$timeout" -w '\n%{http_code}' -H "apikey: ${cle}" "${API}/carte/encours" 2>/dev/null)
+    csv=$(curl -s --max-time "$timeout" -w '\n%{http_code}' --config <(option_curl header "apikey: ${cle}") "${API}/carte/encours" 2>/dev/null)
     code_http=${csv##*$'\n'}
     csv=${csv%$'\n'*}
     if [[ "$code_http" == 40[13] ]]; then

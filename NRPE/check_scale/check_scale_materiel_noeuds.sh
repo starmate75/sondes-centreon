@@ -14,8 +14,8 @@
 #               nœuds hétérogènes. Une hausse (ajout de matériel) met la
 #               référence à jour ; une baisse voulue (remplacement) s'acquitte
 #               avec -R, qui réenregistre les valeurs actuelles.
-# Date        : 2026-10-07
-# Version     : 1.1
+# Date        : 2026-12-23
+# Version     : 1.2
 # Usage       : ./check_scale_materiel_noeuds.sh -H <ip_cluster> [-m <pct>] [-d <répertoire>] [-R] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -55,6 +55,12 @@ readonly STATE_UNKNOWN=3
 
 # ── Fonctions ──────────────────────────────────────────────────────────────
 
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
+
 # Traduit un code de sortie curl en message explicite (voir table de
 # référence curl(1) - EXIT CODES). Ne couvre que les codes rencontrés en
 # pratique sur nos sondes Scale ; les autres retombent sur un message générique.
@@ -92,7 +98,7 @@ verifier_reponse_api() {
 appeler_api() {
     local ip=$1 endpoint=$2 reponse code_curl
     reponse=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-        -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+        --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
         "https://${ip}/rest/v1/${endpoint}" 2>/dev/null)
     code_curl=$?
     if [[ $code_curl -ne 0 || -z "$reponse" ]]; then

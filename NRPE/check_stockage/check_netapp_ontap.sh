@@ -7,8 +7,8 @@
 # Description : Supervise une baie NetApp ONTAP via son API REST : occupation
 #               des agrégats et des volumes, santé des relations SnapMirror et
 #               disques en panne ou de secours
-# Date        : 2026-08-06
-# Version     : 1.0
+# Date        : 2026-12-23
+# Version     : 1.1
 # Usage       : ./check_netapp_ontap.sh -H <baie> -u <utilisateur> -p <motdepasse>
 #               -m <agregats|volumes|snapmirror|disques> [-f <regex>] [-w <warn>]
 #               [-c <crit>] [-l <libelle>] [-k] [-t <timeout>] [-h]
@@ -30,6 +30,12 @@ seuil_critical=""
 libelle=""
 ignorer_certificat=0
 delai=30
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     cat <<AIDE
@@ -76,11 +82,11 @@ done
 command -v jq >/dev/null 2>&1 || { echo "UNKNOWN - jq est requis"; exit $UNKNOWN; }
 [[ -z "$libelle" ]] && libelle="NetApp"
 
-arguments=(-s -S --max-time "$delai" -u "${utilisateur}:${motdepasse}" -H "Accept: application/json")
+arguments=(-s -S --max-time "$delai" -H "Accept: application/json")
 [[ $ignorer_certificat -eq 1 ]] && arguments+=(-k)
 
 interroger() {
-    curl "${arguments[@]}" "https://${hote}/api$1" 2>/dev/null
+    curl "${arguments[@]}" --config <(option_curl user "${utilisateur}:${motdepasse}") "https://${hote}/api$1" 2>/dev/null
 }
 
 verifier() {

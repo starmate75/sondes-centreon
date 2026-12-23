@@ -16,8 +16,8 @@
 #               L'API renvoyant tout le cluster, seul le nœud interrogé (IP =
 #               IP LAN ou backplane) est évalué ; avec l'IP du cluster, tous
 #               les nœuds le sont, et la sortie nomme le nœud en défaut.
-# Date        : 2026-11-23
-# Version     : 1.1
+# Date        : 2026-12-23
+# Version     : 1.2
 # Usage       : ./check_scale_backplane.sh <ip_noeud> [-c] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -61,6 +61,12 @@ readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
 
 # ── Fonctions ──────────────────────────────────────────────────────────────
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") <ip_noeud> [-c] [-t <timeout>]"
@@ -158,7 +164,7 @@ fi
 
 # ── Appel API REST Scale ───────────────────────────────────────────────────
 json=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     "https://${ip_noeud}/rest/v1/Condition" 2>/dev/null)
 curl_exit=$?
 

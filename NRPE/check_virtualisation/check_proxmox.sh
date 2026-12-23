@@ -5,8 +5,8 @@
 # USAGE       : check_proxmox.sh [-H <host>] [-u <user>] [-p <password>] [-t <timeout>]
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
-# VERSION     : 1.1
-# DATE        : 2026-12-22
+# VERSION     : 1.2
+# DATE        : 2026-12-23
 # =============================================================================
 # CONFIGURATION : Créer le fichier de credentials avant utilisation
 #
@@ -67,6 +67,12 @@ FICHIER_CREDENTIALS="/etc/centreon/proxmox_credentials.conf"
 PROXMOX_HOST=""
 PROXMOX_USER=""
 PROXMOX_PASSWORD=""
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 # Affichage de l'aide
 usage() {
@@ -132,7 +138,7 @@ BASE_URL="https://${PROXMOX_HOST}:8006/api2/json"
 # Authentification : obtention du ticket PVEAuthCookie
 auth_response=$(timeout "${TIMEOUT}" curl -s -k -X POST \
     "${BASE_URL}/access/ticket" \
-    -d "username=${PROXMOX_USER}&password=${PROXMOX_PASSWORD}" \
+    --config <(option_curl data "username=${PROXMOX_USER}&password=${PROXMOX_PASSWORD}") \
     2>/dev/null)
 
 if [[ -z "${auth_response}" ]]; then
@@ -150,7 +156,7 @@ fi
 
 # Récupération du statut du cluster
 cluster_status=$(timeout "${TIMEOUT}" curl -s -k \
-    -H "Cookie: PVEAuthCookie=${ticket}" \
+    --config <(option_curl header "Cookie: PVEAuthCookie=${ticket}") \
     "${BASE_URL}/cluster/status" \
     2>/dev/null)
 
@@ -185,7 +191,7 @@ vms_running=0
 vms_stopped=0
 
 vms_data=$(timeout "${TIMEOUT}" curl -s -k \
-    -H "Cookie: PVEAuthCookie=${ticket}" \
+    --config <(option_curl header "Cookie: PVEAuthCookie=${ticket}") \
     "${BASE_URL}/cluster/resources?type=vm" \
     2>/dev/null)
 

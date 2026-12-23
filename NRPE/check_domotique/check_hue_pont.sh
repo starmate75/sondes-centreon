@@ -19,19 +19,19 @@
 #               application hors de la maison), time, swupdate ≠ connected →
 #               WARNING. Canal Zigbee ≠ -z (25) → CRITICAL : les interrupteurs
 #               NodOn sans pile ne suivent pas un changement de canal.
-# Date        : 2026-10-07
-# Version     : 1.2
-# Usage       : ./check_hue_pont.sh -H <bridge_ip> -T <token> [-w <s>] [-c <s>] [-z <canal>] [-t <timeout>]
+# Date        : 2026-12-23
+# Version     : 1.3
+# Usage       : ./check_hue_pont.sh -H <bridge_ip> [-T <token>] [-w <s>] [-c <s>] [-z <canal>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #
 #   Vérification avec seuils par défaut (2 s / 5 s) :
-#   ./check_hue_pont.sh -H 10.172.120.225 -T <token>
+#   ./check_hue_pont.sh -H 10.172.120.225
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
-#   Hôte = bridge Hue, token API dans la macro d'hôte TOKEN.
+#   Hôte = bridge Hue, clé dans /etc/centreon/hue_credentials.conf (TOKEN_HUE).
 #   Commande Centreon :
-#   /usr/lib/centreon/plugins/check_hue_pont.sh -H $HOSTADDRESS$ -T $_HOSTTOKEN$
+#   /usr/lib/centreon/plugins/check_hue_pont.sh -H $HOSTADDRESS$
 #
 # =============================================================================
 
@@ -41,6 +41,12 @@ readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
 
 # ── Fonctions ──────────────────────────────────────────────────────────────
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 # Prend le verrou partagé par toutes les sondes Hue (même nom que
 # check_hue_temperature.sh) : le bridge Hue supporte mal les requêtes
@@ -74,7 +80,7 @@ liberer_verrou() {
 appeler_hue() {
     local ressource=$1 reponse code_curl erreur
     reponse=$(curl -sk --max-time "$timeout_api" --connect-timeout 5 \
-        -H "hue-application-key: ${token}" \
+        --config <(option_curl header "hue-application-key: ${token}") \
         "https://${hote}/clip/v2/resource/${ressource}" 2>/dev/null)
     code_curl=$?
     if [[ $code_curl -ne 0 || -z "$reponse" ]]; then
@@ -90,10 +96,10 @@ appeler_hue() {
 }
 
 afficher_aide() {
-    echo "Usage : $(basename "$0") -H <bridge_ip> -T <token> [-w <s>] [-c <s>] [-z <canal>] [-t <timeout>]"
+    echo "Usage : $(basename "$0") -H <bridge_ip> [-T <token>] [-w <s>] [-c <s>] [-z <canal>] [-t <timeout>]"
     echo ""
     echo "  -H  Adresse IP du bridge Hue (obligatoire)"
-    echo "  -T  Clé d'application (token) Hue (obligatoire)"
+    echo "  -T  Clé d'application (token) Hue (défaut : TOKEN_HUE de /etc/centreon/hue_credentials.conf)"
     echo "  -w  Temps de réponse de l'API déclenchant le WARNING, en secondes (défaut: 2)"
     echo "  -c  Idem pour le CRITICAL, en secondes (défaut: 5)"
     echo "  -z  Canal Zigbee attendu (défaut: 25)"
@@ -131,7 +137,13 @@ while getopts "H:T:w:c:z:t:h" opt; do
 done
 
 # ── Vérification des arguments obligatoires ────────────────────────────────
-[[ -z "${hote:-}" || -z "${token:-}" ]] && { echo "UNKNOWN - Options -H (bridge) et -T (token) obligatoires"; exit $STATE_UNKNOWN; }
+# Sans -T, la clé vient du fichier : elle n'apparaît pas dans la liste des processus
+if [[ -z "${token:-}" && -r /etc/centreon/hue_credentials.conf ]]; then
+    # shellcheck source=/dev/null
+    source /etc/centreon/hue_credentials.conf
+    token="${TOKEN_HUE:-}"
+fi
+[[ -z "${hote:-}" || -z "${token:-}" ]] && { echo "UNKNOWN - Adresse du bridge (-H) ou clé Hue manquante (-T, ou TOKEN_HUE dans /etc/centreon/hue_credentials.conf)"; exit $STATE_UNKNOWN; }
 if ! command -v jq &>/dev/null; then
     echo "UNKNOWN - la commande jq est requise mais absente sur ce poller"
     exit $STATE_UNKNOWN
@@ -151,7 +163,7 @@ appeler_hue "device_software_update" json_maj
 # L'API v2 n'expose pas l'état des services Internet du bridge : lecture de
 # /api/<token>/config (v1, HTTP). Avec une clé refusée, /config ne renvoie
 # qu'une configuration publique, sans internetservices.
-config_v1=$(curl -s --max-time "$timeout_api" --connect-timeout 5 "http://${hote}/api/${token}/config" 2>/dev/null)
+config_v1=$(curl -s --max-time "$timeout_api" --connect-timeout 5 --config <(option_curl url "http://${hote}/api/${token}/config") 2>/dev/null)
 liberer_verrou
 if ! jq -e '.internetservices | type == "object"' <<< "$config_v1" &>/dev/null; then
     echo "UNKNOWN - Configuration v1 du bridge illisible sur ${hote} (clé refusée ou réponse inattendue)"

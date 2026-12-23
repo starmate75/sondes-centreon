@@ -11,8 +11,8 @@
 #               abonnement retiré). En alerte, la sortie donne l'adresse du
 #               portail, l'identifiant du compte (propriétaire inscrit dans
 #               la clé) et la marche à suivre pour la remplacer.
-# Date        : 2026-10-09
-# Version     : 1.1
+# Date        : 2026-12-23
+# Version     : 1.2
 # Usage       : ./check_cle_meteofrance.sh [-w <jours>] [-c <jours>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -40,6 +40,12 @@ readonly CREDENTIALS="/etc/centreon/meteofrance_credentials.conf"
 readonly PORTAIL="https://portail-api.meteofrance.fr/web/fr/"
 readonly TEST="https://public-api.meteofrance.fr/public/DPVigilance/v1/cartevigilance/encours"
 export LC_ALL=C
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") [-w <jours>] [-c <jours>] [-t <timeout>]"
@@ -86,7 +92,7 @@ aide=$(printf "$procedure" "$proprietaire")
 jours=$(( (expiration - $(date +%s)) / 86400 ))
 date_exp=$(date -d "@${expiration}" +%d/%m/%Y)
 
-code=$(curl -s -o /dev/null -w '%{http_code}' --max-time "$timeout" -H "apikey: ${cle}" "$TEST" 2>/dev/null)
+code=$(curl -s -o /dev/null -w '%{http_code}' --max-time "$timeout" --config <(option_curl header "apikey: ${cle}") "$TEST" 2>/dev/null)
 case $code in
     200) acces="acceptée par l'API (Vigilance)" ;;
     401|403) echo "CRITICAL - Clé Météo-France REFUSÉE (HTTP ${code} : révoquée, expirée ou abonnement retiré), expiration prévue le ${date_exp} / ${aide} | 'jours_restants'=${jours}d;${seuil_warning}:;${seuil_critical}:;;"; exit $CRITICAL ;;

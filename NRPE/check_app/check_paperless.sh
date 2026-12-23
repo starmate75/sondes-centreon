@@ -19,8 +19,8 @@
 #               cette sonde, il reste invisible (vécu en octobre 2026 : 15
 #               documents restés des semaines dans le dossier scratch).
 #               Acquitter un échec dans l'interface (Tâches) éteint l'alerte.
-# Date        : 2026-12-22
-# Version     : 1.3
+# Date        : 2026-12-23
+# Version     : 1.4
 # Usage       : ./check_paperless.sh [-f <fichier_conf>] [-s <minutes>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -44,6 +44,12 @@ readonly UNKNOWN=3
 # output de centreon_storage est en utf8mb3 et le broker rejette alors tout
 # le lot d'écritures en cours, pas seulement ce service
 exec > >(LC_ALL=C sed 's/[\xF0-\xF4][\x80-\xBF][\x80-\xBF][\x80-\xBF]//g')
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") [-f <fichier_conf>] [-s <minutes>] [-t <timeout>]"
@@ -90,7 +96,7 @@ source "$fichier_conf"
 appeler_api() {
     local chemin=$1 reponse code
     reponse=$(curl -s --max-time "$timeout_api" -w '\n%{http_code}' \
-        -H "Authorization: Token ${PAPERLESS_TOKEN}" -H "Accept: application/json" \
+        --config <(option_curl header "Authorization: Token ${PAPERLESS_TOKEN}") -H "Accept: application/json" \
         "${PAPERLESS_URL%/}${chemin}" 2>/dev/null)
     code=$(tail -n1 <<< "$reponse")
     reponse=$(sed '$d' <<< "$reponse")
@@ -145,7 +151,7 @@ liste_echecs=""
 while IFS=$'\x1f' read -r fichier date_echec; do
     [[ -z "$fichier" ]] && continue
     present=$(curl -s --max-time "$timeout_api" -G \
-        -H "Authorization: Token ${PAPERLESS_TOKEN}" -H "Accept: application/json" \
+        --config <(option_curl header "Authorization: Token ${PAPERLESS_TOKEN}") -H "Accept: application/json" \
         --data-urlencode "original_filename__iexact=${fichier}" --data-urlencode "page_size=1" \
         "${PAPERLESS_URL%/}/api/documents/" 2>/dev/null | jq -r '.count // 0' 2>/dev/null)
     if (( ${present:-0} > 0 )); then

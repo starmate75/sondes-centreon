@@ -7,8 +7,8 @@
 # Description : Envoie un message par SMTP puis vérifie sa réception en IMAP, et
 #               mesure le temps de bout en bout. Répond à « le courrier passe-t-il
 #               vraiment ? », là où un contrôle de port ne dit rien de la chaîne
-# Date        : 2026-12-22
-# Version     : 1.1
+# Date        : 2026-12-23
+# Version     : 1.2
 # Usage       : ./check_mail_bout_en_bout.sh -S <smtp> -I <imap> -f <expediteur>
 #               -d <destinataire> -u <utilisateur> -p <motdepasse>
 #               [-P <port_smtp>] [-Q <port_imap>] [-a <attente>] [-w <warn>]
@@ -34,6 +34,12 @@ seuil_warning=20
 seuil_critical=40
 libelle="Chaîne de messagerie"
 delai=15
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     cat <<AIDE
@@ -101,7 +107,7 @@ debut=$(date +%s)
 envoi=$(timeout "$delai" curl -s -S --max-time "$delai" \
     --url "smtp://${serveur_smtp}:${port_smtp}" --ssl-reqd \
     --mail-from "$expediteur" --mail-rcpt "$destinataire" \
-    --user "${utilisateur}:${motdepasse}" --upload-file "$message" 2>&1)
+    --config <(option_curl user "${utilisateur}:${motdepasse}") --upload-file "$message" 2>&1)
 code=$?
 
 if [[ $code -ne 0 ]]; then
@@ -116,7 +122,7 @@ while [[ $(( $(date +%s) - debut )) -lt "$attente_max" ]]; do
     sleep 5
     recherche=$(timeout 8 curl -s -S --max-time 8 \
         --url "imaps://${serveur_imap}:${port_imap}/INBOX" \
-        --user "${utilisateur}:${motdepasse}" \
+        --config <(option_curl user "${utilisateur}:${motdepasse}") \
         --request "SEARCH HEADER Subject ${identifiant}" 2>/dev/null)
     identifiant_message=$(echo "$recherche" | grep -oE '[0-9]+' | tail -1)
     if [[ -n "$identifiant_message" ]]; then
@@ -136,11 +142,11 @@ fi
 # Nettoyage : le message de contrôle ne doit pas s'accumuler dans la boîte
 timeout 5 curl -s --max-time 5 \
     --url "imaps://${serveur_imap}:${port_imap}/INBOX" \
-    --user "${utilisateur}:${motdepasse}" \
+    --config <(option_curl user "${utilisateur}:${motdepasse}") \
     --request "STORE ${identifiant_message} +Flags \\Deleted" >/dev/null 2>&1
 timeout 5 curl -s --max-time 5 \
     --url "imaps://${serveur_imap}:${port_imap}/INBOX" \
-    --user "${utilisateur}:${motdepasse}" --request "EXPUNGE" >/dev/null 2>&1
+    --config <(option_curl user "${utilisateur}:${motdepasse}") --request "EXPUNGE" >/dev/null 2>&1
 
 if [[ "$duree" -ge "$seuil_critical" ]]; then
     echo "CRITICAL - ${libelle} : message acheminé en ${duree}s | ${perfdata}"

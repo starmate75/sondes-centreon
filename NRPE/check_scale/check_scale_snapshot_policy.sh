@@ -21,8 +21,8 @@
 #               Sur une VM qui a la bonne politique, un disque exclu des
 #               snapshots (blockDevs[].disableSnapshotting) n'est pas protégé
 #               alors que rien ne le signale : WARNING.
-# Date        : 2026-12-22
-# Version     : 2.4
+# Date        : 2026-12-23
+# Version     : 2.5
 # Usage       : ./check_scale_snapshot_policy.sh -H <ip_cluster> [-p <politique>] [-e <vms_exclues>] [-t <timeout>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :
@@ -66,6 +66,12 @@ readonly STATE_CRITICAL=2
 readonly STATE_UNKNOWN=3
 
 # ── Fonctions ──────────────────────────────────────────────────────────────
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     echo "Usage : $(basename "$0") -H <ip_cluster> [-p <politique>] [-e <vms_exclues>] [-t <timeout>]"
@@ -174,7 +180,7 @@ est_exclue() {
 
 # ── Appel API REST Scale : politiques de snapshot (UUID -> nom) ──────────
 json_schedules=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     "https://${ip_cluster}/rest/v1/VirDomainSnapshotSchedule" 2>/dev/null)
 curl_exit=$?
 
@@ -196,7 +202,7 @@ fi
 
 # ── Appel API REST Scale : VMs ─────────────────────────────────────────────
 json_vms=$(curl -s -k --max-time "$timeout_api" --connect-timeout 5 \
-    -u "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}" \
+    --config <(option_curl user "${UTILISATEUR_SCALE}:${MOT_DE_PASSE_SCALE}") \
     "https://${ip_cluster}/rest/v1/VirDomain" 2>/dev/null)
 curl_exit=$?
 

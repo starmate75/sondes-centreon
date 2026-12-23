@@ -8,8 +8,8 @@
 #               Prometheus (règles de Prometheus, ou Alertmanager une fois
 #               silences et inhibitions appliqués), selon leur sévérité, et les
 #               cibles de collecte injoignables
-# Date        : 2026-12-22
-# Version     : 1.1
+# Date        : 2026-12-23
+# Version     : 1.2
 # Usage       : ./check_prometheus_alertes.sh -u <url> [-m <alertes|alertmanager|cibles>]
 #               [-E <regex_exclusion>] [-a <auth>] [-k] [-w <warn>] [-c <crit>]
 #               [-l <libelle>] [-t <timeout>] [-h]
@@ -84,9 +84,16 @@ command -v jq   >/dev/null 2>&1 || { echo "UNKNOWN - jq est requis"; exit $UNKNO
 
 arguments=(-s -S --max-time "$delai")
 [[ $ignorer_certificat -eq 1 ]] && arguments+=(-k)
+# Options de curl portant un secret : lues par --config, absentes de la liste des processus
+options_secretes=""
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    options_secretes+="$1 = \"${valeur//\"/\\\"}\""$'\n'
+}
+
 case "$authentification" in
-    basic:*)  arguments+=(-u "${authentification#basic:}") ;;
-    bearer:*) arguments+=(-H "Authorization: Bearer ${authentification#bearer:}") ;;
+    basic:*)  option_curl user "${authentification#basic:}" ;;
+    bearer:*) option_curl header "Authorization: Bearer ${authentification#bearer:}" ;;
     "")       ;;
     *)        echo "UNKNOWN - Format d'authentification invalide (-a)"; exit $UNKNOWN ;;
 esac
@@ -94,7 +101,7 @@ esac
 # Interroge une route de l'API et vérifie que la réponse est du JSON
 interroger() {
     local reponse
-    reponse=$(curl "${arguments[@]}" "${url%/}$1" 2>&1)
+    reponse=$(curl "${arguments[@]}" --config <(printf '%s' "$options_secretes") "${url%/}$1" 2>&1)
     if [[ $? -ne 0 ]] || ! echo "$reponse" | jq -e . >/dev/null 2>&1; then
         echo "CRITICAL - ${libelle} : ${url} injoignable ($(echo "$reponse" | head -1 | cut -c1-100))"
         return 1

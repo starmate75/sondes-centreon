@@ -2,7 +2,7 @@
 #
 # Nom         : check_aruba_cluster_ap.sh
 # Description : Points d'accès d'un cluster de contrôleurs Aruba, dédupliqués entre contrôleurs
-# Version     : 1.0
+# Version     : 1.1
 #
 # Supervision consolidée des points d'accès (AP) d'un cluster de contrôleurs
 # Aruba (managed devices), via la table wlsxWlanAPTable (WLSX-WLAN-MIB,
@@ -109,13 +109,19 @@ if ! command -v snmpbulkwalk >/dev/null 2>&1; then
     exit $ETAT_UNKNOWN
 fi
 
+# Identifiants dans un snmp.conf privé : absents de la liste des processus
+dossier_snmp=$(mktemp -d) || { echo "UNKNOWN: mktemp impossible"; exit $ETAT_UNKNOWN; }
+trap 'rm -rf "$dossier_snmp"' EXIT
+export SNMPCONFPATH="$dossier_snmp"
+printf 'defAuthPassphrase "%s"\ndefPrivPassphrase "%s"\n' "$PASS_AUTH" "$PASS_PRIV" > "${dossier_snmp}/snmp.conf"
+
 # Lecture d'une colonne en bulk, par petits paquets (-Cr10) pour éviter
 # l'erreur tooBig observée en SNMPv3 sur ces contrôleurs
 interroger() {
     local hote="$1" oid="$2"
     timeout "$DELAI" snmpbulkwalk -v3 -l authPriv \
-        -u "$UTILISATEUR" -a "$PROTO_AUTH" -A "$PASS_AUTH" \
-        -x "$PROTO_PRIV" -X "$PASS_PRIV" \
+        -u "$UTILISATEUR" -a "$PROTO_AUTH" \
+        -x "$PROTO_PRIV" \
         -On -Oq -Oe -Cr10 -t 5 -r 1 "$hote" "$oid" 2>&1
 }
 

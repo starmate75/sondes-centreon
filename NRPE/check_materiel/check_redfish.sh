@@ -8,8 +8,8 @@
 #               Redfish (Dell iDRAC, HPE iLO, Lenovo XCC, Supermicro) : santé
 #               globale, alimentations, ventilateurs, températures, disques et
 #               journal. Équivalent NRPE de check_baie_snmp, sans SNMP
-# Date        : 2026-12-22
-# Version     : 1.1
+# Date        : 2026-12-23
+# Version     : 1.2
 # Usage       : ./check_redfish.sh -H <bmc> -u <utilisateur> -p <motdepasse>
 #               -m <sante|alimentations|ventilateurs|temperature|disques|journal>
 #               [-S <systeme>] [-w <warn>] [-c <crit>] [-l <libelle>] [-k]
@@ -32,6 +32,12 @@ seuil_critical=""
 libelle=""
 ignorer_certificat=0
 delai=30
+
+# Option de curl lue par --config : son contenu n'apparaît pas dans la liste des processus
+option_curl() {
+    local valeur=${2//\\/\\\\}
+    printf '%s = "%s"\n' "$1" "${valeur//\"/\\\"}"
+}
 
 afficher_aide() {
     cat <<AIDE
@@ -82,11 +88,11 @@ done
 command -v jq >/dev/null 2>&1 || { echo "UNKNOWN - jq est requis"; exit $UNKNOWN; }
 [[ -z "$libelle" ]] && libelle="Redfish ${hote}"
 
-arguments=(-s -S --max-time "$delai" -u "${utilisateur}:${motdepasse}" -H "Accept: application/json")
+arguments=(-s -S --max-time "$delai" -H "Accept: application/json")
 [[ $ignorer_certificat -eq 1 ]] && arguments+=(-k)
 
 interroger() {
-    curl "${arguments[@]}" "https://${hote}$1" 2>/dev/null
+    curl "${arguments[@]}" --config <(option_curl user "${utilisateur}:${motdepasse}") "https://${hote}$1" 2>/dev/null
 }
 
 verifier() {
