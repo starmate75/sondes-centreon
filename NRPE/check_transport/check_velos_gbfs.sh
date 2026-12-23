@@ -7,7 +7,6 @@
 # Description : Vérifie qu'il reste des vélos, ou des places, à une station de
 #               vélos partagés, sur tout réseau au format ouvert GBFS (Vélib',
 #               Vélo'v, V3…)
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_velos_gbfs.sh <flux> [-x <valeur>] [-s <valeur>]
 #               [-v <n>] [-p <n>] [-t <n>] [-h]

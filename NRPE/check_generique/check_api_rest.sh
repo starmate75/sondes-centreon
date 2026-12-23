@@ -12,7 +12,6 @@
 #               n'apparaît ni dans la commande Centreon ni dans ps.
 #               -r mesure un en-tête de réponse (quota restant d'une API,
 #               ex. x-ratelimit-remaining-day) au lieu du corps.
-# Date        : 2026-12-23
 # Version     : 1.5
 # Usage       : ./check_api_rest.sh -u <url> [-j <chemin_jq>] [-w <warn>] [-c <crit>]
 #               [-e <valeur_attendue>] [-a <auth>] [-E <entete>] [-S <code_http>]

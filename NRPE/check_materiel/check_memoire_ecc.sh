@@ -6,7 +6,6 @@
 # Nom         : check_memoire_ecc.sh
 # Description : Compte les erreurs de mémoire vive corrigées et non corrigées
 #               par l'ECC, et nomme la barrette à remplacer
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_memoire_ecc.sh [-f <n>] [-w <n>] [-c <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

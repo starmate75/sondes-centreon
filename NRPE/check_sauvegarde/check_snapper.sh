@@ -6,7 +6,6 @@
 # Nom         : check_snapper.sh
 # Description : Surveille les instantanés Snapper de chaque configuration :
 #               dernier en date, nombre et nettoyage automatique
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_snapper.sh [-C <valeur>] [-w <n>] [-c <n>] [-n <n>]
 #               [-t <n>] [-h]

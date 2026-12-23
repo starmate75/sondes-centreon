@@ -7,7 +7,6 @@
 # Description : Vérifie que les mises à jour de sécurité automatiques
 #               (unattended-upgrades, dnf-automatic) sont actives, passent
 #               vraiment et n'échouent pas
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_maj_securite_auto.sh [-H <n>] [-T] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

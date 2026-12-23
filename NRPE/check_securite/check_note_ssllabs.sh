@@ -7,7 +7,6 @@
 # Description : Suit la note TLS d'un site selon SSL Labs (protocoles,
 #               chiffrements, chaîne de certificats, failles connues), sur
 #               chacune de ses adresses
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_note_ssllabs.sh <site> [-u <valeur>] [-x <valeur>]
 #               [-w <valeur>] [-c <valeur>] [-j <n>] [-t <n>] [-h]

@@ -9,7 +9,6 @@
 #               décembre sonnent dans un bureau vide, et rien ne le signale. Un
 #               calendrier dépourvu de plage d'exception pour les fériés produit le
 #               même effet, en plus discret.
-# Date        : 2026-12-22
 # Version     : 1.5
 # Usage       : ./check_sewan_groupes_appels_calendriers.sh [-o <organizationId>] [-C <conf>] [-l <langue>] [-P <pays>] [-w <n>] [-c <n>] [-J] [-t <sec>]
 # =============================================================================

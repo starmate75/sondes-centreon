@@ -7,7 +7,6 @@
 # Description : Contrôle les sauvegardes automatiques de Home Assistant : âge
 #               de la dernière réussie, échec de la dernière tentative,
 #               planification
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_home_assistant_sauvegarde.sh <ip> [-p <n>] [-S] [-k]
 #               [-w <n>] [-c <n>] [-C <valeur>] [-t <n>] [-h]

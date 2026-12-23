@@ -7,7 +7,6 @@
 # Description : Vérifie que le pare-feu Windows est actif sur chaque profil,
 #               rejette par défaut, et qu'aucune règle n'ouvre tout à tout le
 #               monde
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_pare_feu_windows.ps1 [-Profils <liste>]
 #               [-Exclure <texte>] [-SansRegles]

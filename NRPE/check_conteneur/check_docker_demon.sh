@@ -8,7 +8,6 @@
 #               containerd actifs, temps de réponse de l'API (un démon figé
 #               fait échouer toutes les autres sondes Docker par délai dépassé)
 #               et avertissements remontés par docker info
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_docker_demon.sh [-w <ms>] [-c <ms>] [-E <regex_avertissements>]
 #               [-l <libelle>] [-t <timeout>] [-h]

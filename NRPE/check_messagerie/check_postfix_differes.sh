@@ -6,7 +6,6 @@
 # Nom         : check_postfix_differes.sh
 # Description : Analyse les courriels différés d'un serveur Postfix : âge du
 #               plus ancien, motif dominant et domaines concernés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_postfix_differes.sh [-w <n>] [-c <n>] [-a <n>] [-A <n>]
 #               [-g <n>] [-x <valeur>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_m365_licences.sh
 # Description : Suit les licences Microsoft 365 : stock bientôt épuisé,
 #               abonnement expiré ou suspendu, licences payées et inutilisées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_m365_licences.sh <annuaire> [-u <valeur>] [-x <valeur>]
 #               [-l <valeur>] [-s <valeur>] [-E <valeur>] [-w <n>] [-c <n>]

@@ -7,7 +7,6 @@
 # Description : Supervise les tâches de fond de GitLab (Sidekiq) : attente dans
 #               les files, processus en marche, tâches définitivement
 #               abandonnées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_gitlab_sidekiq.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-f <n>] [-C <valeur>] [-t <n>] [-h]

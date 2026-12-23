@@ -7,7 +7,6 @@
 # Description : Compte les occurrences d'une expression régulière dans un journal
 #               depuis le passage précédent, à l'aide d'un curseur de position.
 #               Gère la rotation du fichier et les motifs d'exclusion
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_motif_log.sh -f <fichier> -p <motif> [-E <exclusion>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-s] [-I] [-R] [-h]

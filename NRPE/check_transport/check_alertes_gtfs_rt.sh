@@ -18,7 +18,6 @@
 #               remplace dans les versions récentes de la norme).
 #               -l et -s filtrent par ligne et par arrêt : une alerte est
 #               gardée si elle vise l'une des lignes OU l'un des arrêts.
-# Date        : 2026-10-09
 # Version     : 1.4
 # Usage       : ./check_alertes_gtfs_rt.sh -u <url_flux> [-l <lignes>] [-s <arrêts>] [-P <fichier_proto>] [-t <timeout>]
 # =============================================================================

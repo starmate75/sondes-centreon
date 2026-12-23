@@ -6,7 +6,6 @@
 # Nom         : check_usbguard.sh
 # Description : Contrôle USBGuard : démon actif, politique de blocage par
 #               défaut et périphériques USB refusés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_usbguard.sh [-w <n>] [-c <n>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

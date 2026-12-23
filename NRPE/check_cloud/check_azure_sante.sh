@@ -7,7 +7,6 @@
 # Description : Sépare les pannes d'Azure des vôtres : ressources déclarées
 #               indisponibles par la plateforme, incidents et maintenances
 #               annoncés
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_azure_sante.sh [-x <valeur>] [-u <valeur>]
 #               [-l <valeur>] [-g <valeur>] [-m] [-E <valeur>] [-t <n>]

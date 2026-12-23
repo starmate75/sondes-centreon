@@ -6,7 +6,6 @@
 # Nom         : check_vercel.sh
 # Description : Vérifie que le dernier déploiement de production d'un projet
 #               Vercel a réussi
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_vercel.sh <projet> [-u <valeur>] [-x <valeur>]
 #               [-e <valeur>] [-j <n>] [-b <n>] [-C <valeur>] [-t <n>] [-h]

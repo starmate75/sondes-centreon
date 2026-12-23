@@ -8,7 +8,6 @@
 #               l'hôte : erreurs d'E/S retenues par QEMU, latence moyenne
 #               des lectures, écritures et vidages (flush), IOPS et débit,
 #               entre deux contrôles
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_libvirt_disques.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <ms>] [-c <ms>] [-F <ms>] [-m <requêtes>]

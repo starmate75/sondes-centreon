@@ -6,7 +6,6 @@
 # Nom         : check_snmptrapd.sh
 # Description : Contrôle la réception des traps SNMP sur un poller : démons,
 #               port d'écoute, file en attente et paquets perdus
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_snmptrapd.sh [-p <n>] [-d <valeur>] [-f <valeur>]
 #               [-w <n>] [-c <n>] [-a <n>] [-r <valeur>] [-m <n>] [-h]

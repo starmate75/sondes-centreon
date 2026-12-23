@@ -27,7 +27,6 @@
 #                            nœuds (constaté le 2026-10-07 sur 3 clusters)
 #               Chaque contrôle peut être désactivé avec -i ; un contrôle
 #               désactivé n'interroge pas son endpoint.
-# Date        : 2026-12-23
 # Version     : 1.5
 # Usage       : ./check_scale_configuration.sh -H <ip_cluster> [-i <contrôle1,contrôle2>] [-t <timeout>]
 # =============================================================================

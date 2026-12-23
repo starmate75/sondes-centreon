@@ -7,7 +7,6 @@
 # Description : Surveille Flux CD : sources git, OCI et Helm illisibles,
 #               Kustomizations et HelmReleases qui ne s'appliquent plus, et
 #               synchronisations suspendues
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_flux.sh [-k <valeur>] [-K <valeur>] [-n <valeur>]
 #               [-E <valeur>] [-m <n>] [-s] [-t <n>] [-h]

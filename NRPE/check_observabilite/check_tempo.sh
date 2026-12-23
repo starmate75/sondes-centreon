@@ -6,7 +6,6 @@
 # Nom         : check_tempo.sh
 # Description : Supervise un serveur de traces Grafana Tempo : disponibilité,
 #               écriture des blocs vers le stockage et spans refusés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_tempo.sh <ip> [-p <n>] [-S] [-k] [-f <n>] [-w <n>]
 #               [-c <n>] [-t <n>] [-h]

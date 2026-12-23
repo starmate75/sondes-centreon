@@ -6,7 +6,6 @@
 # Nom         : check_thanos.sh
 # Description : Supervise un Thanos Query : disponibilité et état de chaque
 #               source interrogée (sidecar, store, ruler, receive)
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_thanos.sh <ip> [-p <n>] [-S] [-k] [-n <n>]
 #               [-r <valeur>] [-t <n>] [-h]

@@ -12,7 +12,6 @@
 #               qualité dépassée (indicateur de fonctionnement) → WARNING.
 #               Hub'Eau ne publie les résultats qu'une fois par mois
 #               environ : contrôler une fois par jour suffit.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_qualite_eau_potable.sh -i <code_insee> [-t <timeout>]
 # =============================================================================

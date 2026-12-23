@@ -7,7 +7,6 @@
 # Description : Surveille les clusters créés par Cluster API depuis leur
 #               cluster de gestion : clusters et machines en échec,
 #               provisionnement bloqué et groupes incomplets
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_cluster_api.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-m <n>] [-w <n>] [-t <n>] [-h]

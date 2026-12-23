@@ -7,7 +7,6 @@
 # Description : Relit en entier la dernière archive (tar, zip, 7z, gzip, xz,
 #               zstd) et contrôle sa somme de contrôle si un fichier .sha256
 #               l'accompagne
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_archive_integrite.sh [-d <valeur>] [-n <n>] [-c <n>]
 #               [-r <valeur>] [-t <n>] [-h]

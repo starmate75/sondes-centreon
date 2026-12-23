@@ -7,7 +7,6 @@
 # Description : Surveille les déploiements progressifs Argo Rollouts :
 #               déploiement dégradé ou annulé, et bascule canari ou bleu-vert
 #               laissée en pause
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_argo_rollouts.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-m <n>] [-p <n>] [-t <n>] [-h]

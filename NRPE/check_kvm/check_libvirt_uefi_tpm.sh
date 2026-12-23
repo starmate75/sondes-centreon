@@ -7,7 +7,6 @@
 # Description : Vérifie que les machines libvirt en UEFI ou avec un TPM virtuel
 #               ont tout ce qu'il faut pour redémarrer : micrologiciel,
 #               variables NVRAM, état du TPM, swtpm
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_libvirt_uefi_tpm.sh [-u <valeur>] [-E <valeur>] [-S]
 #               [-t <n>] [-h]

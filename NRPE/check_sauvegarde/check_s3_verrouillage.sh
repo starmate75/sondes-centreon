@@ -7,7 +7,6 @@
 # Description : Vérifie qu'un seau S3 de sauvegardes ne peut pas être effacé
 #               par un attaquant : verrouillage d'objets, durée de rétention et
 #               versions
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_s3_verrouillage.sh [-u <valeur>] [-b <valeur>]
 #               [-r <valeur>] [-j <n>] [-M] [-t <n>] [-C <valeur>] [-h]

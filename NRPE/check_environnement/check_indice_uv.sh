@@ -13,7 +13,6 @@
 #               deux jours, nuages compris.
 #               Requiert grib_get (paquet libeccodes-tools).
 #               Cache : /var/tmp/centreon_uv_<lat>_<lon> (par réseau, 3 h).
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_indice_uv.sh [-l <lat,lon>] [-w <indice>] [-c <indice>] [-t <timeout>]
 # =============================================================================

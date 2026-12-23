@@ -7,7 +7,6 @@
 # Description : Passe en revue les files d'un serveur ActiveMQ Classic par
 #               Jolokia : accumulation, absence de consommateur, messages en
 #               rebut, et limites du serveur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_activemq_files.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-c <n>] [-m <n>] [-M <n>] [-r <valeur>] [-x <valeur>]

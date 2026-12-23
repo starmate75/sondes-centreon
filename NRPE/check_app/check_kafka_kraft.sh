@@ -6,7 +6,6 @@
 # Nom         : check_kafka_kraft.sh
 # Description : Contrôle le quorum KRaft d'une grappe Kafka sans ZooKeeper :
 #               meneur, retard des contrôleurs et contrôleurs muets
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kafka_kraft.sh [-b <valeur>] [-d <valeur>]
 #               [-F <valeur>] [-n <n>] [-w <n>] [-c <n>] [-t <n>] [-h]

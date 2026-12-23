@@ -6,7 +6,6 @@
 # Nom         : check_harbor.sh
 # Description : Supervise un registre Harbor : santé de chaque composant,
 #               espace du stockage et registres distants reliés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_harbor.sh <ip> [-p <n>] [-H] [-k] [-w <n>] [-c <n>]
 #               [-C <valeur>] [-t <n>] [-h]

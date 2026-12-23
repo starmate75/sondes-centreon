@@ -7,7 +7,6 @@
 # Description : Compare les répliques voulues et en service des services Docker
 #               Swarm, et signale les mises à jour interrompues ou annulées
 #               automatiquement
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_docker_swarm_services.sh [-E <valeur>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

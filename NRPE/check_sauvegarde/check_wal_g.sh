@@ -7,7 +7,6 @@
 # Description : Contrôle les sauvegardes WAL-G vers un stockage objet :
 #               dernière sauvegarde de base, et journaux de transactions sans
 #               trou
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_wal_g.sh [-f <valeur>] [-u <valeur>] [-w <n>] [-c <n>]
 #               [-W] [-t <n>] [-h]

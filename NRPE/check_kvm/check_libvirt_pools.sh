@@ -8,7 +8,6 @@
 #               remplissage, et surengagement des volumes fins (ce que les
 #               disques des domaines peuvent encore réclamer face à la place
 #               réellement libre), calculé par support physique
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_pools.sh [-U <uri>] [-p <regex>] [-w <pct>]
 #               [-c <pct>] [-o <pct>] [-t <délai>] [-h]

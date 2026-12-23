@@ -7,7 +7,6 @@
 # Description : Supervise le stockage d'un serveur Prometheus : configuration
 #               refusée, corruptions, compactions et journal WAL en échec,
 #               blocs persistés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_prometheus_tsdb.sh <ip> [-p <n>] [-S] [-k] [-f <n>]
 #               [-a <n>] [-t <n>] [-h]

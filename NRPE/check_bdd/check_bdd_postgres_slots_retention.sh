@@ -8,7 +8,6 @@
 #               PostgreSQL (physique ou logique), l'état de réservation des
 #               WAL (wal_status : extended, unreserved, lost) et la taille
 #               totale de pg_wal
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_postgres_slots_retention.sh <hote> [-p <port>]
 #               [-d <base>] [-C <credentials>] [-w <Mo>] [-c <Mo>]

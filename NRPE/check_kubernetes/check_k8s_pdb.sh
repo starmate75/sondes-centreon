@@ -8,7 +8,6 @@
 #               interruption et bloqueront un drain, donc une maintenance ou
 #               une mise à jour de nœud : blocage par construction (budget
 #               impossible à satisfaire) ou faute de pods sains
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_k8s_pdb.sh [-n <namespace>] [-k <kubeconfig>]
 #               [-C <contexte>] [-E <regex_exclusion>] [-l <libelle>] [-t <timeout>] [-h]

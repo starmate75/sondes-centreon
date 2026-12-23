@@ -6,7 +6,6 @@
 # Nom         : check_squid.sh
 # Description : Supervise un mandataire Squid : page réellement demandée à
 #               travers lui, descripteurs, taux de cache et requêtes en erreur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_squid.sh <ip> [-p <n>] [-S] [-k] [-u <valeur>] [-f <n>]
 #               [-e <n>] [-E <n>] [-w <n>] [-c <n>] [-C <valeur>] [-t <n>] [-h]

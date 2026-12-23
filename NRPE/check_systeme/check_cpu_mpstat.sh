@@ -6,7 +6,6 @@
 # Nom         : check_cpu_mpstat.sh
 # Description : Vérifie l'utilisation CPU (user/system/iowait) et identifie les
 #               processus responsables en cas d'alerte
-# Date        : 2026-08-06
 # Version     : 2.0
 # Usage       : ./check_cpu_mpstat.sh [-w <warn>] [-c <crit>] [-i <intervalle>] [-n <rapports>] [-p <top>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

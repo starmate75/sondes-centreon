@@ -6,7 +6,6 @@
 # Nom         : check_incus_grappe.sh
 # Description : Surveille une grappe Incus ou LXD : membres hors ligne ou
 #               évacués, et marge avant la perte du quorum de sa base répartie
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_incus_grappe.sh [-E <valeur>] [-o <valeur>] [-t <n>]
 #               [-h]

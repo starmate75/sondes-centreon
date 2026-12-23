@@ -6,7 +6,6 @@
 # Nom         : check_rundeck.sh
 # Description : Supervise un serveur Rundeck : disponibilité, mode d'exécution
 #               (actif ou passif), file du planificateur et mémoire Java
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rundeck.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-b <valeur>] [-v <n>] [-C <valeur>] [-t <n>] [-h]

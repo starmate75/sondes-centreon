@@ -6,7 +6,6 @@
 # Nom         : check_proxmox_disques.sh
 # Description : Contrôle les disques physiques et les pools ZFS de chaque nœud
 #               Proxmox VE, par l'API, sans rien installer sur les nœuds
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_disques.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-C <valeur>] [-t <n>] [-h]

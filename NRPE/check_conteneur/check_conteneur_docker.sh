@@ -6,7 +6,6 @@
 # Nom         : check_conteneur_docker.sh
 # Description : Vérifie l'état d'exécution d'une liste de conteneurs Docker ; avec -a, un conteneur
 #               arrêté volontairement (docker stop) est considéré comme normal
-# Date        : 2026-12-22
 # Version     : 2.2
 # Usage       : ./check_conteneur_docker.sh -n <cont1,cont2,...> [-a]
 # =============================================================================

@@ -20,7 +20,6 @@
 #               CRITICAL au-delà d'un multiple du seuil.
 #               Cache : /var/tmp/centreon_sentinelles_<indicateur>.json (6 h) ;
 #               l'API limite à 15 requêtes par 10 minutes et par IP.
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_epidemies.sh [-R <code région>] [-I <indicateurs>] [-a <années>] [-c <multiple>] [-t <timeout>]
 # =============================================================================

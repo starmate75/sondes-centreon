@@ -7,7 +7,6 @@
 # Description : Vérifie qu'un domaine figure toujours dans la liste HSTS
 #               préchargée des navigateurs, et qu'il en respecte encore les
 #               conditions
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_hsts_preload.sh <domaine> [-u <valeur>] [-x <valeur>]
 #               [-A] [-t <n>] [-h]

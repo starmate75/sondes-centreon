@@ -6,7 +6,6 @@
 # Nom         : check_jeu_donnees.sh
 # Description : Vérifie qu'un jeu de données de data.gouv.fr est toujours
 #               publié, à jour, et que ses fichiers se téléchargent
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_jeu_donnees.sh <jeu> [-u <valeur>] [-x <valeur>]
 #               [-j <n>] [-f <valeur>] [-n <n>] [-t <n>] [-h]

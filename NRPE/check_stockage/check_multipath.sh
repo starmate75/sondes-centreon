@@ -7,7 +7,6 @@
 # Description : Détecte les chemins multipath dégradés vers le SAN : chemins
 #               failed ou faulty, groupes actifs et périphériques ne disposant
 #               plus que d'un seul chemin
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_multipath.sh [-m <chemins|redondance>] [-f <regex>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]

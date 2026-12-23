@@ -13,7 +13,6 @@
 #               un bulletin de plus de 36 h est signalé et laisse OK.
 #               Complète check_risque_incendie.sh (indice calculé au point).
 #               Cache : /var/tmp/centreon_meteo_forets.csv (1 h).
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_meteo_forets.sh [-d <département>] [-w <niveau>] [-c <niveau>] [-t <timeout>]
 # =============================================================================

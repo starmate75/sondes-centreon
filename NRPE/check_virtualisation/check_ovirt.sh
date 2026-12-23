@@ -7,7 +7,6 @@
 # Description : Supervise une infrastructure oVirt ou RHV via son API REST :
 #               état des hôtes et des domaines de stockage, VM non réactives et
 #               santé du moteur
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_ovirt.sh -H <moteur> -u <utilisateur@profil> -p <motdepasse>
 #               -m <hotes|stockage|vm|moteur> [-w <warn>] [-c <crit>]

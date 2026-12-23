@@ -14,7 +14,6 @@
 #               nœuds hétérogènes. Une hausse (ajout de matériel) met la
 #               référence à jour ; une baisse voulue (remplacement) s'acquitte
 #               avec -R, qui réenregistre les valeurs actuelles.
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_scale_materiel_noeuds.sh -H <ip_cluster> [-m <pct>] [-d <répertoire>] [-R] [-t <timeout>]
 # =============================================================================

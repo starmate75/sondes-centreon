@@ -7,7 +7,6 @@
 # Description : Interroge un serveur Memcached : taux de succès du cache,
 #               occupation mémoire, évictions et connexions. Un cache qui évince
 #               en permanence coûte plus qu'il ne rapporte
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_memcached.sh -m <hit_ratio|memoire|evictions|connexions>
 #               [-H <hote>] [-P <port>] [-w <warn>] [-c <crit>]

@@ -9,7 +9,6 @@
 #               temps de réponse, recherche réelle dans la base, nombre
 #               minimal d'entrées, et retard de réplication OpenLDAP par
 #               comparaison du contextCSN avec d'autres serveurs
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_ldap.sh <ip> [-p <port>] [-S] [-Z] [-k] [-b <base>]
 #               [-f <filtre>] [-n <min_entrees>] [-C <credentials>]

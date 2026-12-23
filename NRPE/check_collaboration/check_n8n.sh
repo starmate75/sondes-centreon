@@ -6,7 +6,6 @@
 # Nom         : check_n8n.sh
 # Description : Supervise un serveur d'automatisation n8n : base accessible,
 #               exécutions en échec et automatisations désactivées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_n8n.sh <ip> [-p <n>] [-S] [-k] [-f <n>] [-w <n>]
 #               [-c <n>] [-e <valeur>] [-x <valeur>] [-C <valeur>] [-t <n>]

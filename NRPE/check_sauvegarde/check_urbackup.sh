@@ -6,7 +6,6 @@
 # Nom         : check_urbackup.sh
 # Description : Contrôle un serveur UrBackup : clients sans sauvegarde de
 #               fichiers ou d'image récente, et clients qu'on ne voit plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_urbackup.sh [-b <valeur>] [-w <n>] [-c <n>] [-i <n>]
 #               [-A <n>] [-E <valeur>] [-t <n>] [-h]

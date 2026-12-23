@@ -6,7 +6,6 @@
 # Nom         : check_websocket.sh
 # Description : Ouvre une vraie connexion WebSocket : négociation, preuve de
 #               protocole et aller-retour ping-pong
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_websocket.sh <ip> [-p <n>] [-S] [-b <valeur>]
 #               [-n <valeur>] [-o <valeur>] [-P <valeur>] [-w <n>] [-c <n>]

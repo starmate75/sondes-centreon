@@ -6,7 +6,6 @@
 # Nom         : check_thanos_compactor.sh
 # Description : Supervise le compacteur Thanos : arrêt sur erreur, compactions
 #               en échec et accès au stockage objet
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_thanos_compactor.sh <ip> [-p <n>] [-S] [-k] [-f <n>]
 #               [-a <n>] [-t <n>] [-h]

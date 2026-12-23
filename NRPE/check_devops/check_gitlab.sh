@@ -6,7 +6,6 @@
 # Nom         : check_gitlab.sh
 # Description : Supervise un serveur GitLab par /-/readiness : base de données,
 #               caches, Gitaly, files, sessions, et temps de réponse
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_gitlab.sh <ip> [-p <n>] [-H] [-k] [-w <n>] [-c <n>]
 #               [-t <n>] [-h]

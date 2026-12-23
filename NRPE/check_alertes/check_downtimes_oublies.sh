@@ -6,7 +6,6 @@
 # Nom         : check_downtimes_oublies.sh
 # Description : Repère les arrêts programmés Centreon trop longs, ou posés sur
 #               une ressource revenue à la normale depuis longtemps
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_downtimes_oublies.sh [-j <n>] [-o <n>] [-w <n>]
 #               [-c <n>] [-E <valeur>] [-f <valeur>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Contrôle le sous-système d'audit : démon actif, règles chargées,
 #               événements perdus faute de tampon et anomalies relevées sur la
 #               période
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_auditd.sh [-m <service|regles|perdus|anomalies>]
 #               [-n <nb_regles>] [-H <heures>] [-w <warn>] [-c <crit>]

@@ -6,7 +6,6 @@
 # Nom         : check_gcp_sql.sh
 # Description : Surveille les instances Google Cloud SQL : état, disque,
 #               processeur et sauvegardes automatiques
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_gcp_sql.sh [-p <valeur>] [-x <valeur>] [-u <valeur>]
 #               [-w <n>] [-c <n>] [-m <n>] [-M <n>] [-a <n>] [-A <n>]

@@ -6,7 +6,6 @@
 # Nom         : check_rundeck_travaux.sh
 # Description : Contrôle les travaux Rundeck de tous les projets : dernière
 #               exécution en échec, ou exécution qui n'en finit pas
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rundeck_travaux.sh <ip> [-p <n>] [-S] [-k]
 #               [-P <valeur>] [-x <valeur>] [-j <n>] [-m <n>] [-b <valeur>]

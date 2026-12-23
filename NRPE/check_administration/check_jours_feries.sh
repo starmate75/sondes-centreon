@@ -6,7 +6,6 @@
 # Nom         : check_jours_feries.sh
 # Description : Annonce les jours fériés qui approchent, et les ponts
 #               possibles, pour préparer astreintes, sauvegardes et livraisons
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_jours_feries.sh [-u <valeur>] [-x <valeur>]
 #               [-z <valeur>] [-w <n>] [-J] [-t <n>] [-h]

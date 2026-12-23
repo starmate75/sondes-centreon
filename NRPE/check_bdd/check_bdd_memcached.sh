@@ -8,7 +8,6 @@
 #               client à installer : occupation de la mémoire, évictions et
 #               taux de succès entre deux contrôles, connexions par rapport
 #               au maximum et connexions refusées
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_bdd_memcached.sh <hote> [-p <port>] [-e <evictions/min>]
 #               [-E <evictions/min>] [-s <%>] [-o <%>] [-O <%>]

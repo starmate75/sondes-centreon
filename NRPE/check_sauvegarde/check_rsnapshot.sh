@@ -6,7 +6,6 @@
 # Nom         : check_rsnapshot.sh
 # Description : Vérifie les sauvegardes rsnapshot : dernier passage de chaque
 #               niveau, erreurs au journal, verrou oublié et rotation complète
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rsnapshot.sh [-f <valeur>] [-w <n>] [-c <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

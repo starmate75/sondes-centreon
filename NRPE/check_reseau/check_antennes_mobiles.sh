@@ -7,7 +7,6 @@
 # Description : Signale les antennes de téléphonie mobile en panne ou en
 #               maintenance dans un secteur, d'après la liste quotidienne de
 #               l'Arcep
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_antennes_mobiles.sh [-u <valeur>] [-x <valeur>]
 #               [-z <valeur>] [-o <valeur>] [-M] [-c <n>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_proxmox_services.sh
 # Description : Vérifie les démons Proxmox VE de chaque nœud : pve-cluster,
 #               pvestatd, pvescheduler, corosync, pare-feu
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_services.sh <ip> [-p <n>] [-H] [-k]
 #               [-s <valeur>] [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

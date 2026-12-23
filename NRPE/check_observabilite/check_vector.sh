@@ -6,7 +6,6 @@
 # Nom         : check_vector.sh
 # Description : Supervise un agent Vector : erreurs et événements perdus par
 #               composant, tampons remplis et débit reçu
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_vector.sh <ip> [-p <n>] [-S] [-k] [-f <n>] [-w <n>]
 #               [-m <n>] [-t <n>] [-h]

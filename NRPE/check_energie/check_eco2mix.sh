@@ -6,7 +6,6 @@
 # Nom         : check_eco2mix.sh
 # Description : Suit le réseau électrique français en temps réel (RTE éCO2mix)
 #               : intensité carbone, consommation et écart avec la prévision
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_eco2mix.sh [-u <valeur>] [-x <valeur>] [-w <n>]
 #               [-c <n>] [-m <n>] [-e <n>] [-t <n>] [-h]

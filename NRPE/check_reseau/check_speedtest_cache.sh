@@ -6,7 +6,6 @@
 # Nom         : check_speedtest_cache.sh
 # Description : Contrôle le débit Internet en LISANT le cache produit par
 #               mesure_speedtest.sh (cron 04h00). Ne lance JAMAIS de speedtest.
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_speedtest_cache.sh -w <warn Mb/s> -c <crit Mb/s>
 #                                          [-W <warn montant>] [-C <crit montant>]

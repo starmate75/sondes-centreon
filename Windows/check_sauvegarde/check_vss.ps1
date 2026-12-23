@@ -6,7 +6,6 @@
 # Nom         : check_vss.ps1
 # Description : Contrôle les clichés instantanés de Windows (VSS) : rédacteurs
 #               en échec, âge du dernier cliché et place réservée
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_vss.ps1 [-Volumes <liste>] [-Warning <n>]
 #               [-Critical <n>] [-Place <n>]

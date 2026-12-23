@@ -9,7 +9,6 @@
 #               longue, format de fond non déclaré, fond partagé ouvert en
 #               écriture par un autre domaine, fond modifié après la création
 #               de son recouvrement
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_qemu_img_chaines.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <niveaux>] [-c <niveaux>] [-t <délai>] [-h]

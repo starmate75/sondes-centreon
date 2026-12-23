@@ -7,7 +7,6 @@
 # Description : Signale les rappels de produits publiés par RappelConso qui
 #               correspondent à une marque, un type de produit ou un
 #               code-barres
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rappels_produits.sh <recherche> [-u <valeur>]
 #               [-x <valeur>] [-j <n>] [-c <valeur>] [-E <valeur>] [-t <n>]

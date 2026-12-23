@@ -8,7 +8,6 @@
 #               invité planté, domaine en pause sur erreur d'E/S ou chien de
 #               garde, pause oubliée, domaine en autostart arrêté, état
 #               sauvegardé (managedsave) jamais repris, domaines attendus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_libvirt_domaines.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-n <dom1,dom2>] [-s <jours>] [-t <délai>] [-h]

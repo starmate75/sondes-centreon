@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Apache Tomcat par sa page d'état : fils
 #               d'exécution de chaque connecteur, mémoire Java et requêtes en
 #               erreur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_tomcat.sh <ip> [-p <n>] [-S] [-k] [-f <n>] [-w <n>]
 #               [-c <n>] [-m <n>] [-e <n>] [-C <valeur>] [-t <n>] [-h]

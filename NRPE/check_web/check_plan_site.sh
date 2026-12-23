@@ -7,7 +7,6 @@
 # Description : Contrôle le plan d'un site (sitemap.xml) et demande un
 #               échantillon de ses pages : pages mortes, redirigées ou en
 #               erreur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_plan_site.sh <site> [-p <n>] [-H] [-k] [-b <valeur>]
 #               [-n <n>] [-w <n>] [-c <n>] [-m <n>] [-t <n>] [-h]

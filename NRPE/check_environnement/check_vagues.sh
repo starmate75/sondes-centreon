@@ -10,7 +10,6 @@
 #               heures avec son heure, température de l'eau, et record du
 #               point depuis octobre 2021 (début des archives du modèle).
 #               Seuils -w/-c sur la hauteur maximale prévue des vagues (m).
-# Date        : 2026-12-22
 # Version     : 1.6
 # Usage       : ./check_vagues.sh -l <lat,lon> [-H <heures>] [-w <m>] [-c <m>] [-t <timeout>]
 # =============================================================================

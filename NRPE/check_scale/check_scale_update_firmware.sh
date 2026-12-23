@@ -14,7 +14,6 @@
 #               L'API renvoyant tout le cluster, seul le nœud interrogé (-H =
 #               IP LAN ou backplane) est évalué ; avec l'IP du cluster, tous
 #               les nœuds le sont, et la sortie nomme le nœud en défaut.
-# Date        : 2026-12-23
 # Version     : 1.4
 # Usage       : ./check_scale_update_firmware.sh -H <ip_noeud> [-t <timeout>]
 # =============================================================================

@@ -6,7 +6,6 @@
 # Nom         : check_vmware_cluster.sh
 # Description : Surveille un cluster vSphere : hôtes déconnectés ou en
 #               maintenance, état de HA et DRS, et marge de basculement
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_vmware_cluster.sh -m <hotes|ha|ressources> [-C <cluster>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]

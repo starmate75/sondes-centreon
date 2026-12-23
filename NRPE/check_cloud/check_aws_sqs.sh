@@ -6,7 +6,6 @@
 # Nom         : check_aws_sqs.sh
 # Description : Surveille les files Amazon SQS : âge du plus vieux message,
 #               messages en attente et files de rebut
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_sqs.sh [-r <valeur>] [-P <valeur>] [-w <n>]
 #               [-c <n>] [-n <n>] [-N <n>] [-d <valeur>] [-f <valeur>]

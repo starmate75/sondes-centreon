@@ -7,7 +7,6 @@
 # Description : Surveille la table d'adresses MAC d'un commutateur en SNMP :
 #               remplissage, port qui porte trop d'adresses et présence d'un
 #               équipement
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_table_mac.sh <ip> [-p <n>] [-C <valeur>] [-v <valeur>]
 #               [-F <valeur>] [-w <n>] [-c <n>] [-n <n>] [-x <valeur>]

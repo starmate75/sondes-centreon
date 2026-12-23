@@ -6,7 +6,6 @@
 # Nom         : check_memoire.sh
 # Description : Vérifie le taux d'utilisation de la RAM et identifie les
 #               processus les plus consommateurs en cas d'alerte
-# Date        : 2026-08-06
 # Version     : 3.0
 # Usage       : ./check_memoire.sh [-w <warn>] [-c <crit>] [-p <top>] [-a]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

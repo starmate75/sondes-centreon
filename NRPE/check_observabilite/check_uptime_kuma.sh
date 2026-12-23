@@ -7,7 +7,6 @@
 # Description : Remonte l'état des moniteurs d'un serveur Uptime Kuma :
 #               moniteurs en panne, en attente, et certificats proches de
 #               l'expiration
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_uptime_kuma.sh <ip> [-p <n>] [-S] [-k] [-i <valeur>]
 #               [-x <valeur>] [-c <n>] [-C <valeur>] [-t <n>] [-h]

@@ -11,7 +11,6 @@
 #               par de la gigue ou de la perte. Le verdict porte sur le MOS moyen
 #               de la fenêtre et sur la part d'appels passés sous le seuil
 #               d'acceptabilité.
-# Date        : 2026-08-31
 # Version     : 1.0
 # Usage       : ./check_sewan_appels_qualite_mos.sh [-d <rep>] [-w <mos>] [-c <mos>] [-p <taux>] [-F <min>]
 # =============================================================================

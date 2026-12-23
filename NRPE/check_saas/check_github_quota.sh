@@ -6,7 +6,6 @@
 # Nom         : check_github_quota.sh
 # Description : Suit le quota d'appels à l'API de GitHub, celui d'un jeton ou
 #               celui de l'adresse IP du poller
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_github_quota.sh [-u <valeur>] [-x <valeur>] [-w <n>]
 #               [-c <n>] [-r <valeur>] [-C <valeur>] [-t <n>] [-h]

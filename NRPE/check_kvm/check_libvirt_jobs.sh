@@ -8,7 +8,6 @@
 #               sauvegardes, migrations, sauvegardes d'état, copies, commits
 #               et tirages de blocs ; travaux trop longs, figés, migration
 #               qui ne converge pas, miroir prêt qui attend son pivot
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_jobs.sh [-U <uri>] [-d <regex>] [-x <regex>]
 #               [-w <min>] [-c <min>] [-i <itérations>] [-r <min>]

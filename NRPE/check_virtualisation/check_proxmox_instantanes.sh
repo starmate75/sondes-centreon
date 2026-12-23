@@ -6,7 +6,6 @@
 # Nom         : check_proxmox_instantanes.sh
 # Description : Repère les instantanés oubliés sur les machines et conteneurs
 #               Proxmox VE
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_instantanes.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-n <n>] [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

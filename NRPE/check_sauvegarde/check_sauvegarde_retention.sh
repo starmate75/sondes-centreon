@@ -6,7 +6,6 @@
 # Nom         : check_sauvegarde_retention.sh
 # Description : Vérifie que les sauvegardes couvrent bien la durée promise :
 #               profondeur, jours manquants et ménage des anciennes
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_sauvegarde_retention.sh [-d <valeur>] [-j <n>] [-p <n>]
 #               [-m <n>] [-x <n>] [-D] [-h]

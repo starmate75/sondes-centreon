@@ -6,7 +6,6 @@
 # Nom         : check_wsus.ps1
 # Description : Surveille un serveur WSUS : synchronisation avec Microsoft,
 #               postes muets et postes en échec
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_wsus.ps1 [-Warning <n>] [-Critical <n>] [-Jours <n>]
 #               [-Muets <n>] [-Echecs <n>] [-Port <n>] [-Https]

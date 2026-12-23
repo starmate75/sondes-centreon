@@ -15,7 +15,6 @@
 #               condition.capacity.restricted) — contrairement au champ
 #               "isOK", qui n'indique que la validité du polling interne et
 #               non l'état du défaut.
-# Date        : 2026-12-23
 # Version     : 1.6
 # Usage       : ./check_scale_capacity.sh -H <ip_noeud> [-t <timeout>]
 # =============================================================================

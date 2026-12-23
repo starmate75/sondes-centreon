@@ -6,7 +6,6 @@
 # Nom         : check_optiques_sfp.sh
 # Description : Lit les modules optiques SFP, SFP+ et QSFP d'un serveur :
 #               puissance reçue et émise, température et alarmes du module
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_optiques_sfp.sh [-i <valeur>] [-w <n>] [-T <n>]
 #               [-t <n>] [-h]

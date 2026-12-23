@@ -6,7 +6,6 @@
 # Nom         : check_supervisord.sh
 # Description : Contrôle les programmes gérés par Supervisor : programme en
 #               échec, en boucle de relance ou arrêté
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_supervisord.sh [-F <valeur>] [-S] [-e <valeur>]
 #               [-x <valeur>] [-n <n>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Contrôle les enregistrements d'authentification du courrier d'un
 #               domaine : présence et politique de SPF, DKIM et DMARC. Une
 #               politique absente ou permissive laisse usurper le domaine
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_spf_dkim_dmarc.sh -d <domaine> [-m <complet|spf|dkim|dmarc>]
 #               [-s <selecteur>] [-p <politique_mini>] [-l <libelle>]

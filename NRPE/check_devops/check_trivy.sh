@@ -7,7 +7,6 @@
 # Description : Compte les vulnérabilités corrigeables des images de
 #               conteneurs, analysées par Trivy, et nomme les images les plus
 #               touchées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_trivy.sh [-F <valeur>] [-G] [-i <valeur>] [-s <valeur>]
 #               [-w <n>] [-c <n>] [-a <n>] [-x <valeur>] [-h]

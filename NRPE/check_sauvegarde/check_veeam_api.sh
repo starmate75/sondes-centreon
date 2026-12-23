@@ -7,7 +7,6 @@
 # Description : Supervise Veeam Backup & Replication par son API REST v1 :
 #               résultat des jobs, âge de la dernière sauvegarde réussie et
 #               espace restant sur les dépôts
-# Date        : 2026-12-23
 # Version     : 1.1
 # Usage       : ./check_veeam_api.sh -H <hote> -u <utilisateur> -p <motdepasse>
 #               -m <jobs|sessions|depots> [-P <port>] [-w <warn>] [-c <crit>]

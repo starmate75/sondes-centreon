@@ -6,7 +6,6 @@
 # Nom         : check_fuites_services.sh
 # Description : Signale les fuites de données nouvellement connues qui touchent
 #               les services en ligne utilisés, d'après Have I Been Pwned
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_fuites_services.sh [-u <valeur>] [-x <valeur>]
 #               [-f <valeur>] [-j <n>] [-t <n>] [-h]

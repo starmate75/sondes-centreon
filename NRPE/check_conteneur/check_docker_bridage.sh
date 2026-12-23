@@ -7,7 +7,6 @@
 # Description : Détecte les conteneurs Docker freinés par leurs propres limites
 #               : processeur bridé et mémoire au plafond, alors que l'hôte est
 #               au repos
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_docker_bridage.sh [-f <n>] [-w <n>] [-c <n>]
 #               [-E <valeur>] [-t <n>] [-h]

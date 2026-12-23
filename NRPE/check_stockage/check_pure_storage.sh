@@ -7,7 +7,6 @@
 # Description : Supervise une baie Pure Storage FlashArray via son API REST :
 #               occupation et taux de réduction, composants matériels en défaut
 #               et réplications en retard
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_pure_storage.sh -H <baie> -T <jeton_api>
 #               -m <capacite|materiel|replication> [-w <warn>] [-c <crit>]

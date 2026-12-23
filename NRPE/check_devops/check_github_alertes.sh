@@ -7,7 +7,6 @@
 # Description : Compte les alertes de sécurité ouvertes d'un dépôt GitHub :
 #               dépendances vulnérables (Dependabot), failles du code et
 #               secrets publiés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_github_alertes.sh <depot> [-u <valeur>] [-x <valeur>]
 #               [-g <valeur>] [-S <valeur>] [-C <valeur>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_rclone_miroir.sh
 # Description : Compare un répertoire à sa copie dans le cloud avec rclone :
 #               fichiers manquants, différents, et place occupée à destination
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rclone_miroir.sh [-s <valeur>] [-d <valeur>]
 #               [-f <valeur>] [-w <n>] [-c <n>] [-a <n>] [-m <n>] [-t <n>] [-h]

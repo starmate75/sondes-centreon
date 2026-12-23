@@ -6,7 +6,6 @@
 # Nom         : check_sauvegarde_windows.ps1
 # Description : Contrôle la Sauvegarde Windows Server : date et résultat de la
 #               dernière sauvegarde, planification et nombre de versions
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_sauvegarde_windows.ps1 [-Warning <n>] [-Critical <n>]
 #               [-Versions <n>]

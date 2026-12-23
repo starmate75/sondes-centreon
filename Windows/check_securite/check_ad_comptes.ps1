@@ -7,7 +7,6 @@
 # Description : Surveille les comptes d'un domaine Active Directory :
 #               verrouillages, mots de passe expirés ou sans expiration,
 #               comptes dormants et âge du compte krbtgt
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_ad_comptes.ps1 [-Warning <n>] [-Critical <n>]
 #               [-Dormants <n>] [-DormantsMax <n>] [-SansExpirationMax <n>]

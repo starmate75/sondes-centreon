@@ -7,7 +7,6 @@
 # Description : Exploite les rapports de Trivy Operator dans un cluster
 #               Kubernetes : failles critiques corrigeables des images en
 #               service et secrets oubliés dans une image
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_trivy_operateur.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-w <n>] [-c <n>] [-H] [-T]

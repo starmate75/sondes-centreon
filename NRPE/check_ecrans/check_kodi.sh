@@ -7,7 +7,6 @@
 # Description : Surveille une machine Kodi par JSON-RPC : application figée,
 #               boîte de dialogue bloquante, médiathèque vidée et extensions
 #               cassées
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_kodi.sh <ip> [-p <n>] [-S] [-k] [-f <n>] [-s <n>]
 #               [-m <valeur>] [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

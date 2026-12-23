@@ -7,7 +7,6 @@
 # Description : Recense les conteneurs Kubernetes sans réservation ni limite de
 #               mémoire : le planificateur les place à l'aveugle, et une fuite
 #               chez l'un fait évincer ses voisins
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_limites.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-w <n>] [-c <n>] [-r] [-t <n>]

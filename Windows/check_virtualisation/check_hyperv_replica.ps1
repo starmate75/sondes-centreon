@@ -6,7 +6,6 @@
 # Nom         : check_hyperv_replica.ps1
 # Description : Contrôle la réplication Hyper-V (Hyper-V Replica) : machines en
 #               erreur, retard de la copie et réplications suspendues
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_hyperv_replica.ps1 [-Warning <n>] [-Critical <n>]
 #               [-Attendues <liste>]

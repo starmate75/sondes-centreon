@@ -8,7 +8,6 @@
 #               Prometheus (règles de Prometheus, ou Alertmanager une fois
 #               silences et inhibitions appliqués), selon leur sévérité, et les
 #               cibles de collecte injoignables
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_prometheus_alertes.sh -u <url> [-m <alertes|alertmanager|cibles>]
 #               [-E <regex_exclusion>] [-a <auth>] [-k] [-w <warn>] [-c <crit>]

@@ -6,7 +6,6 @@
 # Nom         : check_vmware_vsan.sh
 # Description : Surveille le stockage vSAN d'une grappe VMware : partition du
 #               réseau, disques en défaut et remplissage
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_vmware_vsan.sh <ip> [-p <n>] [-k] [-w <n>] [-c <n>]
 #               [-E <valeur>] [-C <valeur>] [-h]

@@ -7,7 +7,6 @@
 # Description : Mesure la consommation PoE d'un commutateur via la POWER-ETHERNET
 #               MIB : puissance consommée rapportée au budget disponible et
 #               ports en défaut d'alimentation. Sans équivalent NRPE
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_poe.sh -H <hote> [-m <budget|ports>] [-C <communaute>]
 #               [-v <version>] [-w <warn>] [-c <crit>] [-l <libelle>]

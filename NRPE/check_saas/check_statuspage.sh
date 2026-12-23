@@ -7,7 +7,6 @@
 # Description : Lit la page d'état publique d'un fournisseur au format
 #               Statuspage (GitHub, Cloudflare, Discord, Atlassian, Scaleway,
 #               OpenAI…) et n'alerte que sur les composants utilisés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statuspage.sh <page> [-x <valeur>] [-c <valeur>]
 #               [-i <valeur>] [-m] [-L] [-t <n>] [-h]

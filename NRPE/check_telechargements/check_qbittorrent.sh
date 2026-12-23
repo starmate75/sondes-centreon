@@ -6,7 +6,6 @@
 # Nom         : check_qbittorrent.sh
 # Description : Surveille qBittorrent : torrents en erreur ou bloqués, place
 #               disque et connexion au réseau
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_qbittorrent.sh <ip> [-p <n>] [-S] [-k] [-b <n>]
 #               [-g <n>] [-G <n>] [-f] [-E <valeur>] [-C <valeur>] [-t <n>]

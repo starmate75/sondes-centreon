@@ -6,7 +6,6 @@
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.1
-# DATE        : 2026-12-23
 # =============================================================================
 # EXIT CODES  : 0=OK, 1=WARNING, 2=CRITICAL, 3=UNKNOWN
 # =============================================================================

@@ -7,7 +7,6 @@
 # Description : Surveille les tunnels IPsec d'une passerelle Linux (strongSwan,
 #               libreswan) : associations montées, tunnels attendus absents et
 #               volume transporté
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_ipsec.sh [-m <tunnels|volume|duree>] [-n <nom_connexion>]
 #               [-N <nb_attendu>] [-w <warn>] [-c <crit>] [-l <libelle>]

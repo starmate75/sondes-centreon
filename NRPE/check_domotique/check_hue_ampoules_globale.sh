@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_hue_ampoules_globale.sh
 # Description : Vérifie la joignabilité des ampoules Philips Hue
-# Date        : 2026-12-23
 # Version     : 2.4
 # Usage       : ./check_hue_ampoules_globale.sh -H <bridge_ip> [-T <token>] [-t <timeout>]
 # =============================================================================

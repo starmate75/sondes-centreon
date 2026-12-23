@@ -7,7 +7,6 @@
 # Description : Surveille la capacité d'un cluster Kubernetes : réservations CPU
 #               et mémoire (requests) et nombre de pods par nœud rapportés à
 #               l'allouable, autoscalers (HPA) saturés ou privés de métriques
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_k8s_capacite.sh -m <cpu|memoire|pods|hpa>
 #               [-k <kubeconfig>] [-C <contexte>] [-E <regex_exclusion>]

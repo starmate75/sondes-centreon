@@ -7,7 +7,6 @@
 # Description : Teste chaque source de données déclarée dans Grafana, comme le
 #               fait le bouton « Save & test », et signale celles qui ne
 #               répondent plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_grafana_datasources.sh <ip> [-p <n>] [-S] [-k]
 #               [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

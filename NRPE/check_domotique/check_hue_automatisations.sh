@@ -11,7 +11,6 @@
 #               sans rien signaler ailleurs → WARNING, avec son dernier
 #               message d'erreur (last_error). Les automatisations désactivées
 #               volontairement (enabled = false) ne sont pas évaluées.
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_hue_automatisations.sh -H <bridge_ip> [-T <token>] [-t <timeout>]
 # =============================================================================

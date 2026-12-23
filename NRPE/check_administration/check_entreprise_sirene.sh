@@ -6,7 +6,6 @@
 # Nom         : check_entreprise_sirene.sh
 # Description : Vérifie qu'une entreprise française (client, fournisseur,
 #               hébergeur) est toujours en activité au répertoire Sirene
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_entreprise_sirene.sh <siren> [-u <valeur>]
 #               [-x <valeur>] [-d <valeur>] [-t <n>] [-h]

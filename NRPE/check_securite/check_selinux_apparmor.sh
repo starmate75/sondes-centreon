@@ -7,7 +7,6 @@
 # Description : Vérifie que le contrôle d'accès obligatoire est actif et
 #               appliqué : mode de SELinux ou d'AppArmor, profils en plainte et
 #               refus récents
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_selinux_apparmor.sh [-m <mode|profils|refus>]
 #               [-H <heures>] [-w <warn>] [-c <crit>] [-l <libelle>]

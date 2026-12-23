@@ -7,7 +7,6 @@
 # Description : Contrôle la haute disponibilité de Proxmox VE : ressources en
 #               erreur, démons de décision muets et machines protégées qui ne
 #               tournent pas
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_ha.sh <ip> [-p <n>] [-H] [-k] [-m <n>] [-a <n>]
 #               [-C <valeur>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_redemarrage_windows.ps1
 # Description : Signale un serveur Windows qui attend un redémarrage, avec la
 #               raison, ou qui n'a pas redémarré depuis trop longtemps
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_redemarrage_windows.ps1 [-Warning <n>] [-Critical <n>]
 #               [-IgnorerRenommages] [-Recent <n>]

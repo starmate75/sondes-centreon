@@ -6,7 +6,6 @@
 # Nom         : check_lvm_thin.sh
 # Description : Surveille les pools LVM à allocation progressive (thin) :
 #               données, métadonnées et promesses faites au-delà du disque réel
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_lvm_thin.sh [-w <n>] [-c <n>] [-S <n>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

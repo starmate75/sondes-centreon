@@ -6,7 +6,6 @@
 # Nom         : check_keycloak_connexions.sh
 # Description : Repère les rafales de connexions en échec dans un royaume
 #               Keycloak, par compte visé et par adresse d'origine
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_keycloak_connexions.sh <ip> [-p <n>] [-S] [-k]
 #               [-r <valeur>] [-m <n>] [-w <n>] [-c <n>] [-b <valeur>]

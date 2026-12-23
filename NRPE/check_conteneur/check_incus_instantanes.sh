@@ -6,7 +6,6 @@
 # Nom         : check_incus_instantanes.sh
 # Description : Vérifie l'âge du dernier instantané de chaque instance Incus ou
 #               LXD, et signale celles qui en accumulent trop
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_incus_instantanes.sh [-w <n>] [-c <n>] [-m <n>]
 #               [-E <valeur>] [-p] [-o <valeur>] [-t <n>] [-h]

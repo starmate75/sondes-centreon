@@ -8,7 +8,6 @@
 #               drapeau « corrupt » posé par QEMU, métadonnées abîmées ou
 #               clusters perdus (qemu-img check, domaines arrêtés seulement),
 #               bitmaps de sauvegarde incrémentale laissées ouvertes
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_qemu_img_integrite.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-p <Mio>] [-t <délai>] [-h]

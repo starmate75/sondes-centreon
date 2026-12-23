@@ -7,7 +7,6 @@
 # Description : Vérifie que la purge des données Centreon fait son travail :
 #               ancienneté réelle des données conservées face à la rétention
 #               configurée, et poids des tables historiques
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_centreon_purge.sh -m <retention|volume|croissance>
 #               [-T <table>] [-w <warn>] [-c <crit>] [-l <libelle>]

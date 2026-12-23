@@ -7,7 +7,6 @@
 # Description : Contrôle l'alerting de Grafana : règles qui n'arrivent plus à
 #               s'évaluer ou sans données, règles jamais évaluées, et alertes
 #               en cours
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_grafana_alertes.sh <ip> [-p <n>] [-S] [-k] [-a]
 #               [-x <valeur>] [-r <n>] [-C <valeur>] [-t <n>] [-h]

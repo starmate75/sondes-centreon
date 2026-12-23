@@ -7,7 +7,6 @@
 # Description : Surveille les paquets Snap : mises à jour en attente ou
 #               bloquées, dernier rafraîchissement, services arrêtés et place
 #               prise par les anciennes versions
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_snap.sh [-j <n>] [-w <n>] [-B] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

@@ -6,7 +6,6 @@
 # Nom         : check_glpi.sh
 # Description : Supervise un serveur GLPI par sa page d'état : base, annuaires,
 #               collecteurs de courriels et actions automatiques bloquées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_glpi.sh <site> [-p <n>] [-H] [-k] [-b <valeur>]
 #               [-x <valeur>] [-t <n>] [-h]

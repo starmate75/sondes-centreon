@@ -6,7 +6,6 @@
 # Nom         : check_icinga2.sh
 # Description : Surveille un serveur Icinga 2 par son API : cluster, zones,
 #               latence, notifications et écriture en base
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_icinga2.sh <ip> [-p <n>] [-H] [-k] [-w <n>] [-c <n>]
 #               [-f <n>] [-d <n>] [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

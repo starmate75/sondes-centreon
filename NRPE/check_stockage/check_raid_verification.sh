@@ -7,7 +7,6 @@
 # Description : Vérifie que les grappes RAID logicielles (md) sont relues
 #               périodiquement, et que leurs disques portent bien les mêmes
 #               données
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_raid_verification.sh [-w <n>] [-c <n>] [-m <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

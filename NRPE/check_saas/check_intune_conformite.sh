@@ -6,7 +6,6 @@
 # Nom         : check_intune_conformite.sh
 # Description : Suit la part d'appareils non conformes dans Microsoft Intune et
 #               ceux qui ne donnent plus de nouvelles
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_intune_conformite.sh <annuaire> [-u <valeur>]
 #               [-x <valeur>] [-l <valeur>] [-w <n>] [-c <n>] [-j <n>] [-m <n>]

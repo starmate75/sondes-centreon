@@ -6,7 +6,6 @@
 # Nom         : check_noyaux_installes.sh
 # Description : Compte les noyaux installés et mesure la place qui reste dans
 #               /boot pour le prochain, avant qu'une mise à jour n'échoue
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_noyaux_installes.sh [-w <n>] [-n <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

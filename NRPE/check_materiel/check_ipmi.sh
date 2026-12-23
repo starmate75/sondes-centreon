@@ -7,7 +7,6 @@
 # Description : Interroge les capteurs IPMI d'un serveur, en local ou à distance :
 #               températures, ventilateurs, alimentations, tensions et entrées
 #               critiques du journal SEL
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_ipmi.sh -m <capteurs|temperature|ventilateurs|alimentations|sel>
 #               [-H <hote>] [-u <utilisateur>] [-p <motdepasse>] [-f <regex>]

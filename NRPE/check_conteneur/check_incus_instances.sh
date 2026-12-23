@@ -7,7 +7,6 @@
 # Description : Surveille les conteneurs et machines virtuelles Incus ou LXD :
 #               instance en erreur, arrêtée alors qu'elle doit démarrer seule,
 #               ou proche de sa limite de mémoire
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_incus_instances.sh [-e <valeur>] [-E <valeur>] [-w <n>]
 #               [-c <n>] [-o <valeur>] [-t <n>] [-h]

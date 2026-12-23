@@ -7,7 +7,6 @@
 # Description : Vérifie que les volumes d'une machine Windows sont chiffrés par
 #               BitLocker, que la protection n'est pas suspendue et qu'une clé
 #               de récupération existe
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_bitlocker.ps1 [-Volumes <liste>] [-Tous]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

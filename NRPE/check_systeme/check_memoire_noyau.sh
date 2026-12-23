@@ -7,7 +7,6 @@
 # Description : Surveille la mémoire prise par le noyau lui-même (slab non
 #               récupérable, piles, tables de pages), qu'aucun processus ne
 #               montre
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_memoire_noyau.sh [-w <n>] [-c <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

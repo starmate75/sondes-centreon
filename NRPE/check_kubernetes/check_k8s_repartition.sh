@@ -7,7 +7,6 @@
 # Description : Repère les applications Kubernetes redondantes dont toutes les
 #               répliques tournent sur le même nœud ou dans la même zone : la
 #               redondance n'existe que sur le papier
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_repartition.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-T <valeur>] [-c <valeur>]

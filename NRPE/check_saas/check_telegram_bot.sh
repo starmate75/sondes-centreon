@@ -6,7 +6,6 @@
 # Nom         : check_telegram_bot.sh
 # Description : Vérifie qu'un robot Telegram répond et que son webhook délivre
 #               les messages : erreurs récentes, messages en attente
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_telegram_bot.sh [-u <valeur>] [-x <valeur>] [-a <n>]
 #               [-f <n>] [-W <valeur>] [-C <valeur>] [-t <n>] [-h]

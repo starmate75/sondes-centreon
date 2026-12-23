@@ -6,7 +6,6 @@
 # Nom         : check_redis_flux.sh
 # Description : Contrôle les flux (streams) d'un Redis ou Valkey : retard des
 #               groupes de consommateurs et messages lus mais jamais acquittés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_redis_flux.sh <ip> [-p <n>] [-s <valeur>] [-w <n>]
 #               [-c <n>] [-a <n>] [-b <n>] [-C <valeur>] [-t <n>] [-h]

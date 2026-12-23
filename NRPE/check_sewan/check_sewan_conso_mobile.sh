@@ -11,7 +11,6 @@
 #               téléphonique globale : le hors-forfait data d'une flotte mobile
 #               n'y apparaît pas, et c'est pourtant lui qui fait les factures
 #               surprises après un déplacement à l'étranger.
-# Date        : 2026-12-22
 # Version     : 1.5
 # Usage       : ./check_sewan_conso_mobile.sh [-o <entityId>] [-C <conf>] [-w <pct>] [-c <pct>] [-M <montant>] [-P <montant>] [-t <sec>]
 # =============================================================================

@@ -14,7 +14,6 @@
 #               dont 3 en quarantaine). La sonde découvre donc seule son périmètre et ne
 #               demande le détail que des sous-réseaux en quarantaine ; -s reste
 #               disponible pour se restreindre à quelques identifiants.
-# Date        : 2026-12-22
 # Version     : 1.5
 # Usage       : ./check_sewan_stock_sous_reseaux.sh [-o <organizationId>] [-C <conf>] -s <uuid>[,<uuid>...] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

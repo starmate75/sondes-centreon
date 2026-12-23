@@ -9,7 +9,6 @@
 #               fraîcheur réelle des contrôles en base, file postfix des
 #               notifications) dans un fichier servi par httpd, lu de
 #               l'extérieur par check_superviseur_externe.sh
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : battement_supervision.sh   (cron root, chaque minute)
 # =============================================================================

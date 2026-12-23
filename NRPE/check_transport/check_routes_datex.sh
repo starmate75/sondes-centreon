@@ -14,7 +14,6 @@
 #               intempérie, dégât, bretelle fermée → WARNING ; chantier,
 #               voie neutralisée, limitation de vitesse, déviation → listé,
 #               OK (les chantiers durent des mois).
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_routes_datex.sh -l <lat,lon> [-R <km>] [-r <regex_routes>] [-t <timeout>]
 # =============================================================================

@@ -6,7 +6,6 @@
 # Nom         : check_aws_iam.sh
 # Description : Contrôle les accès d'un compte AWS : compte racine, double
 #               authentification, clés d'accès anciennes ou inutilisées
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_iam.sh [-r <valeur>] [-P <valeur>] [-w <n>]
 #               [-c <n>] [-i <n>] [-E <valeur>] [-t <n>] [-C <valeur>] [-h]

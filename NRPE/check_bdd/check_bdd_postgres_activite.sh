@@ -8,7 +8,6 @@
 #               contrôles : taux de succès du cache, interblocages, conflits
 #               de réplication, annulations de transactions, fichiers
 #               temporaires et débit de transactions
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_postgres_activite.sh <hote> [-p <port>] [-d <base>]
 #               [-C <credentials>] [-w <%>] [-c <%>] [-l <blocs>]

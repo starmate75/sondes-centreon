@@ -7,7 +7,6 @@
 # Description : Détecte ce qui bloque une base MySQL/MariaDB ou PostgreSQL :
 #               requêtes anormalement longues, transactions ouvertes sans fin et
 #               sessions en attente d'un verrou
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_requetes_lentes.sh -m <mysql|postgres> -M <requetes|verrous|transactions>
 #               [-H <hote>] [-P <port>] [-u <utilisateur>] [-p <motdepasse>]

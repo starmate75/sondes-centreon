@@ -7,7 +7,6 @@
 # Description : Surveille les fichiers de rétention du broker Centreon : volume
 #               accumulé, fichiers non traités et âge du plus ancien. Un broker
 #               qui n'écoule plus sa file finit par saturer le disque
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_centreon_retention.sh -m <volume|fichiers|age>
 #               [-d <repertoire>] [-s <taille_mini>] [-w <warn>] [-c <crit>] [-l <libelle>]

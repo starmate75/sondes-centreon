@@ -7,7 +7,6 @@
 # Description : Compare les instantanés d'un volume ZFS à ceux de sa copie
 #               (syncoid, zrepl, zfs send) et mesure le retard réel de la
 #               réplication
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_zfs_replication.sh [-s <valeur>] [-d <valeur>] [-w <n>]
 #               [-c <n>] [-t <n>] [-h]

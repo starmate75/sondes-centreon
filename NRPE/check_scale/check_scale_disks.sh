@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_scale_disks.sh
 # Description : Supervise l'utilisation du stockage physique du cluster Scale Computing
-# Date        : 2026-12-23
 # Version     : 3.4
 # Usage       : ./check_scale_disks.sh -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]
 # =============================================================================

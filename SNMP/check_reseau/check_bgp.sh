@@ -7,7 +7,6 @@
 # Description : Surveille les sessions BGP d'un équipement via la BGP4-MIB :
 #               voisins qui ne sont pas établis, durée d'établissement et
 #               préfixes reçus. Équivalent NRPE : check_bgp_frr.sh
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bgp.sh -H <hote> [-C <communaute>] [-v <version>]
 #               [-m <voisins|stabilite>] [-p <pair>] [-n <nb_attendu>]

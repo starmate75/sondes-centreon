@@ -9,7 +9,6 @@
 #               mémoire de la vieille génération après ramasse-miettes,
 #               part du temps passé en GC, interblocages de threads, threads
 #               et descripteurs de fichiers
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_jvm_jolokia.sh <ip> [-p <port>] [-u <chemin>] [-S] [-k]
 #               [-C <credentials>] [-w <%>] [-c <%>] [-g <%>] [-G <%>]

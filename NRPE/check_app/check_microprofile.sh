@@ -7,7 +7,6 @@
 # Description : Supervise une application Quarkus, Open Liberty, Payara ou
 #               WildFly par la norme MicroProfile Health : contrôles en échec
 #               et disponibilité
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_microprofile.sh <ip> [-p <n>] [-S] [-k] [-b <valeur>]
 #               [-n <n>] [-x <valeur>] [-t <n>] [-h]

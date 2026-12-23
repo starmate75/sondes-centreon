@@ -6,7 +6,6 @@
 # Nom         : check_impression_windows.ps1
 # Description : Surveille un serveur d'impression Windows : spouleur,
 #               imprimantes en erreur et travaux bloqués
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_impression_windows.ps1 [-Exclure <texte>] [-Age <n>]
 #               [-Travaux <n>]

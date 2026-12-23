@@ -7,7 +7,6 @@
 # Description : Supervise un cluster Kafka par ses outils en ligne de commande :
 #               retard des groupes de consommateurs, partitions sans réplique
 #               synchronisée et courtiers joignables
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_kafka.sh -m <retard|partitions|courtiers|topics>
 #               [-b <courtiers>] [-g <groupe>] [-d <repertoire_bin>]

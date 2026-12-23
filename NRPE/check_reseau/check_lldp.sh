@@ -6,7 +6,6 @@
 # Nom         : check_lldp.sh
 # Description : Compare le raccordement réseau d'un serveur, lu par LLDP, à
 #               celui qui est attendu : commutateur et port
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_lldp.sh [-v <valeur>] [-n <n>] [-D] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

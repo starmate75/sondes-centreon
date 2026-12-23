@@ -7,7 +7,6 @@
 # Description : Surveille le stockage répliqué Longhorn d'un cluster Kubernetes :
 #               volumes dégradés ou en panne, nœuds et disques de stockage
 #               indisponibles, espace disque et capacité planifiable
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_k8s_longhorn.sh -m <volumes|noeuds|espace|planification>
 #               [-n <namespace>] [-k <kubeconfig>] [-C <contexte>]

@@ -19,7 +19,6 @@
 #               Le jeton d'accès est mis en cache pendant sa validité, partagé
 #               avec check_imprimante_hp_journal.sh : chaque connexion inscrit
 #               « Admin Login Successful » au journal de l'imprimante.
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_imprimante_hp_firmware.sh -H <ip> [-w <jours>] [-c <jours>] [-d <répertoire>] [-t <timeout>] [-n]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

@@ -7,7 +7,6 @@
 # Description : Contrôle la posture Docker du bastion SSH : état, isolation
 #               (privilèges, capacités, réseau), ports publiés, montages et
 #               fraîcheur de l'image.
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bastion_ssh_conteneur.sh -H <hote> [-a <jours_image>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

@@ -9,7 +9,6 @@
 #               hébergements…). La date est fournie en argument, depuis une
 #               macro de service : elle se met à jour dans l'interface Centreon
 #               à chaque renouvellement, sans toucher à la sonde.
-# Date        : 2026-10-11
 # Version     : 1.0
 # Usage       : ./check_echeance_abonnement.sh -d <AAAA-MM-JJ|JJ/MM/AAAA>
 #               [-n <nom>] [-w <jours>] [-c <jours>]

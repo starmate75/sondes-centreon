@@ -6,7 +6,6 @@
 # Nom         : check_pagespeed.sh
 # Description : Suit la note de performance Google PageSpeed d'une page et ses
 #               temps d'affichage (LCP, blocage, décalage)
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_pagespeed.sh <adresse> [-u <valeur>] [-x <valeur>]
 #               [-m <valeur>] [-w <n>] [-c <n>] [-l <n>] [-C <valeur>] [-t <n>]

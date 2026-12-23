@@ -8,7 +8,6 @@
 #               erreurs de somme de contrôle des pages (data checksums),
 #               index invalides laissés par un CREATE INDEX CONCURRENTLY
 #               interrompu, et activation des sommes de contrôle
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_bdd_postgres_integrite.sh <hote> [-p <port>] [-d <base>]
 #               [-b <base_unique>] [-C <credentials>] [-s] [-t <timeout>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_esphome.sh
 # Description : Surveille les modules ESPHome par le tableau de bord : modules
 #               hors ligne et micrologiciels en retard
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_esphome.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-r <n>] [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

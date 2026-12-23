@@ -16,7 +16,6 @@
 #               L'API renvoyant tout le cluster, seul le nœud interrogé (IP =
 #               IP LAN ou backplane) est évalué ; avec l'IP du cluster, tous
 #               les nœuds le sont, et la sortie nomme le nœud en défaut.
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_scale_backplane.sh <ip_noeud> [-c] [-t <timeout>]
 # =============================================================================

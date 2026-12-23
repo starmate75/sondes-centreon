@@ -7,7 +7,6 @@
 # Description : Supervise une baie NetApp ONTAP via son API REST : occupation
 #               des agrégats et des volumes, santé des relations SnapMirror et
 #               disques en panne ou de secours
-# Date        : 2026-12-23
 # Version     : 1.1
 # Usage       : ./check_netapp_ontap.sh -H <baie> -u <utilisateur> -p <motdepasse>
 #               -m <agregats|volumes|snapmirror|disques> [-f <regex>] [-w <warn>]

@@ -7,7 +7,6 @@
 # Description : Surveille les adjacences OSPF d'un équipement via l'OSPF-MIB :
 #               voisins qui n'ont pas atteint l'état Full et interfaces
 #               déclarées. Équivalent NRPE : check_ospf_frr.sh
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_ospf.sh -H <hote> [-C <communaute>] [-v <version>]
 #               [-n <nb_attendu>] [-w <warn>] [-c <crit>] [-l <libelle>]

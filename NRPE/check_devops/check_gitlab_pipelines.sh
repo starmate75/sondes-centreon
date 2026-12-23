@@ -6,7 +6,6 @@
 # Nom         : check_gitlab_pipelines.sh
 # Description : Contrôle le dernier pipeline de la branche par défaut des
 #               projets GitLab : échec, ou attente anormale faute de runner
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_gitlab_pipelines.sh <ip> [-p <n>] [-H] [-k]
 #               [-P <valeur>] [-j <n>] [-n <n>] [-x <valeur>] [-a <n>]

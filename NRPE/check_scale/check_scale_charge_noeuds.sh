@@ -13,7 +13,6 @@
 #               Si -H est l'IP LAN ou backplane d'un nœud, seul ce nœud est
 #               évalué (un service par nœud) ; avec l'IP du cluster, tous les
 #               nœuds le sont et l'état est celui du plus chargé.
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_scale_charge_noeuds.sh -H <ip_noeud> [-w <cpu%>] [-c <cpu%>]
 #                   [-W <ram%>] [-C <ram%>] [-t <timeout>]

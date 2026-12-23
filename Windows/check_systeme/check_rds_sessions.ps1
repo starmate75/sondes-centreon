@@ -6,7 +6,6 @@
 # Nom         : check_rds_sessions.ps1
 # Description : Compte les sessions d'un serveur de bureau à distance (RDS) et
 #               repère celles qui sont déconnectées depuis longtemps
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_rds_sessions.ps1 [-Warning <n>] [-Critical <n>]
 #               [-Deconnectees <n>] [-Heures <n>]

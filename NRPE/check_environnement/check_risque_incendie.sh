@@ -17,7 +17,6 @@
 #               21.3 élevé, 38 très élevé, 50 extrême. L'état porte sur le
 #               pire indice entre aujourd'hui et après-demain.
 #               Cache : /var/tmp/centreon_incendie_<lat>_<lon>.json (3 h).
-# Date        : 2026-10-09
 # Version     : 1.1
 # Usage       : ./check_risque_incendie.sh -l <lat,lon> [-w <IFM>] [-c <IFM>] [-t <timeout>]
 # =============================================================================

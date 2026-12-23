@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_streamcore_bypass.sh
 # Description : Vérifie via SNMP qu'un équipement Streamcore n'est pas en mode bypass
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_streamcore_bypass.sh <ip> [communauté]
 # =============================================================================

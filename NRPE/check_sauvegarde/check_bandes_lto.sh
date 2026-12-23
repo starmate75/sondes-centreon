@@ -6,7 +6,6 @@
 # Nom         : check_bandes_lto.sh
 # Description : Interroge un lecteur de bandes LTO : alertes du lecteur
 #               (TapeAlert), nettoyage demandé et bandes du chargeur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_bandes_lto.sh [-f <valeur>] [-x <valeur>] [-v <n>]
 #               [-t <n>] [-h]

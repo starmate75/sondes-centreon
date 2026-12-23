@@ -13,7 +13,6 @@
 #               3 intervalles (et -H heures) ; son heartbeat est trop court
 #               s'il fait moins de 2 intervalles — au-delà, rrdtool invalide
 #               chaque point et le graphe reste vide sans aucune erreur.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_centreon_rrd.sh -m <manquants|orphelins|figes|heartbeat>
 #               [-d <repertoire>] [-H <heures>] [-w <warn>] [-c <crit>]

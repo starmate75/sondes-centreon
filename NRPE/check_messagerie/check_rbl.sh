@@ -7,7 +7,6 @@
 # Description : Vérifie qu'une adresse IP publique n'est pas inscrite sur les
 #               listes noires anti-spam. Une inscription bloque silencieusement
 #               tous les courriels sortants du domaine
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_rbl.sh -i <adresse_ip> [-r <listes>] [-w <warn>]
 #               [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]

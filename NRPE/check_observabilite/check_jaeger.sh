@@ -7,7 +7,6 @@
 # Description : Supervise un serveur de traces Jaeger : service de requête,
 #               services qui émettent des traces, et silence des services
 #               attendus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_jaeger.sh <ip> [-p <n>] [-S] [-k] [-s <valeur>]
 #               [-a <n>] [-b <valeur>] [-t <n>] [-h]

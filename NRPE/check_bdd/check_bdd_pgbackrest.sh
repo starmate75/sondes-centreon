@@ -8,7 +8,6 @@
 #               du dépôt, âge de la dernière sauvegarde complète et de la
 #               dernière sauvegarde de tout type, sauvegardes en erreur et
 #               continuité de l'archive WAL
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_pgbackrest.sh [-s <stanza>] [-f <config>]
 #               [-w <heures>] [-c <heures>] [-W <jours>] [-X <jours>]

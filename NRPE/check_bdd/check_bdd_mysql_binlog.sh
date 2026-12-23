@@ -8,7 +8,6 @@
 #               automatique configurée, volume total des binlogs, transactions
 #               débordant du cache binlog sur disque, et format de
 #               journalisation
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_mysql_binlog.sh <hote> [-p <port>] [-C <credentials>]
 #               [-w <Mo>] [-c <Mo>] [-d <%>] [-r] [-t <timeout>] [-h]

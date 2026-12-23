@@ -7,7 +7,6 @@
 # Description : Surveille la santé des services Microsoft 365 d'une
 #               organisation (Exchange, Teams, SharePoint, Intune…), incidents
 #               en cours compris
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_m365_sante.sh <annuaire> [-u <valeur>] [-x <valeur>]
 #               [-l <valeur>] [-s <valeur>] [-E <valeur>] [-C <valeur>]

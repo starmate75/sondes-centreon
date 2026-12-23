@@ -8,7 +8,6 @@
 #               /etc/fstab absents, montages remontés en lecture seule alors
 #               que fstab les veut en écriture, et points de montage bloqués
 #               (NFS/CIFS figé, stat sans réponse)
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_montages.sh [-x <regex_exclusion>] [-f <fstab>]
 #               [-t <timeout_stat>] [-l <libelle>] [-h]

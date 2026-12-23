@@ -7,7 +7,6 @@
 # Description : Vérifie que le journal d'audit AWS CloudTrail enregistre
 #               toujours les actions du compte, dans toutes les régions, et
 #               qu'il est livré
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_cloudtrail.sh [-r <valeur>] [-P <valeur>] [-w <n>]
 #               [-E <valeur>] [-t <n>] [-C <valeur>] [-h]

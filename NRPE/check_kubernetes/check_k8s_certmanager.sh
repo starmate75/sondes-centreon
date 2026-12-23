@@ -7,7 +7,6 @@
 # Description : Surveille cert-manager dans un cluster Kubernetes : certificats
 #               non prêts, renouvellement en retard ou en échec, échéance
 #               proche, et émetteurs (Issuer, ClusterIssuer) hors service
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_k8s_certmanager.sh -m <certificats|emetteurs> [-n <namespace>]
 #               [-k <kubeconfig>] [-C <contexte>] [-E <regex_exclusion>]

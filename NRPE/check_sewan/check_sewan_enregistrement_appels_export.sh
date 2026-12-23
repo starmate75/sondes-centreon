@@ -9,7 +9,6 @@
 #               service : il laisse simplement un trou dans l'archivage, invisible
 #               jusqu'au jour où l'enregistrement est réclamé. La requête ne
 #               sélectionne aucun identifiant ni secret du compte de dépôt.
-# Date        : 2026-12-22
 # Version     : 1.5
 # Usage       : ./check_sewan_enregistrement_appels_export.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

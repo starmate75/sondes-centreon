@@ -8,7 +8,6 @@
 #               santé (/health), disponibilité (/ready), temps de réponse,
 #               et tâches planifiées dont la dernière exécution a échoué
 #               (InfluxDB 2, avec jeton)
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_bdd_influxdb.sh <ip> [-p <port>] [-S] [-k]
 #               [-C <credentials>] [-w <ms>] [-c <ms>] [-t <timeout>] [-h]

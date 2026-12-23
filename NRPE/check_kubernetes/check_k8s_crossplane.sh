@@ -7,7 +7,6 @@
 # Description : Surveille Crossplane : fournisseurs et fonctions en panne,
 #               ressources d'infrastructure qui ne se synchronisent plus ou
 #               jamais prêtes
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_crossplane.sh [-k <valeur>] [-K <valeur>]
 #               [-E <valeur>] [-m <n>] [-t <n>] [-h]

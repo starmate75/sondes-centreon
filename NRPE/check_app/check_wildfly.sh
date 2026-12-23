@@ -7,7 +7,6 @@
 # Description : Supervise un serveur WildFly ou JBoss EAP par son API de
 #               gestion : état, rechargement en attente et déploiements en
 #               échec
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_wildfly.sh <ip> [-p <n>] [-S] [-k] [-e <valeur>]
 #               [-m <n>] [-C <valeur>] [-t <n>] [-h]

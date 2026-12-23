@@ -19,7 +19,6 @@
 #               application hors de la maison), time, swupdate ≠ connected →
 #               WARNING. Canal Zigbee ≠ -z (25) → CRITICAL : les interrupteurs
 #               NodOn sans pile ne suivent pas un changement de canal.
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_hue_pont.sh -H <bridge_ip> [-T <token>] [-w <s>] [-c <s>] [-z <canal>] [-t <timeout>]
 # =============================================================================

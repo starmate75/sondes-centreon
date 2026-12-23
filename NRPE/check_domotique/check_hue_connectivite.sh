@@ -14,7 +14,6 @@
 #               Couvre ce que check_hue_ampoules_globale.sh ne voit pas
 #               (capteurs, interrupteurs) ; le niveau de batterie est ajouté
 #               au message, une pile vide expliquant souvent la perte.
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_hue_connectivite.sh -H <bridge_ip> [-T <token>] [-x <app1,app2>] [-t <timeout>]
 # =============================================================================

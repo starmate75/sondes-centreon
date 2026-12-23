@@ -8,7 +8,6 @@
 #               domaine libvirt : canal connecté, réponse, systèmes de
 #               fichiers restés gelés après une sauvegarde, dérive de
 #               l'horloge de l'invité
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_agent.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <s>] [-c <s>] [-a] [-t <délai>] [-h]

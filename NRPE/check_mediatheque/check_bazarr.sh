@@ -6,7 +6,6 @@
 # Nom         : check_bazarr.sh
 # Description : Surveille Bazarr : liaison avec Sonarr et Radarr, fournisseurs
 #               de sous-titres écartés et sous-titres manquants
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_bazarr.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Prévient avant la fin de support d'un logiciel ou d'un système
 #               (Debian, PHP, PostgreSQL, Kubernetes, Windows Server, matériel
 #               réseau…), d'après endoflife.date
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_fin_de_vie.sh <produit> [-u <valeur>] [-x <valeur>]
 #               [-v <valeur>] [-i <valeur>] [-w <n>] [-c <n>] [-e] [-t <n>]

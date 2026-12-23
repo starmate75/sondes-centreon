@@ -7,7 +7,6 @@
 # Description : Surveille l'expiration des certificats d'un cluster Kubernetes :
 #               certificats du plan de contrôle (kubeadm), certificats servis
 #               par l'API et secrets TLS gérés par cert-manager
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_k8s_certificats.sh -m <controle|api|secrets>
 #               [-n <namespace>] [-A] [-k <kubeconfig>] [-C <contexte>]

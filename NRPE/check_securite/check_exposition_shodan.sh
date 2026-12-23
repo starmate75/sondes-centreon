@@ -7,7 +7,6 @@
 # Description : Montre ce que Shodan voit d'une adresse IP publique : ports
 #               ouverts inattendus et failles déduites des versions exposées,
 #               sans compte
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_exposition_shodan.sh <ip> [-u <valeur>] [-x <valeur>]
 #               [-a <valeur>] [-V] [-t <n>] [-h]

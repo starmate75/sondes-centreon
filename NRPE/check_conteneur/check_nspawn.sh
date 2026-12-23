@@ -7,7 +7,6 @@
 # Description : Surveille les conteneurs systemd-nspawn d'un hôte : conteneur
 #               activé au démarrage mais arrêté ou en échec, et système invité
 #               dégradé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nspawn.sh [-e <valeur>] [-E <valeur>] [-i] [-t <n>]
 #               [-h]

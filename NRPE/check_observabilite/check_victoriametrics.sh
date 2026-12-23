@@ -7,7 +7,6 @@
 # Description : Supervise un serveur VictoriaMetrics (single ou vmstorage) :
 #               lecture seule, espace disque, lignes ignorées et insertions
 #               lentes
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_victoriametrics.sh <ip> [-p <n>] [-S] [-k] [-f <n>]
 #               [-w <n>] [-c <n>] [-l <n>] [-t <n>] [-h]

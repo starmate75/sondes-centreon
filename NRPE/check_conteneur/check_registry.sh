@@ -7,7 +7,6 @@
 # Description : Surveille un registre d'images conteneur (Docker Registry v2 ou
 #               Harbor) : disponibilité, nombre de dépôts, occupation du quota
 #               et fraîcheur de la dernière image poussée
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_registry.sh -H <registre> -m <disponibilite|depots|quota|fraicheur>
 #               [-u <utilisateur>] [-p <motdepasse>] [-P <projet>] [-d <depot>]

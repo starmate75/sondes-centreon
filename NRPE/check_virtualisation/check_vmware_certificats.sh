@@ -6,7 +6,6 @@
 # Nom         : check_vmware_certificats.sh
 # Description : Prévient avant l'expiration du certificat du vCenter et de ceux
 #               de tous ses hôtes ESXi
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_vmware_certificats.sh <ip> [-p <n>] [-k] [-w <n>]
 #               [-c <n>] [-E <valeur>] [-C <valeur>] [-h]

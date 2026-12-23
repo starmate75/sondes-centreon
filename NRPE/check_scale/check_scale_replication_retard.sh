@@ -15,7 +15,6 @@
 #               progress.snapshotFrom (snapshotTo en cours d'envoi).
 #               progress.valid = 0 : progression non fiable selon le schéma,
 #               la réplication est signalée comme non vérifiable.
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_scale_replication_retard.sh -H <ip_cluster> [-w <heures>]
 #                   [-c <heures>] [-x <vm1,vm2>] [-t <timeout>]

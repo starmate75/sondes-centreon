@@ -12,7 +12,6 @@
 #               oubli. Lecture seule ; safe.directory est levé pour l'appel,
 #               le dépôt appartenant en général à un autre utilisateur que
 #               celui de l'agent (nagios).
-# Date        : 2026-10-07
 # Version     : 1.0
 # Usage       : ./check_depot_git.sh -d <dépôt> [-a <heures>] [-c <nb>]
 # =============================================================================

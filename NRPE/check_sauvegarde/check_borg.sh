@@ -7,7 +7,6 @@
 # Description : Supervise un dépôt BorgBackup : âge de la dernière archive,
 #               nombre d'archives, taux de déduplication et verrou résiduel
 #               laissé par une sauvegarde interrompue
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_borg.sh -r <depot> -m <age|nombre|taille|verrou>
 #               [-P <fichier_motdepasse>] [-w <warn>] [-c <crit>] [-f <regex>]

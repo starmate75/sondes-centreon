@@ -7,7 +7,6 @@
 # Description : Supervise une grappe Pacemaker : quorum, nœuds hors ligne ou en
 #               veille, ressources arrêtées, en échec ou bloquées, isolement
 #               (STONITH) désactivé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_pacemaker.sh [-E <valeur>] [-S] [-M] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

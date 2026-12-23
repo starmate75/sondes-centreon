@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_bdd_mysql.sh
 # Description : Vérifie la disponibilité et le temps de réponse de MySQL
-# Date        : 2026-12-22
 # Version     : 2.3
 # Usage       : ./check_bdd_mysql.sh -H <host> -p <port> -u <user> -P <pass>
 #               [-t <timeout>] [-w <warn>] [-c <crit>]

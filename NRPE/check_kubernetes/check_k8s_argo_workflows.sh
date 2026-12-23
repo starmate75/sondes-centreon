@@ -7,7 +7,6 @@
 # Description : Surveille Argo Workflows : dernière exécution de chaque tâche
 #               planifiée en échec, exécutions trop longues et exécutions qui
 #               ne démarrent plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_argo_workflows.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-f <n>] [-d <n>] [-m <n>] [-t <n>]

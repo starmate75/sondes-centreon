@@ -6,7 +6,6 @@
 # Nom         : check_adguard_home.sh
 # Description : Supervise AdGuard Home : protection coupée, listes périmées,
 #               temps de réponse et résolveur amont lent
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_adguard_home.sh <ip> [-p <n>] [-S] [-k] [-j <n>]
 #               [-l <n>] [-m <n>] [-D] [-C <valeur>] [-t <n>] [-h]

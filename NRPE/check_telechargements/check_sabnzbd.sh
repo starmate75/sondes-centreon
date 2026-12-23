@@ -6,7 +6,6 @@
 # Nom         : check_sabnzbd.sh
 # Description : Surveille SABnzbd : file en pause, échecs récents, serveurs de
 #               nouvelles en erreur et place disque
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_sabnzbd.sh <ip> [-p <n>] [-S] [-k] [-m <n>] [-w <n>]
 #               [-g <n>] [-G <n>] [-P] [-C <valeur>] [-t <n>] [-h]

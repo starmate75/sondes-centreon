@@ -6,7 +6,6 @@
 # Nom         : check_netlify.sh
 # Description : Vérifie que le dernier déploiement de production d'un site
 #               Netlify a réussi
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_netlify.sh <site> [-u <valeur>] [-x <valeur>] [-j <n>]
 #               [-b <n>] [-C <valeur>] [-t <n>] [-h]

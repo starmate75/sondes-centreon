@@ -7,7 +7,6 @@
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.2
-# DATE        : 2026-12-22
 # MODIF 1.1   : latence + totaux lus via `centenginestats` (le parsing du log ne
 #               fonctionne plus en 25.10 : plus de ligne "latency" dans centengine.log,
 #               et les hôtes sont dans hosts.cfg, pas hosts/*.cfg). Alerte sur la

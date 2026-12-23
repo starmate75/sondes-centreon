@@ -8,7 +8,6 @@
 #               actifs dont la dernière exécution a échoué, travaux en cours
 #               depuis trop longtemps, et travaux planifiés qui ne
 #               s'exécutent plus
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_bdd_mssql_jobs.sh <hote> [-p <port>] [-C <credentials>]
 #               [-d <heures>] [-x <travail,...>] [-V] [-t <timeout>] [-h]

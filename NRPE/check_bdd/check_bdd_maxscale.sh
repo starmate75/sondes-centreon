@@ -7,7 +7,6 @@
 # Description : Supervise un proxy MariaDB MaxScale par son API REST : état
 #               des serveurs (Master, Slave, Down, Maintenance), présence
 #               d'un primaire, état des moniteurs et des services
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_maxscale.sh <ip> [-p <port>] [-S] [-k]
 #               [-C <credentials>] [-n <serveurs>] [-t <timeout>] [-h]

@@ -7,7 +7,6 @@
 # Description : Vérifie un nœud Kubernetes de l'intérieur : services kubelet et
 #               containerd, point de santé du kubelet, runtime prêt (CRI), et
 #               expiration des certificats client et serveur du kubelet
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_k8s_kubelet.sh -m <sante|certificats> [-P <port_sante>]
 #               [-D <dossier_pki>] [-w <jours>] [-c <jours>] [-l <libelle>]

@@ -7,7 +7,6 @@
 # Description : Vérifie que les fichiers de sauvegarde sont vraiment chiffrés
 #               (GPG, age, OpenSSL, LUKS, 7z, zip), d'après leur contenu et non
 #               leur nom
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_sauvegarde_chiffrement.sh [-d <valeur>] [-j <n>]
 #               [-k <valeur>] [-m <n>] [-h]

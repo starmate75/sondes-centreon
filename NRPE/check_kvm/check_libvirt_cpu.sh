@@ -8,7 +8,6 @@
 #               vue de l'hôte et le temps où ils attendaient un processeur
 #               physique (équivalent du « steal » de l'invité), entre deux
 #               contrôles
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_libvirt_cpu.sh [-U <uri>] [-d <regex>] [-x <regex>]
 #               [-w <pct>] [-c <pct>] [-W <pct>] [-C <pct>] [-t <délai>] [-h]

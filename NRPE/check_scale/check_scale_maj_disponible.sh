@@ -18,7 +18,6 @@
 #               par cluster (-d) ; les versions appliquées en sont purgées.
 #               À ne pas confondre avec check_scale_update_firmware.sh, qui
 #               surveille une mise à jour bloquée en cours d'application.
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_scale_maj_disponible.sh -H <ip_cluster> [-w <jours>] [-c <jours>] [-d <répertoire>] [-t <timeout>]
 # =============================================================================

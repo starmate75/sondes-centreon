@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_scale_snapshots.sh
 # Description : Signale les snapshots de VMs Scale Computing trop anciens, à supprimer
-# Date        : 2026-12-23
 # Version     : 3.7
 # Usage       : ./check_scale_snapshots.sh <ip_cluster> [-c <critical_days>] [-t <timeout>]
 # =============================================================================

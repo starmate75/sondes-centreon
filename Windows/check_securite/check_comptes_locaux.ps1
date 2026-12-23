@@ -7,7 +7,6 @@
 # Description : Contrôle les comptes locaux d'un serveur Windows :
 #               administrateurs inattendus, compte invité, mots de passe sans
 #               expiration ou très anciens
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_comptes_locaux.ps1 [-Attendus <liste>] [-AgeMax <n>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

@@ -8,7 +8,6 @@
 #               disparaître : domaines transitoires, et modifications faites
 #               à chaud sans --config (disques, interfaces, périphériques
 #               PCI, vCPU) qui ne figurent pas dans la définition persistante
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_persistance.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-t <délai>] [-h]

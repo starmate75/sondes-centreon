@@ -13,7 +13,6 @@
 #               CRITICAL si le retrait est motivé par une faille de sécurité.
 #               Les extensions absentes de wordpress.org (payantes, maison)
 #               sont ignorées.
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_wordpress_maj.sh [-f <fichier_conf>] [-c <nb>] [-t <timeout>]
 # =============================================================================

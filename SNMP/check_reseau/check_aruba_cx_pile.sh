@@ -6,7 +6,6 @@
 # Nom         : check_aruba_cx_pile.sh
 # Description : Surveille une pile VSF de commutateurs Aruba CX en SNMP :
 #               membres, liens de pile, scission et charge
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aruba_cx_pile.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-n <n>] [-u <n>] [-U <n>] [-m <n>]

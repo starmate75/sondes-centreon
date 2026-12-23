@@ -9,7 +9,6 @@
 #               joignabilité : un taux qui décroche traduit un standard
 #               débordé, un groupe d'appels vide d'agents ou un renvoi perdu.
 #               Le taux n'est calculé qu'au-delà d'un volume minimum.
-# Date        : 2026-08-31
 # Version     : 1.2
 # Usage       : ./check_sewan_appels_manques.sh [-d <rep>] [-w <taux>] [-c <taux>] [-n] [-F <min>] [-O <HH:MM-HH:MM>] [-J <jours>]
 # =============================================================================

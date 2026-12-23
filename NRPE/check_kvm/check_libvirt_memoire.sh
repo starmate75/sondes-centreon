@@ -8,7 +8,6 @@
 #               de ballon virtio (sans agent ni accès réseau) : mémoire
 #               utilisable, pagination vers le swap, défauts de page majeurs,
 #               ballon gonflé qui étouffe l'invité, statistiques figées
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_memoire.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <pct>] [-c <pct>] [-s <ko_par_s>]

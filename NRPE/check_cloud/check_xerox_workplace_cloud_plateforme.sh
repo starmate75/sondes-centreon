@@ -15,7 +15,6 @@
 #               rafraîchies (Xerox rejoue ses tests toutes les ~3 min).
 #               Seul « Online » a été observé : toute autre valeur est un
 #               défaut, WARNING si elle évoque une dégradation, CRITICAL sinon.
-# Date        : 2026-11-25
 # Version     : 1.0
 # Usage       : ./check_xerox_workplace_cloud_plateforme.sh [-r <région>] [-w <minutes>] [-c <minutes>] [-t <timeout>] [-u <url>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

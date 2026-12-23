@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Collabora Online (bureautique de
 #               Nextcloud, ownCloud…) : découverte, capacités et conversion
 #               réelle d'un document
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_collabora.sh <ip> [-p <n>] [-H] [-k] [-s] [-w <n>]
 #               [-c <n>] [-t <n>] [-h]

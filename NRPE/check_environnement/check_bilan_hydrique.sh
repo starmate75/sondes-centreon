@@ -20,7 +20,6 @@
 #               pluie tombée, en mm) : la pluie prévue sur 2 jours est
 #               affichée mais ne lève jamais l'alerte, une prévision de
 #               pluie n'étant pas une pluie tombée.
-# Date        : 2026-12-23
 # Version     : 1.5
 # Usage       : ./check_bilan_hydrique.sh -l <lat,lon> [-s <station>] [-j <jours>] [-w <mm>] [-c <mm>] [-t <timeout>]
 # =============================================================================

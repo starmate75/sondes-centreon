@@ -6,7 +6,6 @@
 # Nom         : check_epss.sh
 # Description : Suit la probabilité d'exploitation (score EPSS) de failles non
 #               corrigées, acceptées ou en attente de correctif
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_epss.sh <cve> [-u <valeur>] [-x <valeur>] [-w <n>]
 #               [-c <n>] [-t <n>] [-h]

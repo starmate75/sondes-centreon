@@ -7,7 +7,6 @@
 # Description : Compare les répliques désirées et disponibles des déploiements,
 #               StatefulSets et DaemonSets Kubernetes, et détecte les
 #               déploiements bloqués en cours de mise à jour
-# Date        : 2026-08-06
 # Version     : 1.1
 # Usage       : ./check_k8s_deploiements.sh [-T <deployments|statefulsets|daemonsets>]
 #               [-n <namespace>] [-A] [-k <kubeconfig>] [-C <contexte>]

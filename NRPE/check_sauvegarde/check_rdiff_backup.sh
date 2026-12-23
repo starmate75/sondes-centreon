@@ -6,7 +6,6 @@
 # Nom         : check_rdiff_backup.sh
 # Description : Contrôle un dépôt rdiff-backup : dernière session, erreurs,
 #               session inachevée et volume échangé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rdiff_backup.sh [-d <valeur>] [-w <n>] [-c <n>]
 #               [-e <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_tva_intracommunautaire.sh
 # Description : Vérifie auprès de la Commission européenne (VIES) que le numéro
 #               de TVA d'un client ou d'un fournisseur est toujours valide
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_tva_intracommunautaire.sh <numero> [-u <valeur>]
 #               [-x <valeur>] [-d <valeur>] [-t <n>] [-h]

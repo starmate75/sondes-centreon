@@ -13,7 +13,6 @@
 #               [-AvecSansCle] [-IgnorerExpires]
 # AUTEUR      : Développé avec amour par Romain Joire
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # Un magasin Personnel garde tous les certificats jamais installés : après
 # chaque renouvellement, l'ancien reste à côté du nouveau et expire à son

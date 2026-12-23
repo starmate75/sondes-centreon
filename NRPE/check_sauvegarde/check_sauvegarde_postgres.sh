@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_sauvegarde_postgres.sh
 # Description : Vérifie la présence d'une sauvegarde PostgreSQL réussie dans le log de la veille
-# Date        : 2026-06-10
 # Version     : 2.0
 # Usage       : ./check_sauvegarde_postgres.sh [-l <fichier_log>]
 # Codes retour: 0=OK 2=CRITICAL (pas de sauvegarde) 3=UNKNOWN (log absent)

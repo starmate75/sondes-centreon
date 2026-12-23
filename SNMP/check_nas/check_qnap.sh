@@ -6,7 +6,6 @@
 # Nom         : check_qnap.sh
 # Description : Surveille un NAS QNAP en SNMP : disques, SMART, volumes,
 #               remplissage, températures et ventilateurs
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_qnap.sh <ip> [-p <n>] [-C <valeur>] [-v <valeur>]
 #               [-F <valeur>] [-w <n>] [-c <n>] [-d <n>] [-D <n>] [-s <n>]

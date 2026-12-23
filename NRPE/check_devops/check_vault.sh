@@ -6,7 +6,6 @@
 # Nom         : check_vault.sh
 # Description : Supervise un serveur HashiCorp Vault ou OpenBao : scellement,
 #               initialisation, rôle dans la grappe et décalage d'horloge
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_vault.sh <ip> [-p <n>] [-H] [-k] [-a] [-d <n>] [-t <n>]
 #               [-h]

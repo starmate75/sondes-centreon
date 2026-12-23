@@ -6,7 +6,6 @@
 # Nom         : check_harbor_taches.sh
 # Description : Contrôle les tâches de fond d'un registre Harbor :
 #               ramasse-miettes, réplications et files d'exécution en pause
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_harbor_taches.sh <ip> [-p <n>] [-H] [-k] [-j <n>]
 #               [-r <n>] [-C <valeur>] [-t <n>] [-h]

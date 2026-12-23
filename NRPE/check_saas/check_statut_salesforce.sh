@@ -6,7 +6,6 @@
 # Nom         : check_statut_salesforce.sh
 # Description : Surveille l'instance Salesforce d'une organisation : incidents
 #               en cours, maintenance imminente et version installée
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statut_salesforce.sh <instance> [-u <valeur>]
 #               [-x <valeur>] [-j <n>] [-t <n>] [-h]

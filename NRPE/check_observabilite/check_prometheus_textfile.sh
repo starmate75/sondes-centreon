@@ -7,7 +7,6 @@
 # Description : Contrôle les fichiers .prom lus par node_exporter (collecteur
 #               textfile) : fichier illisible, ou plus rafraîchi par le script
 #               qui le produit
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_prometheus_textfile.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-c <n>] [-x <valeur>] [-t <n>] [-h]

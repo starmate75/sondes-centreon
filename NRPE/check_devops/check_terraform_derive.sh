@@ -7,7 +7,6 @@
 # Description : Détecte la dérive d'une infrastructure Terraform ou OpenTofu :
 #               écart entre le code, l'état enregistré et les ressources
 #               réelles
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_terraform_derive.sh [-d <valeur>] [-T <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-G] [-a <n>] [-c <n>] [-h]

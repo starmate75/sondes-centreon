@@ -6,7 +6,6 @@
 # Nom         : check_statut_statusio.sh
 # Description : Lit la page d'état d'un fournisseur hébergée par Status.io
 #               (GitLab.com, Docker, Let's Encrypt…), composant par composant
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statut_statusio.sh <identifiant> [-u <valeur>]
 #               [-x <valeur>] [-c <valeur>] [-n <valeur>] [-t <n>] [-h]

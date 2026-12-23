@@ -9,7 +9,6 @@
 #               agent n'est disponible : l'appel est perdu sans trace, et le groupe
 #               reste vert. Signale aussi les règles pointant explicitement sur
 #               HANGUP, qui produisent le même résultat de façon délibérée.
-# Date        : 2026-12-22
 # Version     : 1.4
 # Usage       : ./check_sewan_groupes_appels_debordements.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-D] [-t <sec>]
 # =============================================================================

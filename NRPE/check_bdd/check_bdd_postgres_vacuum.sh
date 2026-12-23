@@ -8,7 +8,6 @@
 #               plus : proportion de lignes mortes, date du dernier VACUUM,
 #               autovacuum désactivé globalement ou par table, et workers
 #               autovacuum tous occupés
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_bdd_postgres_vacuum.sh <hote> [-p <port>] [-d <base>]
 #               [-b <base_unique>] [-C <credentials>] [-w <%>] [-c <%>]

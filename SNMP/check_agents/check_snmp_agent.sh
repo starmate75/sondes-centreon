@@ -6,7 +6,6 @@
 # Nom         : check_snmp_agent.sh
 # Description : Contrôle l'agent SNMP d'un équipement : temps de réponse,
 #               redémarrage récent et communautés d'origine encore ouvertes
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_snmp_agent.sh <ip> [-p <n>] [-C <valeur>] [-v <valeur>]
 #               [-F <valeur>] [-w <n>] [-c <n>] [-r <n>] [-e <valeur>] [-t <n>]

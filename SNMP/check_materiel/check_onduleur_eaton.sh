@@ -6,7 +6,6 @@
 # Nom         : check_onduleur_eaton.sh
 # Description : Surveille un onduleur Eaton (Powerware) par sa carte réseau en
 #               SNMP : alimentation, batterie, autonomie, charge et alarmes
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_onduleur_eaton.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-a <n>] [-A <n>] [-l <n>] [-L <n>]

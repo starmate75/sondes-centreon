@@ -7,7 +7,6 @@
 # Description : Détecte les services qui n'acceptent pas assez vite leurs
 #               connexions : file d'écoute pleine et connexions refusées par le
 #               noyau
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_files_ecoute.sh [-w <n>] [-f <n>] [-r <n>] [-R <n>]
 #               [-t <n>] [-h]

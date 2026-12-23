@@ -7,7 +7,6 @@
 # Description : Supervise les clusters gérés par un serveur Rancher : cluster
 #               déconnecté ou en erreur, nœuds hors service, import jamais
 #               terminé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rancher.sh <ip> [-p <n>] [-H] [-k] [-E <valeur>]
 #               [-C <valeur>] [-t <n>] [-h]

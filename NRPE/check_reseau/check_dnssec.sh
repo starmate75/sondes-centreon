@@ -9,7 +9,6 @@
 #               publiés chez le parent et les clés KSK de la zone, présence et
 #               échéance des signatures RRSIG sur chaque serveur faisant
 #               autorité
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_dnssec.sh <zone> [-r <types>] [-w <%>] [-c <%>]
 #               [-s <resolveur>] [-t <timeout>] [-h]

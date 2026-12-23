@@ -7,7 +7,6 @@
 # Description : Contrôle un ensemble ZooKeeper par son serveur d'administration
 #               : suiveurs synchronisés, requêtes en attente, descripteurs et
 #               taille des données
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_zookeeper_ensemble.sh <ip> [-p <n>] [-S] [-k] [-n <n>]
 #               [-w <n>] [-c <n>] [-d <n>] [-t <n>] [-h]

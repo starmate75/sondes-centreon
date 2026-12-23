@@ -9,7 +9,6 @@
 #               Complète check_sewan_appels_manques : un pic d'annulations
 #               avec une attente moyenne qui s'allonge désigne une file
 #               d'attente trop longue plutôt qu'une panne.
-# Date        : 2026-08-31
 # Version     : 1.2
 # Usage       : ./check_sewan_appels_annules.sh [-d <rep>] [-w <taux>] [-c <taux>] [-n] [-F <min>] [-O <HH:MM-HH:MM>] [-J <jours>]
 # =============================================================================

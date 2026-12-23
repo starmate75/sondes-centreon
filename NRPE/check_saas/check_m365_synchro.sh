@@ -6,7 +6,6 @@
 # Nom         : check_m365_synchro.sh
 # Description : Vérifie que la synchronisation de l'Active Directory vers Entra
 #               ID (Entra Connect) passe toujours, comptes et mots de passe
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_m365_synchro.sh <annuaire> [-u <valeur>] [-x <valeur>]
 #               [-l <valeur>] [-w <n>] [-c <n>] [-M] [-C <valeur>] [-t <n>]

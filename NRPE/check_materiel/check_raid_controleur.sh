@@ -7,7 +7,6 @@
 # Description : Interroge un contrôleur RAID matériel (storcli, perccli, megacli,
 #               arcconf) depuis le serveur : état des grappes, disques en panne,
 #               batterie de cache et reconstruction en cours
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_raid_controleur.sh -m <grappes|disques|batterie|reconstruction>
 #               [-b <binaire>] [-C <controleur>] [-w <warn>] [-c <crit>]

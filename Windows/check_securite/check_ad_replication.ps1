@@ -14,7 +14,6 @@
 #               [-CriticalEchecs <n>] [-SansFsmo]
 # AUTEUR      : Développé avec amour par Romain Joire
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # À exécuter SUR le contrôleur de domaine (module ActiveDirectory des outils
 # RSAT, présent d'office sur un DC). Les données viennent des cmdlets

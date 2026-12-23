@@ -6,7 +6,6 @@
 # Nom         : check_aws_backup.sh
 # Description : Surveille AWS Backup : travaux échoués ou expirés et ressources
 #               dont la dernière sauvegarde est trop ancienne
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_backup.sh [-r <valeur>] [-P <valeur>] [-w <n>]
 #               [-c <n>] [-j <n>] [-o <n>] [-E <valeur>] [-t <n>] [-C <valeur>]

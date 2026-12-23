@@ -6,7 +6,6 @@
 # Nom         : check_exim_file.sh
 # Description : Surveille la file d'attente d'un serveur de courrier Exim :
 #               volume, âge du plus ancien message et messages gelés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_exim_file.sh [-S] [-w <n>] [-c <n>] [-a <n>] [-A <n>]
 #               [-g <n>] [-t <n>] [-h]

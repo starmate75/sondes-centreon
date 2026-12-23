@@ -6,7 +6,6 @@
 # Nom         : check_ubuntu_pro.sh
 # Description : Contrôle l'abonnement Ubuntu Pro d'une machine : rattachement,
 #               expiration du contrat, services ESM et Livepatch actifs
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_ubuntu_pro.sh [-w <n>] [-c <n>] [-s <valeur>] [-t <n>]
 #               [-h]

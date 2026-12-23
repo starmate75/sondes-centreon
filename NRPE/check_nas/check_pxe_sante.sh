@@ -11,7 +11,6 @@
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.3
-# DATE        : 2026-12-22
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #

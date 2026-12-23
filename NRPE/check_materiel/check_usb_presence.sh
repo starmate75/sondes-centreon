@@ -7,7 +7,6 @@
 # Description : Vérifie que des périphériques USB indispensables (clé de
 #               licence, modem, lecteur, adaptateur série) sont toujours
 #               branchés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_usb_presence.sh [-u <valeur>] [-v <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

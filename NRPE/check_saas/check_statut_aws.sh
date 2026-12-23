@@ -6,7 +6,6 @@
 # Nom         : check_statut_aws.sh
 # Description : Surveille les incidents publics d'Amazon Web Services, filtrés
 #               sur les régions et les services utilisés, sans compte AWS
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statut_aws.sh [-u <valeur>] [-x <valeur>] [-r <valeur>]
 #               [-s <valeur>] [-t <n>] [-h]

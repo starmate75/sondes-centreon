@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Apache ActiveMQ Artemis par Jolokia :
 #               mémoire des adresses, disque, files sans consommateur et files
 #               de rebut
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_artemis.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-m <n>] [-r <valeur>] [-x <valeur>] [-b <valeur>]

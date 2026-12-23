@@ -6,7 +6,6 @@
 # Nom         : check_asterisk.sh
 # Description : Supervise un IPBX Asterisk depuis la machine : trunks SIP
 #               enregistrés, appels en cours, canaux actifs et files d'attente
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_asterisk.sh [-m <trunks|appels|canaux|files>]
 #               [-n <nb_attendu>] [-f <regex>] [-w <warn>] [-c <crit>]

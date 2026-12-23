@@ -6,7 +6,6 @@
 # Nom         : check_grafana.sh
 # Description : Supervise un serveur Grafana par son API : base de données
 #               interne, temps de réponse et version
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_grafana.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-t <n>] [-h]

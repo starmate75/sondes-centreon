@@ -8,7 +8,6 @@
 #               de temps, écart avec l'horloge matérielle et état de la
 #               synchronisation. Une horloge qui dérive fausse journaux et
 #               authentification Kerberos
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_derive_horloge.sh [-m <source|materielle|synchronisation>]
 #               [-w <secondes>] [-c <secondes>] [-l <libelle>] [-t <timeout>] [-h]

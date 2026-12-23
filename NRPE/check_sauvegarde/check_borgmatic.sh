@@ -6,7 +6,6 @@
 # Nom         : check_borgmatic.sh
 # Description : Contrôle chaque dépôt déclaré dans borgmatic : âge de la
 #               dernière archive, taille et dépôt injoignable
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_borgmatic.sh [-f <valeur>] [-w <n>] [-c <n>] [-t <n>]
 #               [-h]

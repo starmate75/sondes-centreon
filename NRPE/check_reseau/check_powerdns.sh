@@ -7,7 +7,6 @@
 # Description : Supervise un serveur PowerDNS, faisant autorité ou récursif,
 #               par son API : réponses en échec, requêtes jetées, latence et
 #               version vulnérable
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_powerdns.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-l <n>] [-m <n>] [-f <n>] [-C <valeur>] [-t <n>] [-h]

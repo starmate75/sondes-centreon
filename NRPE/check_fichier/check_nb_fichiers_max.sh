@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_nb_fichiers_max.sh
 # Description : Alerte si trop de fichiers dans un répertoire (queue de traitement, logs)
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_nb_fichiers_max.sh -d <repertoire> -e <extension> -w <warning> -c <critical>
 # =============================================================================

@@ -16,7 +16,6 @@
 #               -w et -c remplacent un ou plusieurs seuils
 #               (« graminees=15,bouleau=20 ») ; -T restreint aux taxons
 #               suivis. Hors saison, tout vaut 0 : c'est normal.
-# Date        : 2026-10-09
 # Version     : 1.1
 # Usage       : ./check_pollens.sh -l <lat,lon> [-T <taxons>] [-H <heures>] [-w <taxon=val,…>] [-c <taxon=val,…>] [-t <timeout>]
 # =============================================================================

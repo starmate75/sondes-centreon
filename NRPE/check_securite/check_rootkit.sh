@@ -7,7 +7,6 @@
 # Description : Exploite le dernier rapport de rkhunter ou chkrootkit sans
 #               relancer d'analyse : alertes en cours, fraîcheur du rapport et
 #               dérive de la base d'empreintes
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_rootkit.sh [-m <alertes|fraicheur>] [-o <outil>]
 #               [-f <journal>] [-j <jours>] [-w <warn>] [-c <crit>]

@@ -6,7 +6,6 @@
 # Nom         : check_corosync.sh
 # Description : Contrôle la communication entre les nœuds d'une grappe Corosync
 #               : quorum, votes manquants et liens réseau coupés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_corosync.sh [-v <n>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

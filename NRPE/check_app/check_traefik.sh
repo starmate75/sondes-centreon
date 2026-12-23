@@ -7,7 +7,6 @@
 # Description : Supervise un routeur Traefik par son API : routeurs et services
 #               en erreur, serveurs de destination injoignables et certificats
 #               ACME proches de l'expiration
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_traefik.sh -u <url_api> -m <routeurs|services|certificats|version>
 #               [-f <regex>] [-A <fichier_acme>] [-w <warn>] [-c <crit>]

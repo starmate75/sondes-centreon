@@ -9,7 +9,6 @@
 #               QEMU installé, ou n'existe plus du tout : le domaine ne
 #               redémarrera pas après la prochaine mise à jour de QEMU, ou
 #               plus jamais
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_qemu_machine_type.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-v <versions>] [-t <délai>] [-h]

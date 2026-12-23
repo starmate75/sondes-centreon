@@ -7,7 +7,6 @@
 # Description : Contrôle le système de fichiers de grappe d'un nœud Proxmox VE
 #               (/etc/pve) : monté, inscriptible, et base interne de taille
 #               raisonnable
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_pmxcfs.sh [-w <n>] [-c <n>] [-B] [-b <valeur>]
 #               [-j <n>] [-h]

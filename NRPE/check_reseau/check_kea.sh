@@ -7,7 +7,6 @@
 # Description : Supervise un serveur DHCP Kea par son API : paire en haute
 #               disponibilité rompue, demandes refusées faute d'adresse et
 #               adresses en conflit
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kea.sh <ip> [-p <n>] [-S] [-k] [-v <n>] [-d <n>]
 #               [-f <n>] [-Z] [-C <valeur>] [-t <n>] [-h]

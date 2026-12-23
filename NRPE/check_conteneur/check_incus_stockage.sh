@@ -6,7 +6,6 @@
 # Nom         : check_incus_stockage.sh
 # Description : Surveille les réserves de stockage Incus ou LXD : espace et
 #               inodes occupés, réserve indisponible après un redémarrage
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_incus_stockage.sh [-w <n>] [-c <n>] [-E <valeur>]
 #               [-o <valeur>] [-t <n>] [-h]

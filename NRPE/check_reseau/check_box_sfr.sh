@@ -6,12 +6,11 @@
 # Nom         : check_box_sfr.sh
 # Description : Supervise une box SFR NB6VAC (fibre FTTH) via son API locale XML.
 #               Modes : connexion (WAN + fibre), temperature, uptime.
-# Date        : 2026-11-16
 # Version     : 1.4
-# MODIF       : 2026-07-13 - Suppression de l'uptime WAN du message « connexion » (redondant avec
+# MODIF       : Suppression de l'uptime WAN du message « connexion » (redondant avec
 #               le mode uptime) et de la tension d'alimentation du mode « temperature » (inutile)
-# MODIF       : 2026-07-13 - Ajout du mode « equipements » (appareils vus par la box, filaire/Wi-Fi)
-# MODIF       : 2026-11-16 - Mode « uptime » : firmware dans toutes les sorties et détection d'un
+# MODIF       : Ajout du mode « equipements » (appareils vus par la box, filaire/Wi-Fi)
+# MODIF       : Mode « uptime » : firmware dans toutes les sorties et détection d'un
 #               changement de version au redémarrage (état dans /var/lib/centreon-engine)
 # Usage       : ./check_box_sfr.sh -H <ip_box> -m <mode> [-w <warning>] [-c <critical>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

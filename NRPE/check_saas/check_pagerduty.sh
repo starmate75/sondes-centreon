@@ -6,7 +6,6 @@
 # Nom         : check_pagerduty.sh
 # Description : Signale les incidents PagerDuty que personne n'a pris en charge
 #               à temps
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_pagerduty.sh [-u <valeur>] [-x <valeur>] [-w <n>]
 #               [-c <n>] [-s <valeur>] [-B] [-C <valeur>] [-t <n>] [-h]

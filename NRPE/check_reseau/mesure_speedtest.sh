@@ -6,7 +6,6 @@
 # Nom         : mesure_speedtest.sh
 # Description : Lance UN test de débit Ookla et stocke le résultat dans un cache
 #               JSON, lu ensuite par la sonde check_speedtest_cache.sh.
-# Date        : 2026-07-13
 # Version     : 1.1
 # Usage       : mesure_speedtest.sh  (lancé par cron à 04h00, jamais en check actif)
 # -----------------------------------------------------------------------------

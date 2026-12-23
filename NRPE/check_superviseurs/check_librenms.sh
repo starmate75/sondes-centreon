@@ -7,7 +7,6 @@
 # Description : Surveille un serveur LibreNMS par son API : équipements jamais
 #               relevés à temps, équipements arrêtés, alertes ouvertes et
 #               version
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_librenms.sh <ip> [-p <n>] [-S] [-k] [-m <n>] [-w <n>]
 #               [-c <n>] [-a <n>] [-z <valeur>] [-E <valeur>] [-C <valeur>]

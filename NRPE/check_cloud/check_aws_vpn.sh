@@ -6,7 +6,6 @@
 # Nom         : check_aws_vpn.sh
 # Description : Surveille les VPN site à site d'AWS : les deux tunnels de
 #               chaque connexion et leurs routes BGP
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_vpn.sh [-r <valeur>] [-P <valeur>] [-s]
 #               [-E <valeur>] [-t <n>] [-C <valeur>] [-h]

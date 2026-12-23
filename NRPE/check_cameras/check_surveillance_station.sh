@@ -6,7 +6,6 @@
 # Nom         : check_surveillance_station.sh
 # Description : Surveille Surveillance Station sur un NAS Synology : caméras
 #               déconnectées et enregistrements arrêtés
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_surveillance_station.sh <ip> [-p <n>] [-H] [-k]
 #               [-r <n>] [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

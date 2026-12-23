@@ -6,7 +6,6 @@
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.4
-# DATE        : 2026-12-22
 # =============================================================================
 # sudo-rs (défaut d'Ubuntu depuis 25.10) et sudo classique (sudo.ws) sont tous
 # deux pris en charge. Le droit d'exécuter visudo est testé à part (sudo -n -l)

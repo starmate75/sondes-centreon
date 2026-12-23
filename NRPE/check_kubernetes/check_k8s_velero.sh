@@ -7,7 +7,6 @@
 # Description : Surveille les sauvegardes Velero d'un cluster Kubernetes :
 #               fraîcheur et résultat de la dernière sauvegarde de chaque
 #               planification, disponibilité des emplacements de stockage
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_k8s_velero.sh -m <sauvegardes|emplacements> [-n <namespace>]
 #               [-k <kubeconfig>] [-C <contexte>] [-E <regex_exclusion>]

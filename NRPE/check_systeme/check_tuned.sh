@@ -6,7 +6,6 @@
 # Nom         : check_tuned.sh
 # Description : Vérifie que le profil de performance TuneD attendu est actif et
 #               réellement appliqué
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_tuned.sh [-p <valeur>] [-V] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

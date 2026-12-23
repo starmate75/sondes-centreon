@@ -7,7 +7,6 @@
 # Description : Contrôle les disques physiques et les espaces de stockage de
 #               Windows (Storage Spaces) : disque défaillant, redondance
 #               perdue, usure et température
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_disques_physiques_windows.ps1 [-Usure <n>]
 #               [-Temperature <n>] [-Pool <n>]

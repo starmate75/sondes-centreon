@@ -6,7 +6,6 @@
 # Nom         : check_samba.sh
 # Description : Contrôle un serveur de fichiers Samba : démons, configuration,
 #               partages réellement accessibles, sessions et verrous en cours
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_samba.sh [-p <valeur>] [-w <n>] [-c <n>] [-v <n>]
 #               [-t <n>] [-h]

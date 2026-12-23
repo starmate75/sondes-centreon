@@ -7,7 +7,6 @@
 # Description : Repère les silences dangereux d'Alertmanager : trop longs, trop
 #               larges ou posés sans commentaire, qui rendent la supervision
 #               muette
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_alertmanager_silences.sh <ip> [-p <n>] [-S] [-k]
 #               [-j <n>] [-x <valeur>] [-t <n>] [-h]

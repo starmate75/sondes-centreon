@@ -7,7 +7,6 @@
 # Description : Vérifie l'archivage des journaux WAL d'un serveur PostgreSQL :
 #               archive_command en échec, segments en attente d'archivage
 #               (fichiers .ready) et ancienneté du dernier segment archivé
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_postgres_archivage.sh <hote> [-p <port>] [-d <base>]
 #               [-C <credentials>] [-w <segments>] [-c <segments>]

@@ -7,7 +7,6 @@
 # Description : Supervise un pooler PgBouncer par sa console d'administration :
 #               clients en attente d'une connexion serveur, durée d'attente
 #               du plus ancien, et occupation de max_client_conn
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_pgbouncer.sh <hote> [-p <port>] [-C <credentials>]
 #               [-w <clients>] [-c <clients>] [-W <s>] [-X <s>]

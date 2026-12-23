@@ -6,7 +6,6 @@
 # Nom         : check_fluentd.sh
 # Description : Supervise un agent Fluentd par son greffon monitor_agent :
 #               sorties qui réessaient sans fin, tampons qui se remplissent
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_fluentd.sh <ip> [-p <n>] [-S] [-k] [-r <n>] [-R <n>]
 #               [-w <n>] [-c <n>] [-t <n>] [-h]

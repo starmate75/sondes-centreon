@@ -8,7 +8,6 @@
 #               vérifie son intégrité : répond à « la sauvegarde est-elle
 #               restaurable ? » et non « existe-t-elle ? ». Espacé par un cache,
 #               car l'opération est coûteuse
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_restauration_test.sh -m <tar|restic|borg|commande>
 #               -a <archive_ou_depot> -f <fichier_temoin> [-S <somme_sha256>]

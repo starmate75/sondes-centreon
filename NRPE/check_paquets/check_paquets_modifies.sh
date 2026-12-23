@@ -7,7 +7,6 @@
 # Description : Compare les programmes et bibliothèques installés aux sommes de
 #               contrôle de leur paquet, pour repérer un fichier remplacé ou
 #               corrompu
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_paquets_modifies.sh [-E <valeur>] [-P <valeur>] [-T]
 #               [-t <n>] [-h]

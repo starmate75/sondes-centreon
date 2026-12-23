@@ -6,7 +6,6 @@
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # INITIALISATION :
 #   Premier lancement sans base de référence : la base est créée automatiquement

@@ -6,7 +6,6 @@
 # Nom         : check_vmware_datastore.sh
 # Description : Surveille l'occupation des datastores VMware et leur
 #               sur-allocation (provisionnement dynamique dépassant la capacité)
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_vmware_datastore.sh -m <occupation|surallocation|accessibilite>
 #               [-d <datastore>] [-f <regex>] [-w <warn>] [-c <crit>]

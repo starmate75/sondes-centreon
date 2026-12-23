@@ -8,7 +8,6 @@
 #               instantané RDB réussi et son âge, état du journal AOF
 #               (écriture, réécriture, fsync en retard), et présence d'une
 #               persistance configurée
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_bdd_redis_persistance.sh <hote> [-p <port>]
 #               [-C <credentials>] [-w <heures>] [-c <heures>] [-n]

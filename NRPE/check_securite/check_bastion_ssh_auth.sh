@@ -8,7 +8,6 @@
 #               le bastion SSH conteneurisé du NAS, en classant le journal sshd
 #               sur une fenêtre glissante : échecs d'authentification,
 #               abandons pré-authentification (scan) et connexions acceptées.
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bastion_ssh_auth.sh -H <hote> [-w <warn>] [-c <crit>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

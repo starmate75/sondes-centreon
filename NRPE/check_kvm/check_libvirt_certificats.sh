@@ -8,7 +8,6 @@
 #               distantes qemu+tls) et de QEMU (migration, NBD, VNC, SPICE,
 #               consoles série) : expiration, autorité qui ne les signe pas,
 #               clé privée qui ne correspond pas, nom d'hôte absent
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_certificats.sh [-w <jours>] [-c <jours>]
 #               [-r <racine>] [-h]

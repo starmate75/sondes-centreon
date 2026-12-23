@@ -7,7 +7,6 @@
 # Description : Surveille les quotas des espaces de noms d'un cluster
 #               Kubernetes (ResourceQuota) : une ressource épuisée fait refuser
 #               toute création de pod, sans alerte ailleurs
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_quotas.sh [-k <valeur>] [-K <valeur>] [-n <valeur>]
 #               [-E <valeur>] [-w <n>] [-c <n>] [-t <n>] [-h]

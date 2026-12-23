@@ -7,7 +7,6 @@
 # Description : Repère les machines Proxmox VE qui ne pourraient pas changer de
 #               nœud à chaud : disque local, périphérique attaché, image ISO
 #               locale
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_mobilite.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-L] [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

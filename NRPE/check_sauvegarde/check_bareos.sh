@@ -7,7 +7,6 @@
 # Description : Supervise un directeur Bareos ou Bacula via bconsole : jobs en
 #               erreur sur une période, âge du dernier job réussi et volumes
 #               en erreur ou saturés
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bareos.sh -m <echecs|dernier|volumes|directeur>
 #               [-j <nom_job>] [-H <heures>] [-w <warn>] [-c <crit>]

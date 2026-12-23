@@ -7,7 +7,6 @@
 # Description : Vérifie un nœud K3s ou RKE2 de l'intérieur : service en marche,
 #               expiration des certificats internes, taille de la base intégrée
 #               et âge des instantanés etcd
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k3s.sh [-d <valeur>] [-w <n>] [-c <n>] [-s <n>]
 #               [-a <n>] [-S] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_vitesse_lien.sh
 # Description : Vérifie la vitesse négociée des cartes réseau, le mode duplex
 #               et les coupures de lien
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_vitesse_lien.sh [-i <valeur>] [-v <n>] [-b <n>]
 #               [-f <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Traque les pods en souffrance dans un cluster Kubernetes :
 #               CrashLoopBackOff, redémarrages récents, conteneurs tués faute de
 #               mémoire (OOMKilled), pods bloqués en Pending et conteneurs jamais prêts
-# Date        : 2026-08-06
 # Version     : 1.2
 # Usage       : ./check_k8s_pods.sh -m <echecs|redemarrages|oom|attente> [-n <namespace>]
 #               [-A] [-k <kubeconfig>] [-C <contexte>] [-E <regex_exclusion>]

@@ -7,7 +7,6 @@
 # Description : Supervise un serveur de modèles de langage Ollama : réponse,
 #               modèles exigés, modèles en mémoire et part calculée par le
 #               processeur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_ollama.sh <ip> [-p <n>] [-S] [-k] [-e <valeur>]
 #               [-g <n>] [-m <valeur>] [-w <n>] [-t <n>] [-h]

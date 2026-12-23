@@ -7,7 +7,6 @@
 # Description : Surveille le cycle de vie des comptes locaux : mots de passe
 #               proches de l'expiration, comptes expirés encore actifs, comptes
 #               sans mot de passe et comptes dormants
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_expiration_comptes.sh -m <expiration|expires|sans_mdp|dormants>
 #               [-E <regex_exclusion>] [-j <jours>] [-w <warn>] [-c <crit>]

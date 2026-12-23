@@ -7,7 +7,6 @@
 # Description : Mesure la part d'erreurs 5xx servies aux visiteurs d'un site
 #               placé derrière Cloudflare, y compris quand le serveur d'origine
 #               ne répond plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_cloudflare_erreurs.sh <zone> [-u <valeur>]
 #               [-x <valeur>] [-w <n>] [-c <n>] [-f <n>] [-m <n>] [-C <valeur>]

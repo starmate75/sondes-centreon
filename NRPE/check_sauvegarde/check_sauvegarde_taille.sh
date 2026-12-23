@@ -6,7 +6,6 @@
 # Nom         : check_sauvegarde_taille.sh
 # Description : Compare la taille de la dernière sauvegarde aux précédentes,
 #               pour repérer celle qui s'est vidée ou a doublé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_sauvegarde_taille.sh [-d <valeur>] [-n <n>] [-w <n>]
 #               [-c <n>] [-h]

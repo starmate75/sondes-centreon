@@ -7,7 +7,6 @@
 # Description : Surveille une grappe SnapRAID : âge de la dernière
 #               synchronisation, fichiers non protégés, blocs en erreur et part
 #               relue récemment
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_snapraid.sh [-f <valeur>] [-w <n>] [-c <n>] [-s <n>]
 #               [-D <n>] [-t <n>] [-h]

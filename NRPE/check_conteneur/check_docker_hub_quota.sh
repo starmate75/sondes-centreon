@@ -7,7 +7,6 @@
 # Description : Mesure le nombre de téléchargements encore permis par Docker
 #               Hub depuis cette machine, avant le blocage qui fait échouer les
 #               déploiements
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_docker_hub_quota.sh [-w <n>] [-c <n>] [-C <valeur>]
 #               [-t <n>] [-h]

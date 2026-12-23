@@ -7,7 +7,6 @@
 # Description : Vérifie que la machine saura garder une trace d'un plantage du
 #               noyau (kdump armé, mémoire réservée), et signale les dumps
 #               récents
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kdump.sh [-d <valeur>] [-j <n>] [-m <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

@@ -7,7 +7,6 @@
 # Description : Surveille l'application des configurations système aux nœuds
 #               d'un cluster OpenShift ou OKD (MachineConfigPool) : nœud
 #               dégradé, déploiement bloqué ou groupe en pause
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_openshift_configurations.sh [-k <valeur>] [-K <valeur>]
 #               [-E <valeur>] [-m <n>] [-p <n>] [-t <n>] [-h]

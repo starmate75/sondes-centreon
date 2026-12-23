@@ -7,7 +7,6 @@
 # Description : Mesure le remplissage réel des volumes persistants montés dans
 #               un cluster Kubernetes, en espace et en inodes, tel que le voit
 #               le kubelet de chaque nœud
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_remplissage_volumes.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-w <n>] [-c <n>] [-i <n>] [-t <n>]

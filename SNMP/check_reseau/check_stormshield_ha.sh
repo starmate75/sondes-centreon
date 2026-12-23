@@ -6,7 +6,6 @@
 # Nom         : check_stormshield_ha.sh
 # Description : Surveille un cluster de pare-feu Stormshield (SNS) en SNMP :
 #               membres, liens de secours, synchronisation et bascules
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_stormshield_ha.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-n <n>] [-q <n>] [-f <n>] [-t <n>]

@@ -6,7 +6,6 @@
 # Nom         : check_varnish_serveurs.sh
 # Description : Contrôle les serveurs d'origine d'un cache Varnish : serveur
 #               déclaré malade par sa sonde ou mis à l'écart à la main
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_varnish_serveurs.sh [-S] [-n <valeur>] [-x <valeur>]
 #               [-t <n>] [-h]

@@ -11,7 +11,6 @@
 #               abonnement retiré). En alerte, la sortie donne l'adresse du
 #               portail, l'identifiant du compte (propriétaire inscrit dans
 #               la clé) et la marche à suivre pour la remplacer.
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_cle_meteofrance.sh [-w <jours>] [-c <jours>] [-t <timeout>]
 # =============================================================================

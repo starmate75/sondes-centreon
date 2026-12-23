@@ -7,7 +7,6 @@
 # Description : Vérifie qu'un serveur RADIUS authentifie vraiment : test de
 #               vie, connexion d'un compte de test et protection contre la
 #               faille BlastRADIUS
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_radius.sh <ip> [-p <n>] [-w <n>] [-c <n>] [-M]
 #               [-a <valeur>] [-C <valeur>] [-t <n>] [-h]

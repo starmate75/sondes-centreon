@@ -7,7 +7,6 @@
 # Description : Surveille la dépense cloud du mois en cours et sa dérive :
 #               montant engagé face au budget annoncé, et projection de fin de
 #               mois au rythme constaté. Couvre AWS, Azure et GCP
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_cout_cloud.sh -F <aws|azure|gcp> -b <budget>
 #               [-m <engage|projection>] [-p <projet_ou_abonnement>]

@@ -7,7 +7,6 @@
 # Description : Surveille les contraintes OPA Gatekeeper d'un cluster
 #               Kubernetes : objets en infraction, modèles en erreur et audit
 #               qui ne passe plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_gatekeeper.sh [-k <valeur>] [-K <valeur>]
 #               [-E <valeur>] [-w <n>] [-c <n>] [-a <n>] [-t <n>] [-h]

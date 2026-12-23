@@ -7,7 +7,6 @@
 # Description : Contrôle un hôte Hyper-V : points de contrôle oubliés, disques
 #               dynamiques promis au-delà de la place réelle, et disques
 #               différentiels orphelins
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_hyperv_hote.ps1 [-Warning <n>] [-Critical <n>]
 #               [-Promis <n>] [-Exclure <texte>]

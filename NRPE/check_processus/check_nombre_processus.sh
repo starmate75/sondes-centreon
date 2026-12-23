@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_nombre_processus.sh
 # Description : Vérifie le nombre total de processus du système
-# Date        : 2026-10-02
 # Version     : 1.0
 # Usage       : ./check_nombre_processus.sh [-w <warn>] [-c <crit>] [-p <top>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

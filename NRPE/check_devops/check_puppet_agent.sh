@@ -6,7 +6,6 @@
 # Nom         : check_puppet_agent.sh
 # Description : Contrôle l'agent Puppet d'un serveur : dernier passage trop
 #               ancien, ressources en échec, agent désactivé et oublié
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_puppet_agent.sh [-w <n>] [-c <n>] [-d <n>]
 #               [-f <valeur>] [-h]

@@ -7,7 +7,6 @@
 # Description : Surveille les conteneurs Podman déclarés en Quadlet (fichiers
 #               .container, .pod, .kube…) : unité systemd jamais générée,
 #               arrêtée, en échec ou qui redémarre en boucle
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_podman_quadlet.sh [-d <valeur>] [-U <valeur>]
 #               [-E <valeur>] [-r <n>] [-t <n>] [-h]

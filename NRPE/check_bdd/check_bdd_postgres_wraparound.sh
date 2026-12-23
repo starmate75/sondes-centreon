@@ -9,7 +9,6 @@
 #               âge de datfrozenxid et de datminmxid de chaque base, rapporté
 #               à la limite de 2^31 au-delà de laquelle PostgreSQL refuse
 #               toute écriture
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_postgres_wraparound.sh <hote> [-p <port>] [-d <base>]
 #               [-C <credentials>] [-w <%>] [-c <%>] [-t <timeout>] [-h]

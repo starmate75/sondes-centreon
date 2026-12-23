@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Alertmanager : disponibilité,
 #               configuration, membres du cluster et surtout notifications qui
 #               n'arrivent pas à partir
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_alertmanager.sh <ip> [-p <n>] [-S] [-k] [-n <n>]
 #               [-f <n>] [-t <n>] [-h]

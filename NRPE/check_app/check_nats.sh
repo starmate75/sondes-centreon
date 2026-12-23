@@ -6,7 +6,6 @@
 # Nom         : check_nats.sh
 # Description : Supervise un serveur NATS : santé, clients trop lents
 #               déconnectés, connexions et routes de la grappe
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nats.sh <ip> [-p <n>] [-S] [-k] [-f <n>] [-w <n>]
 #               [-c <n>] [-r <n>] [-t <n>] [-h]

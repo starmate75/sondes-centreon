@@ -6,7 +6,6 @@
 # Nom         : check_mosquitto.sh
 # Description : Supervise un serveur MQTT Mosquitto par ses rubriques $SYS :
 #               clients, messages abandonnés, abonnements et trafic
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_mosquitto.sh <ip> [-p <n>] [-S] [-f <n>] [-w <n>]
 #               [-n <n>] [-m <n>] [-C <valeur>] [-t <n>] [-h]

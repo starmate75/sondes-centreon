@@ -6,7 +6,6 @@
 # Nom         : check_modeles_ia.sh
 # Description : Vérifie que les modèles d'intelligence artificielle appelés par
 #               une application sont toujours proposés par leur fournisseur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_modeles_ia.sh <fournisseur> [-x <valeur>] [-u <valeur>]
 #               [-m <valeur>] [-C <valeur>] [-t <n>] [-h]

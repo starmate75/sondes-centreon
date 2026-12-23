@@ -6,7 +6,6 @@
 # Nom         : check_latence_disque_windows.ps1
 # Description : Mesure la latence réelle des disques d'un serveur Windows en
 #               lecture et en écriture, et la file d'attente
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_latence_disque_windows.ps1 [-Warning <n>]
 #               [-Critical <n>] [-Secondes <n>] [-Operations <n>]

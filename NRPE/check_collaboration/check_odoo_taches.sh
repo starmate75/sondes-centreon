@@ -6,7 +6,6 @@
 # Nom         : check_odoo_taches.sh
 # Description : Contrôle les actions planifiées d'une base Odoo : en retard, en
 #               échec répété ou désactivées, et courriels sortants bloqués
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_odoo_taches.sh <site> [-p <n>] [-H] [-k] [-b <valeur>]
 #               [-w <n>] [-c <n>] [-m <n>] [-x <valeur>] [-C <valeur>] [-t <n>]

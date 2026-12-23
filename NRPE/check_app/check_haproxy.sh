@@ -7,7 +7,6 @@
 # Description : Supervise HAProxy par sa socket d'administration ou sa page de
 #               statistiques : serveurs hors service, files d'attente, taux
 #               d'erreur et saturation des sessions
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_haproxy.sh -m <backends|sessions|files|erreurs>
 #               [-S <socket>] [-u <url_stats>] [-U <utilisateur>] [-P <motdepasse>]

@@ -6,7 +6,6 @@
 # Nom         : check_kopia.sh
 # Description : Surveille les sauvegardes Kopia : âge du dernier instantané de
 #               chaque source, fichiers en erreur et entretien du dépôt
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kopia.sh [-f <valeur>] [-s <valeur>] [-w <n>] [-c <n>]
 #               [-m <n>] [-C <valeur>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_teleinfo_linky.sh
 # Description : Lit la télé-information d'un compteur Linky branché en USB :
 #               puissance appelée, dépassement, coupure et tarif en cours
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_teleinfo_linky.sh [-p <valeur>] [-m <valeur>] [-w <n>]
 #               [-c <n>] [-e <n>] [-h]

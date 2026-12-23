@@ -7,7 +7,6 @@
 # Description : Surveille les machines virtuelles KubeVirt d'un cluster
 #               Kubernetes : machines censées tourner mais arrêtées ou en
 #               erreur, migrations à chaud en échec et état de KubeVirt
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_kubevirt.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-f <n>] [-l <n>] [-g] [-M]

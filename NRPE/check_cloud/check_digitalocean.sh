@@ -6,7 +6,6 @@
 # Nom         : check_digitalocean.sh
 # Description : Surveille un compte DigitalOcean : serveurs (droplets) arrêtés,
 #               compte bloqué, dépense du mois en cours
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_digitalocean.sh [-u <valeur>] [-x <valeur>]
 #               [-s <valeur>] [-E <valeur>] [-w <n>] [-c <n>] [-C <valeur>]

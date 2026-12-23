@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Apache Airflow 2 ou 3 : base de
 #               métadonnées, battement de l'ordonnanceur, du déclencheur et de
 #               l'analyseur de DAG
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_airflow.sh <ip> [-p <n>] [-S] [-k] [-a <n>]
 #               [-b <valeur>] [-t <n>] [-h]

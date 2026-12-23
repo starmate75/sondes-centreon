@@ -7,7 +7,6 @@
 # Description : Vérifie qu'une image de conteneur est toujours téléchargeable
 #               depuis son registre, pour les architectures voulues, et signale
 #               un changement d'empreinte
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_image_publiee.sh <image> [-p <n>] [-a <valeur>]
 #               [-e <valeur>] [-i] [-C <valeur>] [-t <n>] [-h]

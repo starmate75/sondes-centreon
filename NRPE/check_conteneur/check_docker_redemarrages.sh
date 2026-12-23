@@ -7,7 +7,6 @@
 # Description : Détecte les conteneurs Docker qui plantent : arrêts en erreur
 #               et tués faute de mémoire (OOM) dans une fenêtre récente,
 #               conteneurs bloqués en boucle de redémarrage
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_docker_redemarrages.sh [-F <minutes>] [-E <regex_exclusion>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]

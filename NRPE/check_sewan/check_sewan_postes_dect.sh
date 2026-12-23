@@ -15,7 +15,6 @@
 #               check_sewan_postes_bornes_dect.sh. Le parc DECT est isolé par un motif
 #               appliqué au modèle d'appareil (-m). Lit l'instantané produit par
 #               collecte_sewan_endpoints.sh, sans appel API.
-# Date        : 2026-12-22
 # Version     : 1.5
 # Usage       : ./check_sewan_postes_dect.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-m <motif>] [-P] [-F <min>]
 # =============================================================================

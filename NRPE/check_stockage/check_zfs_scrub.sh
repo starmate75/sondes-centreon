@@ -6,7 +6,6 @@
 # Nom         : check_zfs_scrub.sh
 # Description : Vérifie que chaque pool ZFS est relu en entier régulièrement
 #               (scrub) et ce que la dernière relecture a trouvé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_zfs_scrub.sh [-p <valeur>] [-w <n>] [-c <n>] [-t <n>]
 #               [-h]

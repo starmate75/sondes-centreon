@@ -8,7 +8,6 @@
 #               virtualisation matérielle, module et périphérique /dev/kvm,
 #               virtualisation imbriquée, vhost-net, source d'horloge et
 #               vulnérabilités du processeur exploitables depuis un invité
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_kvm_hote.sh [-n on|off] [-v] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

@@ -8,7 +8,6 @@
 #               taille plausible de la dernière archive copiée hors du cluster
 #               (filer SeaweedFS), ou âge et intégrité de la dernière archive
 #               locale d'un control plane (instantané etcd lisible)
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_k8s_sauvegarde_etcd.sh -m <distante|locale> [-H <hote>]
 #               [-P <port>] [-D <dossier>] [-M <regex_nom>] [-r <ratio_min>]

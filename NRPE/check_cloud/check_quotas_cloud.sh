@@ -7,7 +7,6 @@
 # Description : Surveille les quotas de service des fournisseurs cloud avant
 #               qu'ils ne bloquent un déploiement : quota le plus consommé de la
 #               région et quota nommé en particulier
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_quotas_cloud.sh -F <aws|gcp> [-r <region>] [-q <quota>]
 #               [-p <projet>] [-w <warn>] [-c <crit>] [-l <libelle>]

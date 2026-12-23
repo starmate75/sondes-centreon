@@ -6,7 +6,6 @@
 # Nom         : check_livepatch.sh
 # Description : Vérifie que les correctifs à chaud du noyau (kpatch, Ubuntu
 #               Livepatch, KernelCare) sont chargés et appliqués
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_livepatch.sh [-A] [-b <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

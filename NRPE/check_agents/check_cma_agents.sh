@@ -7,7 +7,6 @@
 # Description : Surveille les agents Centreon Monitoring Agent depuis le
 #               central : hôtes muets, versions en retard et certificat de
 #               chaque collecteur
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_cma_agents.sh [-m <n>] [-w <n>] [-c <n>] [-j <n>]
 #               [-r <n>] [-E <valeur>] [-f <valeur>] [-t <n>] [-h]

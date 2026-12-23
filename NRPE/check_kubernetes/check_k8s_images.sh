@@ -7,7 +7,6 @@
 # Description : Audite les images des pods Kubernetes : étiquette latest ou
 #               absente, registre non autorisé, et répliques d'une même charge
 #               qui n'exécutent pas la même image
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_images.sh [-k <valeur>] [-K <valeur>] [-n <valeur>]
 #               [-E <valeur>] [-r <valeur>] [-t <n>] [-h]

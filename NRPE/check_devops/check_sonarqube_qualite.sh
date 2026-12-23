@@ -6,7 +6,6 @@
 # Nom         : check_sonarqube_qualite.sh
 # Description : Contrôle la barrière de qualité (Quality Gate) des projets
 #               SonarQube et repère ceux qui ne sont plus analysés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_sonarqube_qualite.sh <ip> [-p <n>] [-S] [-k]
 #               [-P <valeur>] [-x <valeur>] [-j <n>] [-b <valeur>]

@@ -6,7 +6,6 @@
 # Nom         : check_lynis.sh
 # Description : Suit la note de durcissement donnée par Lynis et ses
 #               avertissements, à partir du dernier audit effectué
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_lynis.sh [-r <valeur>] [-w <n>] [-c <n>] [-a <n>]
 #               [-j <n>] [-E <valeur>] [-h]

@@ -7,7 +7,6 @@
 # Description : Mesure, depuis l'hyperviseur, le temps que chaque machine
 #               virtuelle passe à attendre un processeur : l'équivalent KVM du
 #               CPU Ready de VMware
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_libvirt_attente_cpu.sh [-u <valeur>] [-w <n>] [-c <n>]
 #               [-d <n>] [-E <valeur>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_zimbra.sh
 # Description : Contrôle les services d'un serveur de messagerie Zimbra
 #               (zmcontrol status) : service arrêté et composant en cause
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_zimbra.sh [-u <valeur>] [-b <valeur>] [-x <valeur>]
 #               [-m <valeur>] [-t <n>] [-h]

@@ -13,7 +13,6 @@
 #               alertent sur un silence anormal (plus aucun appel alors que
 #               l'activité est attendue), coupure que les sondes d'état ne
 #               voient pas toujours.
-# Date        : 2026-08-31
 # Version     : 2.0
 # Usage       : ./check_sewan_appels.sh [-d <rep>] [-l <n>] [-L <n>] [-F <min>] [-O <HH:MM-HH:MM>] [-J <jours>]
 # =============================================================================

@@ -8,7 +8,6 @@
 #               Redfish (Dell iDRAC, HPE iLO, Lenovo XCC, Supermicro) : santé
 #               globale, alimentations, ventilateurs, températures, disques et
 #               journal. Équivalent NRPE de check_baie_snmp, sans SNMP
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_redfish.sh -H <bmc> -u <utilisateur> -p <motdepasse>
 #               -m <sante|alimentations|ventilateurs|temperature|disques|journal>

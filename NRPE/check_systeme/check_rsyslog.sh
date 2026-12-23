@@ -7,7 +7,6 @@
 # Description : Vérifie que rsyslog accepte sa configuration, écrit réellement,
 #               et n'accumule pas de messages en attente d'un serveur distant
 #               injoignable
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rsyslog.sh [-w <n>] [-c <n>] [-d <valeur>]
 #               [-F <valeur>] [-T] [-t <n>] [-h]

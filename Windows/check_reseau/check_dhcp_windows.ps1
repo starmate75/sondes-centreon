@@ -6,7 +6,6 @@
 # Nom         : check_dhcp_windows.ps1
 # Description : Contrôle un serveur DHCP Windows : étendues saturées, serveur
 #               non autorisé dans le domaine et basculement rompu
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_dhcp_windows.ps1 [-Warning <n>] [-Critical <n>]
 #               [-Exclure <texte>] [-Basculement]

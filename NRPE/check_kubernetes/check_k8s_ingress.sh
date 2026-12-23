@@ -7,7 +7,6 @@
 # Description : Vérifie les Ingress d'un cluster Kubernetes : service de
 #               destination absent ou sans pod prêt, classe inconnue, adresse
 #               jamais attribuée et secret TLS manquant
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_ingress.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-a <n>] [-T] [-t <n>] [-h]

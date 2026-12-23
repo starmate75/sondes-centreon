@@ -6,7 +6,6 @@
 # Nom         : check_demarrage.sh
 # Description : Mesure la durée du dernier démarrage de la machine et nomme les
 #               services qui l'ont ralenti
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_demarrage.sh [-w <n>] [-c <n>] [-F] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

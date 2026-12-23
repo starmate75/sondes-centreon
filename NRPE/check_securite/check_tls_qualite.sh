@@ -7,7 +7,6 @@
 # Description : Évalue la qualité d'une configuration TLS : protocoles obsolètes
 #               encore acceptés, taille de clé, algorithme de signature et
 #               complétude de la chaîne de certification
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_tls_qualite.sh -H <hote> [-P <port>] [-m <protocoles|cle|chaine|complet>]
 #               [-S <nom_sni>] [-w <bits>] [-c <bits>] [-l <libelle>]

@@ -8,7 +8,6 @@
 #               libvirt par checkpoints (virsh backup-begin) : fraîcheur du
 #               dernier checkpoint, checkpoints accumulés, disques sortis de
 #               la chaîne, bitmap absente de l'image
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_checkpoints.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <heures>] [-c <heures>] [-n <nombre>]

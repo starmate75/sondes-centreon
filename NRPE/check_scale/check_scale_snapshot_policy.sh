@@ -21,7 +21,6 @@
 #               Sur une VM qui a la bonne politique, un disque exclu des
 #               snapshots (blockDevs[].disableSnapshotting) n'est pas protégé
 #               alors que rien ne le signale : WARNING.
-# Date        : 2026-12-23
 # Version     : 2.5
 # Usage       : ./check_scale_snapshot_policy.sh -H <ip_cluster> [-p <politique>] [-e <vms_exclues>] [-t <timeout>]
 # =============================================================================

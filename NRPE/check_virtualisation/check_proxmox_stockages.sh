@@ -7,7 +7,6 @@
 # Description : Mesure les stockages de Proxmox VE, nœud par nœud : occupation,
 #               stockage injoignable et disques promis au-delà de la place
 #               réelle
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_stockages.sh <ip> [-p <n>] [-H] [-k]
 #               [-s <valeur>] [-w <n>] [-c <n>] [-S <n>] [-C <valeur>] [-t <n>]

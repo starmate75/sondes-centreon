@@ -20,7 +20,6 @@
 #               Orbite : éléments moyens publiés par CelesTrak (sans clé,
 #               cache de 6 h), propagés localement (Kepler + aplatissement
 #               terrestre J2) : quelques secondes d'écart avec SGP4 sur 48 h.
-# Date        : 2026-12-22
 # Version     : 1.4
 # Usage       : ./check_passages_iss.sh -l <lat,lon> [-H <heures>] [-e <°>] [-w <°>] [-c <°>] [-n <%>] [-p <HH-HH>] [-a] [-t <timeout>]
 # =============================================================================

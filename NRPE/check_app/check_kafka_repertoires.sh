@@ -7,7 +7,6 @@
 # Description : Contrôle les répertoires de données des courtiers Kafka :
 #               répertoire hors ligne, volume occupé et topics les plus
 #               volumineux
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kafka_repertoires.sh [-b <valeur>] [-d <valeur>]
 #               [-F <valeur>] [-w <n>] [-c <n>] [-n <n>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Supervise un collecteur Grafana Alloy : disponibilité, dernier
 #               chargement de la configuration et santé de chaque composant du
 #               pipeline
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_alloy.sh <ip> [-p <n>] [-S] [-k] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

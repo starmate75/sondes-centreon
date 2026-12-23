@@ -7,7 +7,6 @@
 # Description : Surveille la file d'attente d'un serveur Jenkins : travaux
 #               bloqués faute d'agent, attente la plus longue et longueur de la
 #               file
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_jenkins_file.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-c <n>] [-n <n>] [-b <valeur>] [-C <valeur>] [-t <n>] [-h]

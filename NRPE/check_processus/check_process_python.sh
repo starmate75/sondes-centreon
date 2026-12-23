@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_process_python.sh
 # Description : Compte les processus Python actifs et alerte sous un seuil minimum
-# Date        : 2026-12-22
 # Version     : 2.1
 # Usage       : ./check_process_python.sh [-c <crit_min>] [-w <warn_min>]
 # =============================================================================

@@ -6,7 +6,6 @@
 # Nom         : check_cartes_reseau_windows.ps1
 # Description : Contrôle les cartes réseau d'un serveur Windows : lien coupé,
 #               vitesse négociée, erreurs et agrégats (teaming) dégradés
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_cartes_reseau_windows.ps1 [-Vitesse <n>]
 #               [-Attendues <liste>] [-Exclure <texte>] [-Erreurs <n>]

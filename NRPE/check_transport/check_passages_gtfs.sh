@@ -12,7 +12,6 @@
 #               -w minutes parmi les passages affichés → WARNING.
 #               Hors service (nuit, dimanche, vacances), les premiers passages
 #               du prochain jour de service sont affichés, jusqu'à J+7.
-# Date        : 2026-12-22
 # Version     : 1.7
 # Usage       : ./check_passages_gtfs.sh -g <url_zip_gtfs> -l <route_id> -s <stop_ids> [-r <url_gtfs_rt>] [-n <nb>] [-w <min>] [-P <fichier_proto>] [-t <timeout>]
 # =============================================================================

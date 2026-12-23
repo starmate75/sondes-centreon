@@ -7,7 +7,6 @@
 # Description : Supervise OpenVPN sur le serveur ou le client : instance
 #               arrêtée, fichier d'état figé, certificats et liste de
 #               révocation proches de l'expiration
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_openvpn.sh [-s <valeur>] [-a <n>] [-m <n>] [-M <n>]
 #               [-w <n>] [-c <n>] [-u <valeur>] [-h]

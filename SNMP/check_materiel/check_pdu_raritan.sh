@@ -6,7 +6,6 @@
 # Nom         : check_pdu_raritan.sh
 # Description : Surveille un bandeau de prises Raritan (PX2, PX3, PX4) en SNMP
 #               : arrivées électriques, disjoncteurs et mesures
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_pdu_raritan.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-E <valeur>] [-t <n>] [-h]

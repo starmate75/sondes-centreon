@@ -7,7 +7,6 @@
 # Description : Surveille les cartes graphiques AMD (pilote amdgpu) :
 #               température, mémoire, puissance, ventilateur et erreurs de
 #               mémoire
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_gpu_amd.sh [-w <n>] [-c <n>] [-m <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

@@ -11,7 +11,6 @@
 #               (calendrier.api.gouv.fr) comptent comme fermés. Sonde
 #               d'information : toujours OK, sauf administration introuvable.
 #               Les fermetures exceptionnelles ne sont pas publiées.
-# Date        : 2026-10-09
 # Version     : 1.2
 # Usage       : ./check_horaires_service_public.sh -i <code_insee> -T <type> [-t <timeout>]
 # =============================================================================

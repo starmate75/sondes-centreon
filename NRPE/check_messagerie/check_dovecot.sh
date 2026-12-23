@@ -7,7 +7,6 @@
 # Description : Supervise un serveur IMAP Dovecot : services proches de leur
 #               limite de processus, connexions refusées et utilisateurs
 #               connectés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_dovecot.sh [-S] [-w <n>] [-c <n>] [-f <n>] [-t <n>]
 #               [-h]

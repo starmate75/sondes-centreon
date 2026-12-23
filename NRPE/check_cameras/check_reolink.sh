@@ -6,7 +6,6 @@
 # Nom         : check_reolink.sh
 # Description : Surveille une caméra Reolink par son API : carte SD, signal
 #               WiFi, horloge, processeur et micrologiciel
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_reolink.sh <ip> [-p <n>] [-H] [-k] [-w <n>] [-c <n>]
 #               [-b <n>] [-d <n>] [-s] [-m] [-C <valeur>] [-t <n>] [-h]

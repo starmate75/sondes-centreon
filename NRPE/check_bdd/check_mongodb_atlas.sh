@@ -6,7 +6,6 @@
 # Nom         : check_mongodb_atlas.sh
 # Description : Remonte l'état des grappes MongoDB Atlas d'un projet et les
 #               alertes ouvertes dans la console
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_mongodb_atlas.sh <projet> [-u <valeur>] [-x <valeur>]
 #               [-g <valeur>] [-A] [-P] [-C <valeur>] [-t <n>] [-h]

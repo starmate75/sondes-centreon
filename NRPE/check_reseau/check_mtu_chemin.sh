@@ -7,7 +7,6 @@
 # Description : Vérifie que des paquets de pleine taille passent jusqu'à une
 #               destination, pour démasquer un tunnel ou un commutateur qui les
 #               jette en silence
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_mtu_chemin.sh [-d <valeur>] [-m <n>] [-M] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

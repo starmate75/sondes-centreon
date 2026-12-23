@@ -7,7 +7,6 @@
 # Description : Contrôle les travaux d'un serveur Jenkins, dossiers compris :
 #               dernière exécution en échec, instable, ou bloquée bien au-delà
 #               de sa durée habituelle
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_jenkins_jobs.sh <ip> [-p <n>] [-S] [-k] [-i <valeur>]
 #               [-x <valeur>] [-j <n>] [-b <valeur>] [-C <valeur>] [-t <n>]

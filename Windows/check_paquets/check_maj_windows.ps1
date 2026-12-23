@@ -13,7 +13,6 @@
 #               [-AvecRenommages]
 # AUTEUR      : Développé avec amour par Romain Joire
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # La recherche des mises à jour applicables (API Microsoft.Update.Session)
 # prend de 20 secondes à plusieurs minutes et interroge WSUS ou Microsoft :

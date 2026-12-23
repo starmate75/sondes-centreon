@@ -7,7 +7,6 @@
 # Description : Recense les ressources cloud facturées sans être utilisées :
 #               volumes détachés, adresses IP réservées non associées et
 #               instantanés sans volume d'origine
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_instances_orphelines.sh -F <aws|azure> -m <volumes|adresses|instantanes>
 #               [-r <region>] [-j <jours>] [-w <warn>] [-c <crit>]

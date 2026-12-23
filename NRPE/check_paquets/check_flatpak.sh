@@ -7,7 +7,6 @@
 # Description : Surveille les applications Flatpak : mises à jour en attente et
 #               environnements d'exécution en fin de vie, que le gestionnaire
 #               de paquets ignore
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_flatpak.sh [-w <n>] [-c <n>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

@@ -7,7 +7,6 @@
 # Description : Contrôle les travaux d'une grappe HashiCorp Nomad : services
 #               sans instance, instances en attente faute de ressources,
 #               exécutions en échec
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nomad_jobs.sh <ip> [-p <n>] [-S] [-k] [-x <valeur>]
 #               [-N <valeur>] [-C <valeur>] [-t <n>] [-h]

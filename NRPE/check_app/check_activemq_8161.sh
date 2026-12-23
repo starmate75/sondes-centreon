@@ -7,7 +7,6 @@
 # Description : Détection de panne ActiveMQ sur le port 8161 (console web) :
 #               JVM présente, port en écoute, et nombre de connexions établies
 #               dans une plage normale. Hors plage = alerte.
-# Date        : 2026-12-14
 # Version     : 1.6
 # Usage       : ./check_activemq_8161.sh [-W min:max] [-C min:max]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

@@ -7,7 +7,6 @@
 # Description : Exécute une commande quelconque et transforme son résultat en
 #               sonde : code retour attendu, extraction d'une valeur par regex
 #               ou par chemin jq, seuils et perfdata normalisés
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_commande_generique.sh -C <commande> [-r <regex>] [-j <chemin_jq>]
 #               [-w <warn>] [-c <crit>] [-e <valeur_attendue>] [-R <code_attendu>]

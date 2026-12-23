@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_update_docker.sh
 # Description : Vérifie l'ancienneté de l'image Docker d'un conteneur
-# Date        : 2026-12-22
 # Version     : 2.1
 # Usage       : ./check_update_docker.sh -n <conteneur> [-w <warn_days>] [-c <crit_days>]
 # =============================================================================

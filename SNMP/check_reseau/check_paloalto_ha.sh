@@ -6,7 +6,6 @@
 # Nom         : check_paloalto_ha.sh
 # Description : Surveille la haute disponibilité d'un pare-feu Palo Alto en
 #               SNMP : état du nœud, état de son pair et bascules
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_paloalto_ha.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-r <valeur>] [-f <n>] [-t <n>]

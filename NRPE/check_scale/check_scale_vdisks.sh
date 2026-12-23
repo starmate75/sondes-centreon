@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_scale_vdisks.sh
 # Description : Supervise l'utilisation des disques virtuels Scale Computing
-# Date        : 2026-12-23
 # Version     : 3.5
 # Usage       : ./check_scale_vdisks.sh -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]
 # =============================================================================

@@ -16,7 +16,6 @@
 #               Sonde d'information : toujours OK, la liste des ventes est
 #               dans la sortie longue.
 #               Cache : /var/tmp/centreon_dvf_<insee>_<année>.csv (7 jours).
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_ventes_immobilieres.sh -l <lat,lon> -C <insee,…> [-r <mètres>] [-m <mois>] [-T <types>] [-t <timeout>]
 # =============================================================================

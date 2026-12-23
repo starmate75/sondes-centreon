@@ -6,7 +6,6 @@
 # Nom         : check_fortigate_sante.sh
 # Description : Surveille la santé d'un pare-feu FortiGate en SNMP :
 #               processeur, mémoire, sessions, disque et capteurs matériels
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_fortigate_sante.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-u <n>] [-U <n>] [-m <n>] [-M <n>]

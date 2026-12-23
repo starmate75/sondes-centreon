@@ -6,7 +6,6 @@
 # Nom         : check_vmware_alarmes.sh
 # Description : Reprend dans Centreon les alarmes déclenchées dans vCenter que
 #               personne n'a acquittées
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_vmware_alarmes.sh <ip> [-p <n>] [-k] [-j <n>] [-a]
 #               [-E <valeur>] [-C <valeur>] [-h]

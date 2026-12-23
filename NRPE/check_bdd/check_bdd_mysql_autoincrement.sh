@@ -7,7 +7,6 @@
 # Description : Détecte les colonnes AUTO_INCREMENT de MySQL/MariaDB proches de
 #               la valeur maximale de leur type (tinyint à bigint, signé ou
 #               non signé)
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_mysql_autoincrement.sh <hote> [-p <port>]
 #               [-C <credentials>] [-b <base>] [-w <%>] [-c <%>]

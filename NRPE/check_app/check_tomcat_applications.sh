@@ -6,7 +6,6 @@
 # Nom         : check_tomcat_applications.sh
 # Description : Contrôle les applications déployées sur un serveur Apache
 #               Tomcat : application arrêtée, absente, ou trop de sessions
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_tomcat_applications.sh <ip> [-p <n>] [-S] [-k]
 #               [-e <valeur>] [-x <valeur>] [-m <n>] [-C <valeur>] [-t <n>]

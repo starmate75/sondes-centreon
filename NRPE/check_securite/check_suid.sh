@@ -7,7 +7,6 @@
 # Description : Repère les programmes à droits élevés (SUID, SGID, capacités)
 #               qui n'appartiennent à aucun paquet ou sont placés dans un
 #               répertoire inscriptible
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_suid.sh [-E <valeur>] [-w <n>] [-c <n>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

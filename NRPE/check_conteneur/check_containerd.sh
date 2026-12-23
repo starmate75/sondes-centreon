@@ -7,7 +7,6 @@
 # Description : Vérifie le moteur containerd : réponse du démon, greffons en
 #               erreur et tâches arrêtées, dans tous ses espaces de noms
 #               (Kubernetes, Docker, nerdctl)
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_containerd.sh [-a <valeur>] [-g <valeur>] [-E <valeur>]
 #               [-w <n>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_rear.sh
 # Description : Vérifie que l'image de secours ReaR existe, qu'elle est récente
 #               et qu'elle correspond encore aux disques de la machine
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rear.sh [-i <valeur>] [-w <n>] [-c <n>] [-L] [-t <n>]
 #               [-h]

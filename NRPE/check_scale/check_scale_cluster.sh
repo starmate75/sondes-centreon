@@ -7,7 +7,6 @@
 # Description : Vérifie l'état global du cluster Scale Computing via API REST
 #               (dernière tâche cluster non en erreur + nom et version HyperCore).
 #               Le décompte des nœuds relève de check_scale_nodes.sh.
-# Date        : 2026-12-23
 # Version     : 3.4
 # Usage       : ./check_scale_cluster.sh -H <ip_cluster> [-t <timeout>]
 # =============================================================================

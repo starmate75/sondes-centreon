@@ -7,7 +7,6 @@
 # Description : Contrôle l'envoi des métriques de Prometheus vers un stockage
 #               distant (Thanos, Mimir, VictoriaMetrics…) : retard,
 #               échantillons perdus et parallélisme au maximum
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_prometheus_remote_write.sh <ip> [-p <n>] [-S] [-k]
 #               [-f <n>] [-w <n>] [-c <n>] [-t <n>] [-h]

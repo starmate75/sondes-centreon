@@ -7,7 +7,6 @@
 # Description : Mesure ce que la surcharge des hôtes VMware coûte aux machines
 #               virtuelles : attente d'un processeur (CPU Ready), co-stop,
 #               mémoire reprise ou paginée
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_vmware_cpu_ready.sh <ip> [-p <n>] [-k] [-w <n>]
 #               [-c <n>] [-s <n>] [-m <n>] [-n <n>] [-E <valeur>] [-C <valeur>]

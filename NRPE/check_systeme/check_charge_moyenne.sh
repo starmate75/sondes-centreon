@@ -6,7 +6,6 @@
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # Les seuils sont exprimés en ratio load/cœurs
 # Exemple : -w 0.8 -c 1.0 = alerter à 80% / 100% des cœurs saturés

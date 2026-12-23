@@ -6,7 +6,6 @@
 # Nom         : check_rspamd.sh
 # Description : Supervise un filtre antispam Rspamd : service prêt, messages
 #               analysés, part rejetée et base bayésienne
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rspamd.sh <ip> [-p <n>] [-S] [-k] [-f <n>] [-n <n>]
 #               [-w <n>] [-b <n>] [-C <valeur>] [-t <n>] [-h]

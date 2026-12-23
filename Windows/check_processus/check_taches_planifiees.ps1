@@ -13,7 +13,6 @@
 #               [-ManqueesWarning <n>]
 # AUTEUR      : Développé avec amour par Romain Joire
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # Une tâche planifiée qui échoue ne laisse aucune trace visible : pas de
 # fenêtre, pas d'alerte, juste un code dans la colonne « Résultat de la

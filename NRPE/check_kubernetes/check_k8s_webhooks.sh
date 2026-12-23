@@ -7,7 +7,6 @@
 # Description : Vérifie les webhooks d'admission d'un cluster Kubernetes : un
 #               webhook obligatoire dont le service ne répond plus bloque toute
 #               création ou modification d'objet
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_webhooks.sh [-k <valeur>] [-K <valeur>]
 #               [-E <valeur>] [-j <n>] [-t <n>] [-h]

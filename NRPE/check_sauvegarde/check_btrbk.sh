@@ -6,7 +6,6 @@
 # Nom         : check_btrbk.sh
 # Description : Vérifie btrbk : dernier instantané et dernière copie de chaque
 #               sous-volume, envois restés en plan
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_btrbk.sh [-f <valeur>] [-w <n>] [-c <n>] [-L] [-t <n>]
 #               [-h]

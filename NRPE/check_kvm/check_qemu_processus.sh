@@ -8,7 +8,6 @@
 #               consommée au-delà de la RAM de l'invité (fuite de QEMU),
 #               descripteurs de fichiers proches de la limite, threads
 #               bloqués en attente non interruptible (stockage figé)
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_qemu_processus.sh [-U <uri>] [-d <regex>] [-x <regex>]
 #               [-w <Mio>] [-c <Mio>] [-f <pct>] [-F <pct>] [-t <délai>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_cpu_vole.sh
 # Description : Mesure le temps processeur volé à une machine virtuelle par son
 #               hyperviseur, signe d'un hôte surchargé ou d'un quota atteint
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_cpu_vole.sh [-w <n>] [-c <n>] [-f <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

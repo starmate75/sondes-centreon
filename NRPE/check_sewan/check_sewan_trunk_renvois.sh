@@ -11,7 +11,6 @@
 #               accessoirement une source de coût quand la destination est un
 #               mobile ou l'international. Le motif -x désigne les destinations
 #               jugées anormales.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_sewan_trunk_renvois.sh [-o <organizationId>] [-C <conf>] [-x <motif>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

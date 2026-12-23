@@ -6,7 +6,6 @@
 # Nom         : check_statut_instatus.sh
 # Description : Lit la page d'état publique d'un fournisseur hébergée par
 #               Instatus et n'alerte que sur les composants utilisés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statut_instatus.sh <page> [-x <valeur>] [-c <valeur>]
 #               [-t <n>] [-h]

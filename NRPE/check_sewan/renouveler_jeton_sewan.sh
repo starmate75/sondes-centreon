@@ -13,7 +13,6 @@
 #               Le renouvellement n'a lieu que sous la marge : lancé toutes les
 #               30 min avec la marge par défaut de 6 h, un incident Keycloak
 #               laisse douze tentatives avant l'expiration du jeton en place.
-# Date        : 2026-09-10
 # Version     : 1.1
 # Usage       : ./renouveler_jeton_sewan.sh [-C <conf>] [-d <rep>] [-r <minutes>] [-f] [-t <secondes>]
 # =============================================================================

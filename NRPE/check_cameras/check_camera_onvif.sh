@@ -6,7 +6,6 @@
 # Nom         : check_camera_onvif.sh
 # Description : Contrôle une caméra ONVIF : service, horloge et flux vidéo
 #               réellement servi, sur tous ses profils
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_camera_onvif.sh <ip> [-p <n>] [-f <valeur>] [-d <n>]
 #               [-D <n>] [-C <valeur>] [-t <n>] [-h]

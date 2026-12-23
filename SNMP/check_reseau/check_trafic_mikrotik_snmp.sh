@@ -9,7 +9,6 @@
 #               ou en % de la vitesse du lien, et alerte sur une interface
 #               activée mais sans lien. SNMP v2c ou v3. Équivalent NRPE :
 #               check_trafic_interface.sh
-# Date        : 2026-12-23
 # Version     : 1.1
 # Usage       : ./check_trafic_mikrotik_snmp.sh -H <hote> [-i <regex_interface>]
 #               [-v 3 -u <utilisateur> -A <mdp_auth> -X <mdp_chiffrement>

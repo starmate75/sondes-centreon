@@ -7,7 +7,6 @@
 # Description : Surveille un moteur de supervision par Livestatus (Checkmk,
 #               Naemon, Nagios, Thruk) : moteur vivant, latence, contrôles et
 #               notifications coupés
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_livestatus.sh <ip> [-p <n>] [-S] [-w <n>] [-c <n>]
 #               [-r <n>] [-R <n>] [-m <n>] [-t <n>] [-h]

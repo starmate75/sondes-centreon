@@ -6,7 +6,6 @@
 # Nom         : check_proxmox_replication.sh
 # Description : Contrôle les réplications ZFS de Proxmox VE entre nœuds :
 #               échecs, retard et réplications suspendues
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_replication.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-D] [-C <valeur>] [-t <n>] [-h]

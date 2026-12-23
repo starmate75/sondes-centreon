@@ -8,7 +8,6 @@
 #               présence d'un leader unique, état de chaque membre, retard
 #               de réplication des réplicas, nombre de membres attendu,
 #               timeline commune et mode maintenance (pause)
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_bdd_patroni.sh <ip> [-p <port>] [-S] [-k]
 #               [-n <membres>] [-w <Mo>] [-c <Mo>] [-C <credentials>]

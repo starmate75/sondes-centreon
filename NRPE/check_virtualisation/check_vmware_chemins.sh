@@ -6,7 +6,6 @@
 # Nom         : check_vmware_chemins.sh
 # Description : Surveille les chemins vers les baies de stockage des hôtes ESXi
 #               : chemins morts et redondance perdue
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_vmware_chemins.sh <ip> [-p <n>] [-k] [-n <n>]
 #               [-E <valeur>] [-C <valeur>] [-h]

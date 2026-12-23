@@ -6,7 +6,6 @@
 # Nom         : check_asterisk_qualite.sh
 # Description : Mesure la qualité audio des appels en cours sur un Asterisk :
 #               paquets perdus, gigue et aller-retour
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_asterisk_qualite.sh [-p <n>] [-g <n>] [-r <n>] [-w <n>]
 #               [-c <n>] [-a <n>] [-E <valeur>] [-t <n>] [-h]

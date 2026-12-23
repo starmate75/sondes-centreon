@@ -7,7 +7,6 @@
 # Description : Mesure l'occupation des plages DHCP sur le serveur lui-même
 #               (ISC dhcpd ou Kea) : baux actifs rapportés à la taille de la
 #               plage, une plage saturée empêchant tout nouveau poste de sortir
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_dhcp_pool.sh [-m <occupation|service>] [-f <baux>]
 #               [-C <config>] [-p <plage>] [-w <warn>] [-c <crit>]

@@ -7,7 +7,6 @@
 # Description : Supervise un nœud de cluster Galera (MariaDB/Percona) : taille du
 #               cluster, état de synchronisation, intégrité de la partition
 #               (split-brain) et file de réception
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_bdd_galera.sh [-H <hote>] [-P <port>] [-u <utilisateur>]
 #               [-p <motdepasse>] [-S <socket>] [-D <defaults_file>]

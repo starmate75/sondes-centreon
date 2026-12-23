@@ -7,7 +7,6 @@
 # Description : Supervise en SNMP une baie de stockage ou un serveur au travers
 #               des MIB standard : état des composants physiques, ventilateurs,
 #               alimentations et capteurs, sans dépendre du constructeur
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_baie_snmp.sh -H <hote> -m <composants|alimentations|ventilateurs|temperature|constructeur>
 #               [-C <communaute>] [-v <version>] [-o <oid>] [-e <etats_ok>]

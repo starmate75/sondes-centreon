@@ -6,7 +6,6 @@
 # Nom         : check_zram.sh
 # Description : Surveille l'échange compressé en mémoire (zram, zswap) : taux
 #               de compression réel, occupation et pages incompressibles
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_zram.sh [-w <n>] [-c <n>] [-r <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

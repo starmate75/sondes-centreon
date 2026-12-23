@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_hue_temperature.sh
 # Description : Vérifie les températures des capteurs Hue (plage crit-min/warn-min/warn-max/crit-max)
-# Date        : 2026-12-23
 # Version     : 4.6
 # Usage       : ./check_hue_temperature.sh -H <bridge_ip> [-T <api_token>]
 #               [-i <sensor_id>]

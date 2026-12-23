@@ -6,7 +6,6 @@
 # Nom         : check_pulsar.sh
 # Description : Supervise un courtier Apache Pulsar : contrôle de santé
 #               complet, courtiers actifs et retard des abonnements
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_pulsar.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-n <n>] [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Supervise la réplication par flux PostgreSQL, depuis le primaire
 #               (retard des standbys en octets) ou depuis le standby (retard
 #               d'application en secondes), et signale les slots inactifs
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_postgres_replication.sh -M <primaire|standby|slots>
 #               [-H <hote>] [-P <port>] [-u <utilisateur>] [-p <motdepasse>]

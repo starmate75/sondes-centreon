@@ -6,7 +6,6 @@
 # Nom         : check_retransmissions_tcp.sh
 # Description : Mesure la part de segments TCP renvoyés par un serveur, signe
 #               de pertes sur son réseau, et les échecs de connexion
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_retransmissions_tcp.sh [-w <n>] [-c <n>] [-m <n>]
 #               [-f <n>] [-h]

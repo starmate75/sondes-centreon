@@ -6,7 +6,6 @@
 # Nom         : check_truenas_snmp.sh
 # Description : Surveille un NAS TrueNAS (CORE, SCALE) ou FreeNAS en SNMP :
 #               santé et remplissage des pools ZFS, température des disques
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_truenas_snmp.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-w <n>] [-c <n>] [-d <n>] [-D <n>]

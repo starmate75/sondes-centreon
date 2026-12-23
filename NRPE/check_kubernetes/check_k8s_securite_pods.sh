@@ -7,7 +7,6 @@
 # Description : Audite l'isolation des pods Kubernetes : conteneurs
 #               privilégiés, espaces de noms de l'hôte partagés, répertoires
 #               sensibles de l'hôte montés et capacités dangereuses
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_securite_pods.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-c] [-t <n>] [-h]

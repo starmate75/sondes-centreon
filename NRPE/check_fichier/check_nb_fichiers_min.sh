@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_nb_fichiers_min.sh
 # Description : Alerte si pas assez de fichiers dans un répertoire (données attendues, jobs)
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_nb_fichiers_min.sh -d <repertoire> -e <extension> -w <warning> -c <critical>
 # =============================================================================

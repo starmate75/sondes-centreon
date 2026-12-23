@@ -7,7 +7,6 @@
 # Description : Supervise les appareils Google Home / Cast (enceintes, SHIELD) et
 #               les doorbell Nest, à partir de l'inventaire construit par
 #               decouverte_google_home.sh
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_google_home.sh -m <mode> [-H <ip_box>] [-w <warn>] [-c <crit>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

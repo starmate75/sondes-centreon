@@ -6,7 +6,6 @@
 # Nom         : check_fortigate_sdwan.sh
 # Description : Surveille les liens SD-WAN d'un pare-feu FortiGate en SNMP :
 #               état, latence, gigue et perte de chaque sonde de qualité
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_fortigate_sdwan.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-l <n>] [-L <n>] [-j <n>] [-J <n>]

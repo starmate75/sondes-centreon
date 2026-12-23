@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Zabbix par son API : battement du serveur,
 #               file de collecte en retard, éléments non pris en charge et
 #               proxys muets
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_zabbix_serveur.sh <ip> [-p <n>] [-S] [-k] [-b <valeur>]
 #               [-a <n>] [-w <n>] [-c <n>] [-u <n>] [-x <n>] [-C <valeur>]

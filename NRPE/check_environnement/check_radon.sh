@@ -10,7 +10,6 @@
 #               Donnée réglementaire qui ne change presque jamais : par
 #               défaut sonde d'information (toujours OK) ; -w et -c fixent
 #               la catégorie qui déclenche une alerte.
-# Date        : 2026-10-09
 # Version     : 1.1
 # Usage       : ./check_radon.sh -i <code_insee> [-w <categorie>] [-c <categorie>] [-t <timeout>]
 # =============================================================================

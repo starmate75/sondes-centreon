@@ -7,7 +7,6 @@
 # Description : Suit un domaine d'envoi Mailgun : domaine désactivé,
 #               enregistrements DNS perdus, part de courriels en échec
 #               définitif
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_mailgun.sh <domaine> [-u <valeur>] [-x <valeur>]
 #               [-w <n>] [-c <n>] [-j <n>] [-m <n>] [-C <valeur>] [-t <n>] [-h]

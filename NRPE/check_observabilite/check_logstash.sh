@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Logstash et ses pipelines : débit de
 #               sortie, files persistantes, rechargements refusés, file des
 #               messages en échec et mémoire
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_logstash.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-f <n>] [-m <n>] [-x <valeur>] [-t <n>] [-h]

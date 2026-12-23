@@ -6,7 +6,6 @@
 # Nom         : check_jellyseerr.sh
 # Description : Surveille Seerr (ex-Jellyseerr et Overseerr) : demandes en
 #               attente, demandes en échec, liaisons avec Sonarr et Radarr
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_jellyseerr.sh <ip> [-p <n>] [-S] [-k] [-a <n>] [-e <n>]
 #               [-i <n>] [-C <valeur>] [-t <n>] [-h]

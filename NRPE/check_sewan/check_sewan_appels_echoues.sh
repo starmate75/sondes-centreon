@@ -11,7 +11,6 @@
 #               utilisateurs ne remontent l'incident. Le taux n'est calculé
 #               qu'au-delà d'un volume minimum, faute de quoi une nuit calme
 #               déclencherait une alerte permanente.
-# Date        : 2026-08-31
 # Version     : 1.0
 # Usage       : ./check_sewan_appels_echoues.sh [-d <rep>] [-w <taux>] [-c <taux>] [-n] [-F <min>]
 # =============================================================================

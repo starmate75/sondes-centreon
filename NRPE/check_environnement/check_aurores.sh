@@ -16,7 +16,6 @@
 #               devient visible à l'œil nu vers Kp 7 et photographiable vers
 #               Kp 6 : défauts -w 6 et -c 7. Sans créneau, le message donne
 #               la meilleure heure de nuit et son Kp.
-# Date        : 2026-12-22
 # Version     : 1.6
 # Usage       : ./check_aurores.sh -l <lat,lon> [-H <heures>] [-w <kp>] [-c <kp>] [-n <%>] [-t <timeout>]
 # =============================================================================

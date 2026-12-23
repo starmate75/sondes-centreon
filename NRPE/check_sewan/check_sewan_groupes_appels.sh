@@ -11,7 +11,6 @@
 #               dont trop peu d'agents sont connectés est signalé avant qu'il
 #               ne bascule. Deux requêtes : la liste des groupes puis le
 #               comptage des agents connectés, tous groupes en une passe.
-# Date        : 2026-12-22
 # Version     : 1.5
 # Usage       : ./check_sewan_groupes_appels.sh [-o <organizationId>] [-C <conf>] [-w <taux>] [-t <sec>] [-e <groupes>] [-O <HH:MM-HH:MM>] [-J <jours>]
 # =============================================================================

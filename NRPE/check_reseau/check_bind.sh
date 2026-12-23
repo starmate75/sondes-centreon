@@ -7,7 +7,6 @@
 # Description : Contrôle un serveur DNS BIND : zones non chargées, zones
 #               secondaires proches de l'expiration et saturation des clients
 #               récursifs
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_bind.sh [-w <n>] [-c <n>] [-r <n>] [-E <valeur>]
 #               [-t <n>] [-h]

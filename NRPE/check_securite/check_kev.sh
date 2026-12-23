@@ -7,7 +7,6 @@
 # Description : Surveille le catalogue KEV de la CISA (failles réellement
 #               exploitées par des attaquants) et signale les nouvelles qui
 #               touchent les produits utilisés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kev.sh [-u <valeur>] [-x <valeur>] [-f <valeur>]
 #               [-E <valeur>] [-j <n>] [-R] [-t <n>] [-h]

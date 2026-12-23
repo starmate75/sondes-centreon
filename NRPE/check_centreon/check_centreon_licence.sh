@@ -7,7 +7,6 @@
 # Description : Compare le nombre d'hôtes supervisés au volume licencié et
 #               surveille l'échéance de la licence, pour anticiper un
 #               dépassement contractuel avant qu'il ne bloque le déploiement
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_centreon_licence.sh -m <hotes|echeance> [-n <hotes_licencies>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]

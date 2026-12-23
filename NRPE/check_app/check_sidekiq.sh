@@ -6,7 +6,6 @@
 # Nom         : check_sidekiq.sh
 # Description : Supervise Sidekiq (Ruby on Rails) dans son Redis : attente dans
 #               les files, processus en marche, tâches abandonnées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_sidekiq.sh <ip> [-p <n>] [-w <n>] [-c <n>] [-a <n>]
 #               [-n <n>] [-b <n>] [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

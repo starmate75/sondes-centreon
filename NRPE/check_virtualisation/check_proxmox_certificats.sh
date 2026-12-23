@@ -6,7 +6,6 @@
 # Nom         : check_proxmox_certificats.sh
 # Description : Contrôle les certificats de chaque nœud Proxmox VE, autorité
 #               interne de la grappe comprise
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_certificats.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-C <valeur>] [-t <n>] [-h]

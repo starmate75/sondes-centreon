@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_scale_cpu.sh
 # Description : Supervise l'utilisation CPU moyenne des nœuds Scale Computing
-# Date        : 2026-12-23
 # Version     : 3.4
 # Usage       : ./check_scale_cpu.sh -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]
 # =============================================================================

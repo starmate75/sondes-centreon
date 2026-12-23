@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_url_http_https_autosigne.sh
 # Description : Vérifie la disponibilité d'une URL avec certificat auto-signé
-# Date        : 2026-12-22
 # Version     : 2.1
 # Usage       : ./check_url_http_https_autosigne.sh -u <url> [-t <timeout>] [-w <warn>] [-c <crit>]
 # =============================================================================

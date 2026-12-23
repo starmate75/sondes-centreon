@@ -6,7 +6,6 @@
 # Nom         : check_tasmota.sh
 # Description : Surveille un module Tasmota : signal WiFi, MQTT, redémarrages
 #               anormaux, température et puissance
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_tasmota.sh <ip> [-p <n>] [-S] [-k] [-s <n>] [-q <n>]
 #               [-r <n>] [-w <n>] [-W <n>] [-a] [-C <valeur>] [-t <n>] [-h]

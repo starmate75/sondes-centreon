@@ -9,7 +9,6 @@
 #               une rafale de changements un dimanche soir, ou un acteur inattendu,
 #               se voit avant que l'incident n'arrive. Les événements de suppression
 #               sont comptés à part.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_sewan_organisation_audit.sh [-o <organizationId>] [-C <conf>] [-m <minutes>] [-e <motif>] [-a <motif>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

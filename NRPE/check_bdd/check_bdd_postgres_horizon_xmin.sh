@@ -8,7 +8,6 @@
 #               PostgreSQL et empêche VACUUM de nettoyer : session ou
 #               transaction ouverte, transaction préparée (2PC) orpheline,
 #               slot de réplication, standby en hot_standby_feedback
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_postgres_horizon_xmin.sh <hote> [-p <port>] [-d <base>]
 #               [-C <credentials>] [-w <xid>] [-c <xid>] [-P <minutes>]

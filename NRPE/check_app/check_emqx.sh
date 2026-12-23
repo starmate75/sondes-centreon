@@ -6,7 +6,6 @@
 # Nom         : check_emqx.sh
 # Description : Supervise une grappe de serveurs MQTT EMQX : nœuds arrêtés,
 #               alarmes actives et sessions, par l'API REST
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_emqx.sh <ip> [-p <n>] [-S] [-k] [-n <n>] [-m <n>]
 #               [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

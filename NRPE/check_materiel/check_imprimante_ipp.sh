@@ -7,7 +7,6 @@
 # Description : Surveille une imprimante par le protocole IPP, sans SNMP :
 #               niveaux des consommables, état de l'imprimante, causes de
 #               blocage et file d'attente. Équivalent NRPE de check_imprimante_snmp
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_imprimante_ipp.sh -H <imprimante> -m <consommables|etat|file>
 #               [-u <chemin_ipp>] [-f <regex_consommable>] [-w <warn>] [-c <crit>]

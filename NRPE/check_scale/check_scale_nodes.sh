@@ -10,7 +10,6 @@
 #               indisponible (virtualizationOnline) et refus des VMs
 #               (allowRunningVMs). Un nœud ONLINE mais évacué ne peut plus
 #               héberger de VM : la redondance du cluster est réduite.
-# Date        : 2026-12-23
 # Version     : 4.2
 # Usage       : ./check_scale_nodes.sh -H <ip_cluster> [-t <timeout>]
 # =============================================================================

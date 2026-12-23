@@ -7,7 +7,6 @@
 # Description : Contrôle les sauvegardes PostgreSQL faites par Barman :
 #               vérifications en échec, dernière sauvegarde de base et
 #               archivage des journaux
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_barman.sh [-s <valeur>] [-w <n>] [-c <n>] [-n <n>]
 #               [-t <n>] [-h]

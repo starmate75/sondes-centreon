@@ -13,7 +13,6 @@
 #               sur 3 h. Alerte sur la rafale maximale de l'heure (km/h) et
 #               sur le gel (température sous -g).
 #               Cache : /var/tmp/centreon_mf_stations.csv (noms, 30 jours).
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_meteo_observee.sh [-s <station>] [-w <km/h>] [-c <km/h>] [-g <°C>] [-t <timeout>]
 # =============================================================================

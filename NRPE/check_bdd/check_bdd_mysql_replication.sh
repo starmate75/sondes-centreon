@@ -7,7 +7,6 @@
 # Description : Supervise la réplication MySQL/MariaDB depuis l'esclave : retard
 #               en secondes, état des threads IO et SQL, dernière erreur et
 #               transactions GTID non appliquées
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_mysql_replication.sh [-H <hote>] [-P <port>] [-u <utilisateur>]
 #               [-p <motdepasse>] [-S <socket>] [-D <defaults_file>] [-C <canal>]

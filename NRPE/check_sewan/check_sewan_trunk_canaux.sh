@@ -10,7 +10,6 @@
 #               ce n'est pas une mesure temps réel — l'API n'en expose aucune —
 #               mais un maximum a posteriori. Un trunk qui a atteint sa capacité
 #               a refusé des appels sans qu'aucun compteur ne le dise.
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_sewan_trunk_canaux.sh [-d <rep>] [-w <taux>] [-c <taux>] [-n <trunk>] [-M <n>] [-F <min>]
 # =============================================================================

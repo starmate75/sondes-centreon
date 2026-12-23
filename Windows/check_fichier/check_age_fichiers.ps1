@@ -12,7 +12,6 @@
 #               [-Cache <fichier>] [-Collecte] [-CacheMax <min>]
 # AUTEUR      : Développé avec amour par Romain Joire
 # VERSION     : 1.5
-# DATE        : 2026-12-22
 # =============================================================================
 # Deux états seulement : OK tant qu'aucun fichier ne dépasse -Age, CRITICAL dès
 # qu'un seul le dépasse. Pas de WARNING : un fichier non consommé est un défaut

@@ -15,7 +15,6 @@
 #               (Brest, Rennes, Saint-Brieuc pour la Bretagne : aucune station
 #               dans le Finistère sud ni le Morbihan).
 #               Cache : /var/tmp/centreon_sumeau.csv (6 h).
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_eaux_usees.sh [-S <indicateur>] [-w <centile>] [-c <centile>] [-t <timeout>]
 # =============================================================================

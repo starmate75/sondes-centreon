@@ -6,7 +6,6 @@
 # Nom         : check_frigate.sh
 # Description : Surveille un enregistreur Frigate : images reçues par caméra,
 #               vitesse de détection, coupures et place des enregistrements
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_frigate.sh <ip> [-p <n>] [-S] [-k] [-i <n>] [-s <n>]
 #               [-d <n>] [-r <n>] [-w <n>] [-c <n>] [-E <valeur>] [-t <n>] [-h]

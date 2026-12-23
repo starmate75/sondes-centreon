@@ -6,7 +6,6 @@
 # Nom         : check_cloudflare_tunnels.sh
 # Description : Surveille les tunnels Cloudflare (cloudflared) : tunnel tombé,
 #               dégradé, ou porté par trop peu de connecteurs
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_cloudflare_tunnels.sh <compte> [-u <valeur>]
 #               [-x <valeur>] [-f <valeur>] [-E <valeur>] [-m <n>]

@@ -7,7 +7,6 @@
 # Description : Surveille l'autoscaling événementiel KEDA : source de mesure
 #               illisible, repli sur une valeur fixe et dimensionnement mis en
 #               pause
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_keda.sh [-k <valeur>] [-K <valeur>] [-n <valeur>]
 #               [-E <valeur>] [-m <n>] [-t <n>] [-h]

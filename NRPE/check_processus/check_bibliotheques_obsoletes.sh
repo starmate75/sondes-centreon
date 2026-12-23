@@ -7,7 +7,6 @@
 # Description : Liste les services qui utilisent encore une bibliothèque
 #               remplacée par une mise à jour, et restent donc vulnérables
 #               jusqu'à leur redémarrage
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_bibliotheques_obsoletes.sh [-w <n>] [-c <n>]
 #               [-E <valeur>] [-s <valeur>] [-h]

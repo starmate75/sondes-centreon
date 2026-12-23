@@ -6,7 +6,6 @@
 # Nom         : check_tempete_alertes.sh
 # Description : Détecte une tempête d'alertes Centreon : trop de notifications
 #               en peu de temps, et l'hôte qui les provoque
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_tempete_alertes.sh [-m <n>] [-w <n>] [-c <n>] [-s <n>]
 #               [-E <valeur>] [-f <valeur>] [-t <n>] [-h]

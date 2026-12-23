@@ -7,7 +7,6 @@
 # Description : Mesure ce que consomme un programme précis, tous ses processus
 #               réunis : processeur, mémoire, descripteurs ouverts et fils
 #               d'exécution
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_processus_ressources.sh [-p <valeur>] [-u <valeur>]
 #               [-m <n>] [-M <n>] [-x <n>] [-X <n>] [-f <n>] [-h]

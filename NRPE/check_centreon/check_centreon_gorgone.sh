@@ -7,7 +7,6 @@
 # Description : Surveille le démon Gorgone : service actif, modules chargés,
 #               communication avec les pollers distants et erreurs répétées
 #               dans son journal
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_centreon_gorgone.sh -m <service|modules|pollers|erreurs>
 #               [-n <nb_modules>] [-H <heures>] [-w <warn>] [-c <crit>]

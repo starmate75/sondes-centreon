@@ -7,7 +7,6 @@
 # Description : Supervise le maillage Istio : plan de contrôle istiod,
 #               configurations refusées par les mandataires, expiration de
 #               l'autorité racine et pods oubliés hors du maillage
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_istio.sh [-k <valeur>] [-K <valeur>] [-E <valeur>]
 #               [-n <valeur>] [-f <n>] [-w <n>] [-c <n>] [-t <n>] [-h]

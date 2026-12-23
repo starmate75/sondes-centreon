@@ -7,7 +7,6 @@
 # Description : Envoie une requête SIP OPTIONS à un IPBX ou à un opérateur et
 #               mesure sa réponse. Contrairement à un simple test de port, cela
 #               prouve que la pile SIP répond réellement
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_sip_options.sh -H <serveur> [-P <port>] [-p <udp|tcp>]
 #               [-d <domaine>] [-w <warn>] [-c <crit>] [-l <libelle>]

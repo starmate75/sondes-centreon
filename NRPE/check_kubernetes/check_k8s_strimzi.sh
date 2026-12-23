@@ -7,7 +7,6 @@
 # Description : Surveille les objets de l'opérateur Kafka Strimzi : grappes,
 #               connecteurs, rubriques et utilisateurs pas prêts,
 #               avertissements et opérateur muet
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_strimzi.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-m <n>] [-a] [-t <n>] [-h]

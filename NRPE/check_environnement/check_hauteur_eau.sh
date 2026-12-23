@@ -12,7 +12,6 @@
 #               varier le niveau de plus de 2 m en 6 h (Ellé à Quimperlé).
 #               Mesure de plus de 3 h = station muette → UNKNOWN. Hub'Eau sert
 #               les mêmes mesures mais répond en 10 à 35 s, contre 0,2 s ici.
-# Date        : 2026-10-09
 # Version     : 1.3
 # Usage       : ./check_hauteur_eau.sh -s <code_station> [-w <m>] [-c <m>] [-t <timeout>]
 # =============================================================================

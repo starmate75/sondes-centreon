@@ -7,7 +7,6 @@
 # Description : Détecte une base de paquets abîmée (installation interrompue,
 #               dépendance manquante, paquet à moitié configuré) sur Debian,
 #               Ubuntu, RHEL et dérivés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_paquets_casses.sh [-B] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

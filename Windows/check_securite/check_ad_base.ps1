@@ -7,7 +7,6 @@
 # Description : Contrôle ce qui rend un annuaire Active Directory récupérable :
 #               âge de la dernière sauvegarde, corbeille, réserve
 #               d'identifiants (RID) et place de la base NTDS
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_ad_base.ps1 [-Warning <n>] [-Critical <n>] [-Rid <n>]
 #               [-Espace <n>]

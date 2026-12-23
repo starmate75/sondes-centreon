@@ -8,7 +8,6 @@
 #               privilégié, socket Docker monté (équivaut à root sur l'hôte),
 #               espaces de noms PID ou réseau de l'hôte, capacités sensibles,
 #               et à titre indicatif les conteneurs exécutés en root
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_docker_securite.sh [-E <regex_exclusion>] [-S <regex_images_socket>]
 #               [-R] [-l <libelle>] [-t <timeout>] [-h]

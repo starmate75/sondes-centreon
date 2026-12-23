@@ -16,7 +16,6 @@
 #               en WARNING (-w) ou ignorées (-i) ; aucune par défaut : une
 #               coupure électrique (condition.crash.filesFound et
 #               condition.crash.coreFound) reste CRITICAL, comme toute cause.
-# Date        : 2026-12-23
 # Version     : 1.11
 # Usage       : ./check_scale_support.sh -H <ip_noeud> [-t <timeout>]
 #                   [-w <conditions>] [-i <conditions>]

@@ -9,7 +9,6 @@
 #               distribution, bibliothèques supprimées encore utilisées, et
 #               module chargé plus ancien que celui installé (pilote NVIDIA,
 #               ZFS, VirtualBox… mis à jour hors noyau : aucun marqueur posé)
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_reboot_requis.sh [-m <complet|noyau|marqueur|modules|bibliotheques>]
 #               [-j <jours_tolerance>] [-l <libelle>] [-t <timeout>] [-h]

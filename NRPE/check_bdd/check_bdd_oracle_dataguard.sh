@@ -7,7 +7,6 @@
 # Description : Supervise une configuration Oracle Data Guard : retard de
 #               transport et d'application sur le standby, écart d'archives
 #               entre primaire et secondaire, et erreurs de processus MRP
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_oracle_dataguard.sh -C <chaine_connexion>
 #               -m <application|transport|archives|processus> [-w <warn>] [-c <crit>]

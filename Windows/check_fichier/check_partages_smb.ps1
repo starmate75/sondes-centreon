@@ -7,7 +7,6 @@
 # Description : Contrôle les partages d'un serveur de fichiers Windows :
 #               partage disparu, ouvert à tout le monde, ou serveur saturé de
 #               fichiers ouverts
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_partages_smb.ps1 [-Attendus <liste>] [-Exclure <texte>]
 #               [-Fichiers <n>] [-SansDroits]

@@ -8,7 +8,6 @@
 #               composants du control plane et kubelets (politique de version),
 #               fin de support de la version en service, et API dépréciées
 #               encore appelées qui casseront à la prochaine mise à jour
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_k8s_versions.sh -m <ecart|support|depreciees>
 #               [-k <kubeconfig>] [-C <contexte>] [-V <derniere_version>]

@@ -6,7 +6,6 @@
 # Nom         : check_processus_bloques.sh
 # Description : Repère les processus figés en attente du disque ou du réseau
 #               (état D), que même kill -9 n'arrête pas
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_processus_bloques.sh [-d <n>] [-w <n>] [-c <n>]
 #               [-E <valeur>] [-h]

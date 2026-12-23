@@ -16,7 +16,6 @@
 #               supervisés. Une borne d'un site sans compte DECT est en stock ou
 #               déposée, pas en panne. Lit l'instantané de collecte_sewan_endpoints.sh
 #               et interroge le stock (une à deux requêtes).
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_sewan_postes_bornes_dect.sh [-o <organizationId>] [-C <conf>] [-d <rep>] [-F <min>] [-m <motif>] [-S <motif>] [-t <sec>]
 # =============================================================================

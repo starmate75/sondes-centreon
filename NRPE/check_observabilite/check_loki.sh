@@ -6,7 +6,6 @@
 # Nom         : check_loki.sh
 # Description : Supervise un serveur Grafana Loki : disponibilité, membres des
 #               anneaux, écriture des chunks vers le stockage et journal WAL
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_loki.sh <ip> [-p <n>] [-S] [-k] [-f <n>] [-w <n>]
 #               [-c <n>] [-t <n>] [-h]

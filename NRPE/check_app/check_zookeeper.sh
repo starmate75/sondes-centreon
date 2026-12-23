@@ -7,7 +7,6 @@
 # Description : Interroge un nœud ZooKeeper par ses commandes de diagnostic :
 #               disponibilité, rôle dans l'ensemble, latence des requêtes et
 #               nombre de connexions
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_zookeeper.sh -m <disponibilite|role|latence|connexions>
 #               [-H <hote>] [-P <port>] [-r <role_attendu>] [-w <warn>]

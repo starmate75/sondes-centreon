@@ -7,7 +7,6 @@
 # Description : Supervise la réplication DRBD entre deux serveurs : lien coupé,
 #               copie périmée, resynchronisation en cours et divergence
 #               (split-brain)
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_drbd.sh [-r <valeur>] [-R <valeur>] [-w <n>] [-t <n>]
 #               [-h]

@@ -7,7 +7,6 @@
 # Description : Surveille les versions déployées par Helm dans un cluster
 #               Kubernetes : mise à jour en échec, et opération interrompue qui
 #               bloque toutes les suivantes
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_helm.sh [-k <valeur>] [-K <valeur>] [-n <valeur>]
 #               [-E <valeur>] [-m <n>] [-t <n>] [-h]

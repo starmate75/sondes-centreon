@@ -10,7 +10,6 @@
 #               La carte est produite au moins deux fois par jour (10 h et
 #               16 h) : une carte de plus de 26 h est signalée UNKNOWN, la
 #               couleur affichée n'étant plus garantie.
-# Date        : 2026-10-09
 # Version     : 1.3
 # Usage       : ./check_vigilance_crues.sh -T <code_troncon> [-t <timeout>]
 # =============================================================================

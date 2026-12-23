@@ -10,7 +10,6 @@
 #               endpoint SIP remonte pour son compte VoIP. Lit l'instantané
 #               produit par collecte_sewan_endpoints.sh : aucun appel API,
 #               donc aucun risque de saturer l'API sur un gros parc.
-# Date        : 2026-12-22
 # Version     : 1.5
 # Usage       : ./check_sewan_postes.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-P] [-F <min>]
 # =============================================================================

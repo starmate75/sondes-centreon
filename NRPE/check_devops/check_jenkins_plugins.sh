@@ -7,7 +7,6 @@
 # Description : Contrôle les greffons d'un serveur Jenkins : greffons
 #               indispensables absents, redémarrage nécessaire, et mises à jour
 #               en attente
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_jenkins_plugins.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-c <n>] [-g <valeur>] [-b <valeur>] [-C <valeur>] [-t <n>]

@@ -7,7 +7,6 @@
 # Description : Vérifie que les minuteries systemd font leur travail : dernière
 #               exécution trop ancienne, service associé en échec et minuteries
 #               attendues absentes
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_systemd_timers.sh [-m <fraicheur|echecs|presence>]
 #               [-n <minuterie>] [-H <heures>] [-w <warn>] [-c <crit>]

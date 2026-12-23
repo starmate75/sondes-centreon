@@ -7,7 +7,6 @@
 # Description : Repère les conteneurs Docker qui tournent encore sur une
 #               ancienne image alors que la nouvelle est déjà téléchargée :
 #               mise à jour faite à moitié
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_docker_recreation.sh [-E <valeur>] [-c <valeur>]
 #               [-t <n>] [-h]

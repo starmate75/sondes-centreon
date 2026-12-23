@@ -6,7 +6,6 @@
 # Nom         : check_proxmox_maj.sh
 # Description : Compte les mises à jour en attente sur chaque nœud Proxmox VE,
 #               contrôle l'abonnement et les dépôts mal réglés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_maj.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-A] [-j <n>] [-C <valeur>] [-t <n>] [-h]

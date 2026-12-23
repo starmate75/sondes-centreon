@@ -6,7 +6,6 @@
 # Nom         : check_ip_double.sh
 # Description : Cherche une autre machine qui répondrait à l'une des adresses
 #               IPv4 de ce serveur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_ip_double.sh [-i <valeur>] [-E <valeur>] [-v <valeur>]
 #               [-t <n>] [-h]

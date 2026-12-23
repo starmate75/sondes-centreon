@@ -7,7 +7,6 @@
 # Description : Contrôle le stockage JetStream d'un serveur NATS : espace
 #               réservé, flux sans meneur, répliques en retard et consommateurs
 #               qui n'avancent plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nats_jetstream.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-c <n>] [-r <n>] [-R <n>] [-x <valeur>] [-t <n>] [-h]

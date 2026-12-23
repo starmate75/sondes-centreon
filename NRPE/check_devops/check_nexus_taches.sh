@@ -7,7 +7,6 @@
 # Description : Contrôle les tâches planifiées d'un Sonatype Nexus 3
 #               (compactage, nettoyage, sauvegarde) : dernière exécution en
 #               échec ou jamais faite
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nexus_taches.sh <ip> [-p <n>] [-S] [-k] [-x <valeur>]
 #               [-e <valeur>] [-j <n>] [-b <valeur>] [-C <valeur>] [-t <n>]

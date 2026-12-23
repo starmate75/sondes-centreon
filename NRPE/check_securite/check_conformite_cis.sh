@@ -7,7 +7,6 @@
 # Description : Vérifie un sous-ensemble de contrôles de durcissement inspirés
 #               des recommandations CIS : montages sensibles, paramètres réseau
 #               du noyau, politique de mots de passe et services superflus
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_conformite_cis.sh [-m <complet|montages|reseau|mots_de_passe|services>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]

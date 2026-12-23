@@ -6,7 +6,6 @@
 # Nom         : check_erreurs_interface_snmp.sh
 # Description : Mesure en SNMP la part de trames en erreur et rejetées sur
 #               chaque interface d'un équipement, sur une fenêtre glissante
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_erreurs_interface_snmp.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-w <n>] [-c <n>] [-r <n>] [-R <n>]

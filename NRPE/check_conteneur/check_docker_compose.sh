@@ -7,7 +7,6 @@
 # Description : Compare des projets Docker Compose à leurs fichiers : services
 #               déclarés sans conteneur ou arrêtés, et conteneurs dont la
 #               configuration a dérivé (fichier modifié sans docker compose up)
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_docker_compose.sh [-p <projet1,projet2>] [-E <regex_services>]
 #               [-l <libelle>] [-t <timeout>] [-h]

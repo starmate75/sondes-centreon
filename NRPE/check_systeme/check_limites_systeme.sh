@@ -7,7 +7,6 @@
 # Description : Surveille les limites que le noyau impose et que rien ne signale
 #               avant la panne : descripteurs de fichiers, processus, table de
 #               suivi de connexions et ports éphémères disponibles
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_limites_systeme.sh [-m <descripteurs|processus|conntrack|ports>]
 #               [-w <warn>] [-c <crit>] [-l <libelle>] [-h]

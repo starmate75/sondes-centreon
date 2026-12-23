@@ -7,7 +7,6 @@
 # Description : Supervise les connexions d'un serveur Nginx par stub_status :
 #               connexions refusées faute de place, connexions actives et débit
 #               de requêtes
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nginx_connexions.sh <ip> [-p <n>] [-S] [-k]
 #               [-b <valeur>] [-m <n>] [-w <n>] [-c <n>] [-f <n>] [-t <n>] [-h]

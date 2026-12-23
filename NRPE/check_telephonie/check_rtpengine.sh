@@ -6,7 +6,6 @@
 # Nom         : check_rtpengine.sh
 # Description : Surveille le relais audio rtpengine : sessions, ports restants,
 #               appels refusés et appels muets d'un côté
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_rtpengine.sh <ip> [-p <n>] [-w <n>] [-c <n>] [-s <n>]
 #               [-f <n>] [-t <n>] [-h]

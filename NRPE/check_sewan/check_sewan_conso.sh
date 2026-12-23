@@ -13,7 +13,6 @@
 #               exploitable : Sewan pose les abonnements d'un bloc en fin de mois,
 #               un mois en cours affiche donc zéro puis le montant plein.
 #               Sonde informative : elle rend l'écart et le détail, jamais d'alerte.
-# Date        : 2026-12-22
 # Version     : 2.2
 # Usage       : ./check_sewan_conso.sh [-o <organizationId>] [-C <conf>] [-m <montant>] [-R] [-t <sec>]
 # =============================================================================

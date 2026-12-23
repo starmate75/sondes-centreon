@@ -9,7 +9,6 @@
 #               et alerte s'il est injoignable, trop ancien ou en KO. Prévu pour
 #               tourner hors de Centreon (tâche planifiée DSM d'un NAS, cron
 #               d'une autre machine) avec un canal d'alerte indépendant
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_superviseur_externe.sh <url> [-a <minutes>]
 #               [-d <minutes>] [-r <heures>] [-N] [-e <fichier_etat>]

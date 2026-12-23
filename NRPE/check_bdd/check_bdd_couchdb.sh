@@ -8,7 +8,6 @@
 #               disponibilité (/_up), nœuds du cluster absents, tâches de
 #               réplication en échec ou qui redémarrent en boucle, et
 #               compactions ou indexations bloquées
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_bdd_couchdb.sh <ip> [-p <port>] [-S] [-k]
 #               [-C <credentials>] [-n <noeuds>] [-t <timeout>] [-h]

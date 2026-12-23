@@ -9,7 +9,6 @@
 #               de transition du portage. Un numéro qui y stagne ne sonne pas et
 #               personne ne le voit — le trunk, lui, reste vert. Signale aussi les
 #               sites de trunk sortis de l'état ACTIVE.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_sewan_trunk_numeros.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

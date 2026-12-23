@@ -6,7 +6,6 @@
 # Nom         : check_sonarqube.sh
 # Description : Supervise un serveur SonarQube : état du démarrage, migration
 #               de base en attente et santé détaillée des composants
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_sonarqube.sh <ip> [-p <n>] [-S] [-k] [-b <valeur>]
 #               [-C <valeur>] [-t <n>] [-h]

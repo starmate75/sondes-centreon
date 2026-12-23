@@ -6,7 +6,6 @@
 # Nom         : check_transmission.sh
 # Description : Surveille Transmission : torrents en erreur ou bloqués, place
 #               disque et port d'écoute fermé
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_transmission.sh <ip> [-p <n>] [-S] [-k] [-b <n>]
 #               [-g <n>] [-G <n>] [-o] [-E <valeur>] [-C <valeur>] [-t <n>]

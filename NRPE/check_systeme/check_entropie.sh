@@ -10,7 +10,6 @@
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.1
-# DATE        : 2026-05-19
 # =============================================================================
 # EXEMPLES D'UTILISATION :
 #

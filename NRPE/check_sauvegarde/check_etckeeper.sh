@@ -7,7 +7,6 @@
 # Description : Vérifie qu'etckeeper suit bien /etc : dépôt présent,
 #               modifications non enregistrées depuis longtemps et copie
 #               distante à jour
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_etckeeper.sh [-w <n>] [-D] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

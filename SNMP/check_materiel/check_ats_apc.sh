@@ -6,7 +6,6 @@
 # Nom         : check_ats_apc.sh
 # Description : Surveille un commutateur de source APC (ATS) en SNMP :
 #               redondance des deux arrivées, source active et surcharge
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_ats_apc.sh <ip> [-p <n>] [-C <valeur>] [-v <valeur>]
 #               [-F <valeur>] [-s <valeur>] [-t <n>] [-h]

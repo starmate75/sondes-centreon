@@ -15,7 +15,6 @@
 #               n'écrivent pas : le pool peut alors se remplir d'un coup.
 #               Les lecteurs CD/disquette, NVRAM, vTPM et les disques en
 #               lecture seule (montages de snapshot) sont exclus.
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_scale_surallocation.sh -H <ip_cluster> [-w <pct>] [-c <pct>] [-r <facteur>] [-t <timeout>]
 # =============================================================================

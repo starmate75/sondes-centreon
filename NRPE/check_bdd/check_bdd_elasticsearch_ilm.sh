@@ -9,7 +9,6 @@
 #               shrink, suppression), et politiques de snapshot SLM dont la
 #               dernière exécution a échoué ou qui n'ont pas réussi depuis
 #               trop longtemps
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_bdd_elasticsearch_ilm.sh <ip> [-p <port>] [-S] [-k]
 #               [-C <credentials>] [-w <heures>] [-c <heures>]

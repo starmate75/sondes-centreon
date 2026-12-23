@@ -8,7 +8,6 @@
 #               filtré (geoip ou source restreinte) et que la politique DROP
 #               finale est en place. Surveille aussi les baux UPnP, dont la
 #               republication par DSM réécrit les règles du pare-feu.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_synology_exposition_wan.sh -H <hote> [-p <ports>] [-U <baux>] [-I <ports_lan>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

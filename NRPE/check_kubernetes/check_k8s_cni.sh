@@ -8,7 +8,6 @@
 #               dont le réseau est déclaré indisponible (tout CNI), composants
 #               Calico vus par son opérateur, occupation des plages d'adresses
 #               de pods et adresses attribuées sans pod (fuites d'IPAM)
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_k8s_cni.sh -m <noeuds|calico|ipam> [-k <kubeconfig>]
 #               [-C <contexte>] [-w <warn>] [-c <crit>] [-l <libelle>] [-t <timeout>] [-h]

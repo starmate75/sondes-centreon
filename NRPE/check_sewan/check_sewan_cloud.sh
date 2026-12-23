@@ -9,7 +9,6 @@
 #               de l'antivirus managé. L'écart entre licences de sécurité souscrites
 #               et agents effectivement actifs est la seule mesure des machines qui
 #               sont facturées protégées sans l'être.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_sewan_cloud.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

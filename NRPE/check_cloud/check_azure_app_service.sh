@@ -6,7 +6,6 @@
 # Nom         : check_azure_app_service.sh
 # Description : Surveille les applications Azure App Service et Functions :
 #               état, part d'erreurs 5xx, temps de réponse et contrôle de santé
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_azure_app_service.sh [-x <valeur>] [-u <valeur>]
 #               [-l <valeur>] [-g <valeur>] [-w <n>] [-c <n>] [-r <n>] [-R <n>]

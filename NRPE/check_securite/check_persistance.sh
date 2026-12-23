@@ -6,7 +6,6 @@
 # Nom         : check_persistance.sh
 # Description : Signale tout nouveau point de démarrage automatique (service,
 #               cron, module, profil, ld.so.preload) apparu depuis la référence
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_persistance.sh [-r <valeur>] [-A] [-E <valeur>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

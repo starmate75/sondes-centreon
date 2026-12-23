@@ -6,7 +6,6 @@
 # Nom         : check_statut_slack.sh
 # Description : Surveille les incidents publics de Slack : connexion, messages,
 #               appels, applications et notifications
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statut_slack.sh [-u <valeur>] [-x <valeur>]
 #               [-s <valeur>] [-t <n>] [-h]

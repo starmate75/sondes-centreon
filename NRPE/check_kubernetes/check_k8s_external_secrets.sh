@@ -7,7 +7,6 @@
 # Description : Surveille External Secrets : coffres injoignables, secrets qui
 #               ne se synchronisent plus et opérateur qui ne rafraîchit plus
 #               rien
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_external_secrets.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-m <n>] [-t <n>] [-h]

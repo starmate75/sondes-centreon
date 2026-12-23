@@ -7,7 +7,6 @@
 # Description : Contrôle un serveur DNS Windows : zones en pause ou expirées,
 #               redirecteurs muets, enregistrements du domaine et nettoyage des
 #               noms périmés
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_dns_windows.ps1 [-Zones <liste>] [-Nom <texte>]
 #               [-Nettoyage]

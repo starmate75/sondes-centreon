@@ -7,7 +7,6 @@
 # Description : Surveille un onduleur de toute marque par la MIB normalisée
 #               UPS-MIB (RFC 1628) : alimentation, batterie, autonomie et
 #               charge
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_onduleur_snmp.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-a <n>] [-A <n>] [-l <n>] [-L <n>]

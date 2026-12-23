@@ -6,7 +6,6 @@
 # Nom         : check_dovecot_quotas.sh
 # Description : Repère les boîtes aux lettres Dovecot proches de leur quota,
 #               avant que les courriels ne soient refusés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_dovecot_quotas.sh [-S] [-w <n>] [-c <n>] [-x <valeur>]
 #               [-t <n>] [-h]

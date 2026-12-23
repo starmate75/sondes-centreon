@@ -7,7 +7,6 @@
 # Description : Vérifie que chaque volume Btrfs est relu en entier
 #               régulièrement (scrub), et que la dernière relecture n'a trouvé
 #               aucune erreur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_btrfs_scrub.sh [-p <valeur>] [-w <n>] [-c <n>] [-t <n>]
 #               [-h]

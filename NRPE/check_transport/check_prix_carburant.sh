@@ -14,7 +14,6 @@
 #               à la place de la recherche par rayon ; le prix de chacune est
 #               affiché, du moins cher au plus cher ; un prix de plus de 7
 #               jours est signalé, pas écarté.
-# Date        : 2026-10-09
 # Version     : 1.6
 # Usage       : ./check_prix_carburant.sh -l <lat,lon> [-r <km>] | -I <id=nom,…> [-C <carburant>] [-w <€>] [-c <€>] [-t <timeout>]
 # =============================================================================

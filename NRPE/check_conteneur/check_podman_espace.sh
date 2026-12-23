@@ -7,7 +7,6 @@
 # Description : Surveille l'espace occupé par Podman : remplissage du disque
 #               qui porte les images, et espace récupérable (images
 #               inutilisées, conteneurs arrêtés, volumes orphelins)
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_podman_espace.sh [-U <valeur>] [-w <n>] [-c <n>]
 #               [-r <n>] [-t <n>] [-h]

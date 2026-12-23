@@ -6,7 +6,6 @@
 # Nom         : check_odoo.sh
 # Description : Supervise un serveur Odoo : santé de l'application et de sa
 #               base, temps de réponse, et gestionnaire de bases exposé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_odoo.sh <site> [-p <n>] [-H] [-k] [-w <n>] [-c <n>]
 #               [-g] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_logrotate.sh
 # Description : Vérifie que logrotate passe, sans erreur de configuration, et
 #               qu'aucun journal n'a échappé à la rotation
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_logrotate.sh [-H <n>] [-g <n>] [-d <valeur>]
 #               [-E <valeur>] [-t <n>] [-h]

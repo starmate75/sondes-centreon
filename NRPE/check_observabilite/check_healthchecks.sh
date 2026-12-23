@@ -6,7 +6,6 @@
 # Nom         : check_healthchecks.sh
 # Description : Remonte les tâches planifiées qui n'ont pas donné signe de vie
 #               à Healthchecks, en ligne ou installé chez soi
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_healthchecks.sh [-u <valeur>] [-x <valeur>]
 #               [-g <valeur>] [-n <valeur>] [-P] [-C <valeur>] [-t <n>] [-h]

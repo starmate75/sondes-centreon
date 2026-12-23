@@ -7,7 +7,6 @@
 # Description : Surveille les règles Kyverno d'un cluster Kubernetes :
 #               politiques inactives, et objets en infraction relevés par les
 #               rapports
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_kyverno.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-w <n>] [-c <n>] [-s] [-t <n>]

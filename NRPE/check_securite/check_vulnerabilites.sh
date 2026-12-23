@@ -7,7 +7,6 @@
 # Description : Compte les vulnérabilités connues restant à corriger sur la
 #               machine, par criticité, en s'appuyant sur l'outillage de la
 #               distribution (debsecan, dnf updateinfo, apt security)
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_vulnerabilites.sh [-m <critiques|toutes|correctifs>]
 #               [-s <suite>] [-w <warn>] [-c <crit>] [-l <libelle>]

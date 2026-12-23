@@ -7,7 +7,6 @@
 # Description : Repère les domaines dont le processus QEMU tourne encore sur
 #               un exécutable ou des bibliothèques remplacés par une mise à
 #               jour : correctifs de sécurité installés mais pas appliqués
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_qemu_binaire_obsolete.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <jours>] [-c <jours>] [-t <délai>] [-h]

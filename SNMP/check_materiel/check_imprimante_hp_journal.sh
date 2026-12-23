@@ -24,7 +24,6 @@
 #               jamais l'historique.
 #               Le jeton d'accès est mis en cache pendant sa validité : chaque
 #               connexion inscrit « Admin Login Successful » au journal.
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_imprimante_hp_journal.sh -H <ip> -m <evenements|travaux> [-f <heures>] [-x <regex>] [-d <répertoire>] [-t <timeout>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

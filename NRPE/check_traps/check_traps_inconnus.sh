@@ -6,7 +6,6 @@
 # Nom         : check_traps_inconnus.sh
 # Description : Compte les traps SNMP reçus sans définition, par OID et par
 #               émetteur, dans le journal de centreontrapd ou de SNMPTT
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_traps_inconnus.sh [-l <valeur>] [-m <n>] [-w <n>]
 #               [-c <n>] [-E <valeur>] [-h]

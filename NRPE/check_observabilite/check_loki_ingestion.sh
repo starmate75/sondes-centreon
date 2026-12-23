@@ -7,7 +7,6 @@
 # Description : Contrôle que les journaux arrivent bien dans Loki : lignes
 #               reçues sur la fenêtre et lignes refusées, avec le motif du
 #               refus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_loki_ingestion.sh <ip> [-p <n>] [-S] [-k] [-f <n>]
 #               [-w <n>] [-c <n>] [-m <n>] [-t <n>] [-h]

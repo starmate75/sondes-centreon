@@ -7,7 +7,6 @@
 # Description : Mesure la consommation réelle de CPU et de mémoire de chaque
 #               nœud Kubernetes par le serveur de métriques, rapportée à sa
 #               capacité allouable
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_consommation.sh [-k <valeur>] [-K <valeur>]
 #               [-E <valeur>] [-w <n>] [-c <n>] [-t <n>] [-h]

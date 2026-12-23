@@ -7,7 +7,6 @@
 # Description : Contrôle Veeam Agent pour Linux sur la machine elle-même :
 #               résultat et âge de la dernière session de chaque tâche, licence
 #               et module
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_veeam_agent.sh [-j <valeur>] [-w <n>] [-c <n>] [-t <n>]
 #               [-h]

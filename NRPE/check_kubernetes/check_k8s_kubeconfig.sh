@@ -7,7 +7,6 @@
 # Description : Vérifie les accès contenus dans un fichier kubeconfig :
 #               expiration du certificat client, du jeton et de l'autorité,
 #               puis connexion réelle au cluster
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_kubeconfig.sh [-k <valeur>] [-K <valeur>] [-w <n>]
 #               [-c <n>] [-L] [-t <n>] [-h]

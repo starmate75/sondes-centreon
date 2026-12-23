@@ -12,7 +12,6 @@
 #               d'information : OK, sauf site Seveso seuil haut à moins de
 #               -w km (WARNING) ou -c km (CRITICAL). Les établissements
 #               « Non ICPE » sont écartés.
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_installations_classees.sh -l <lat,lon> [-n <nombre>] [-R <km>] [-w <km>] [-c <km>] [-t <timeout>]
 # =============================================================================

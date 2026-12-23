@@ -7,7 +7,6 @@
 # Description : Passe en revue toutes les files d'un serveur RabbitMQ :
 #               accumulation, file sans consommateur, messages rejetés, file
 #               arrêtée
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rabbitmq_files.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-c <n>] [-r <valeur>] [-v <valeur>] [-x <valeur>]

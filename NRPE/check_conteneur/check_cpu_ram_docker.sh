@@ -6,7 +6,6 @@
 # Nom         : check_cpu_ram_docker.sh
 # Description : Surveille la consommation CPU et RAM d'un conteneur Docker ; avec -a, un conteneur
 #               arrêté volontairement (docker stop) est considéré comme normal
-# Date        : 2026-12-22
 # Version     : 2.2
 # Usage       : ./check_cpu_ram_docker.sh -n <conteneur> [-w <warn_cpu>] [-c <crit_cpu>] [-W <warn_ram>] [-C <crit_ram>] [-a]
 # =============================================================================

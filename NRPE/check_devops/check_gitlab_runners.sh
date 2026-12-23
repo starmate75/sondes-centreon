@@ -6,7 +6,6 @@
 # Nom         : check_gitlab_runners.sh
 # Description : Contrôle les runners d'un serveur GitLab : hors ligne, jamais
 #               connectés, en pause
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_gitlab_runners.sh <ip> [-p <n>] [-H] [-k] [-x <valeur>]
 #               [-n <n>] [-C <valeur>] [-t <n>] [-h]

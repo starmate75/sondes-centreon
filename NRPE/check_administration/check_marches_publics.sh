@@ -7,7 +7,6 @@
 # Description : Signale les nouveaux appels d'offres publics (BOAMP) qui
 #               correspondent à un métier et à un territoire, avec leur date
 #               limite
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_marches_publics.sh <recherche> [-u <valeur>]
 #               [-x <valeur>] [-j <n>] [-d <valeur>] [-E <valeur>] [-t <n>]

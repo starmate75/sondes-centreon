@@ -18,7 +18,6 @@
 #               La chronique complète est mise en cache un jour. Les
 #               profondeurs sont notées en négatif (-24.73 m = 24,73 m sous le
 #               sol) pour ne pas être lues comme des hauteurs.
-# Date        : 2026-12-22
 # Version     : 1.9
 # Usage       : ./check_nappe_phreatique.sh {-S <code BSS> | -l <lat,lon>} [-w <%>] [-c <%>] [-W <%>] [-C <%>] [-t <timeout>]
 # =============================================================================

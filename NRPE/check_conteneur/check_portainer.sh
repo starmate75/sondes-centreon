@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Portainer : environnements Docker ou
 #               Kubernetes déconnectés, agents Edge muets et conteneurs malades
 #               de chacun
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_portainer.sh <ip> [-p <n>] [-H] [-k] [-E <valeur>] [-m]
 #               [-C <valeur>] [-t <n>] [-h]

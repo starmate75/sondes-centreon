@@ -8,7 +8,6 @@
 #               Cluster) : état du membre local, membres en ligne du groupe,
 #               présence d'un primaire, files de certification et
 #               d'application, et membres attendus
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_mysql_group_replication.sh <hote> [-p <port>]
 #               [-C <credentials>] [-n <membres>] [-w <transactions>]

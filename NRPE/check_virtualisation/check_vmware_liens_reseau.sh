@@ -6,7 +6,6 @@
 # Nom         : check_vmware_liens_reseau.sh
 # Description : Vérifie que chaque commutateur virtuel des hôtes ESXi garde ses
 #               liens physiques et leur redondance
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_vmware_liens_reseau.sh <ip> [-p <n>] [-k] [-s <n>] [-r]
 #               [-E <valeur>] [-C <valeur>] [-h]

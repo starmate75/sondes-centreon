@@ -7,7 +7,6 @@
 # Description : Supervise une application Spring Boot par Actuator : état
 #               global, composants en panne (base, cache, disque, files) et
 #               mémoire Java
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_spring_actuator.sh <ip> [-p <n>] [-S] [-k]
 #               [-b <valeur>] [-x <valeur>] [-m <n>] [-C <valeur>] [-t <n>]

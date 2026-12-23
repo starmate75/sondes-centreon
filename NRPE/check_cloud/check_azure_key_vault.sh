@@ -6,7 +6,6 @@
 # Nom         : check_azure_key_vault.sh
 # Description : Prévient avant l'expiration des secrets, clés et certificats
 #               rangés dans les coffres Azure Key Vault
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_azure_key_vault.sh [-x <valeur>] [-u <valeur>]
 #               [-l <valeur>] [-g <valeur>] [-w <n>] [-c <n>] [-s] [-p <n>]

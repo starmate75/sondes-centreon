@@ -6,7 +6,6 @@
 # Nom         : check_juniper_sante.sh
 # Description : Surveille la santé d'un équipement Juniper (Junos) en SNMP :
 #               alarmes du châssis, cartes de routage, température et modules
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_juniper_sante.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-u <n>] [-U <n>] [-m <n>] [-M <n>]

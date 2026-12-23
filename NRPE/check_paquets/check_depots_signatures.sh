@@ -6,7 +6,6 @@
 # Nom         : check_depots_signatures.sh
 # Description : Vérifie que chaque dépôt de paquets exige une signature, et
 #               signale les clés publiques expirées ou bientôt expirées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_depots_signatures.sh [-w <n>] [-E <valeur>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

@@ -7,7 +7,6 @@
 # Description : Contrôle les DAG d'un serveur Apache Airflow 2 ou 3 : dernière
 #               exécution en échec, fichiers illisibles et exécutions qui n'en
 #               finissent pas
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_airflow_dags.sh <ip> [-p <n>] [-S] [-k] [-x <valeur>]
 #               [-j <n>] [-m <n>] [-b <valeur>] [-C <valeur>] [-t <n>] [-h]

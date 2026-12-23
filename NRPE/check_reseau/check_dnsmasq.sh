@@ -6,7 +6,6 @@
 # Nom         : check_dnsmasq.sh
 # Description : Interroge un serveur dnsmasq sur ses propres compteurs, par une
 #               requête DNS : cache trop petit et résolveurs amont en échec
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_dnsmasq.sh <ip> [-p <n>] [-w <n>] [-c <n>] [-e <n>]
 #               [-m <n>] [-n <valeur>] [-f <n>] [-t <n>] [-h]

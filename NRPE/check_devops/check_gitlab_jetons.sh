@@ -7,7 +7,6 @@
 # Description : Annonce l'expiration prochaine des jetons d'accès GitLab
 #               (personnels, de projet et de groupe) avant qu'ils ne cassent
 #               une intégration
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_gitlab_jetons.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-x <valeur>] [-i <valeur>] [-C <valeur>] [-t <n>]

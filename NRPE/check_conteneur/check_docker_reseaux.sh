@@ -7,7 +7,6 @@
 # Description : Surveille les réseaux Docker : adresses bientôt épuisées dans
 #               un réseau, et plages par défaut consommées au point de ne plus
 #               pouvoir en créer
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_docker_reseaux.sh [-w <n>] [-c <n>] [-E <valeur>]
 #               [-t <n>] [-h]

@@ -20,9 +20,8 @@
 #               (colonne codes_uic). Une grande gare a plusieurs codes
 #               (surface, souterrain…) : les passer tous, séparés par des
 #               virgules, le flux citant tantôt l'un, tantôt l'autre.
-# Date        : 2026-10-11
 # Version     : 1.5
-# MODIF       : 2026-12-19 - 1.5 : recherche du code UIC d'une gare (-l), plusieurs codes par gare acceptés
+# MODIF       : 1.5 : recherche du code UIC d'une gare (-l), plusieurs codes par gare acceptés
 # Usage       : ./check_trains_trajet.sh -o <UIC_départ> -a <UIC_arrivée> [-p <HH:MM-HH:MM>] [-w <min>] [-c <min>] [-t <timeout>]
 #               ./check_trains_trajet.sh -l <nom de gare>
 # =============================================================================

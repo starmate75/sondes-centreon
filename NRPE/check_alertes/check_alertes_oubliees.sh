@@ -6,7 +6,6 @@
 # Nom         : check_alertes_oubliees.sh
 # Description : Repère les alertes Centreon restées ouvertes sans que personne
 #               les ait acquittées
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_alertes_oubliees.sh [-w <n>] [-c <n>] [-W] [-u]
 #               [-E <valeur>] [-f <valeur>] [-t <n>] [-h]

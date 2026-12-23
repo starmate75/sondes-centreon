@@ -6,7 +6,6 @@
 # Nom         : check_clamav.sh
 # Description : Supervise le démon antivirus ClamAV : détection prouvée sur le
 #               fichier de test EICAR, âge des signatures et file d'analyse
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_clamav.sh <ip> [-p <n>] [-s <valeur>] [-w <n>] [-c <n>]
 #               [-q <n>] [-t <n>] [-h]

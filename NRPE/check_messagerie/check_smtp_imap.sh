@@ -7,7 +7,6 @@
 # Description : Contrôle la disponibilité et l'authentification d'un service de
 #               messagerie SMTP, IMAP ou POP3, chiffrement compris, et mesure le
 #               temps de réponse de la bannière
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_smtp_imap.sh -H <serveur> -p <smtp|imap|pop3>
 #               [-P <port>] [-S] [-u <utilisateur>] [-w <motdepasse>]

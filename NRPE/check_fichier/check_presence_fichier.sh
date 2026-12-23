@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_presence_fichier.sh
 # Description : Vérifie la simple présence d'un fichier régulier
-# Date        : 2026-05-13
 # Version     : 2.0
 # Usage       : ./check_presence_fichier.sh -f <chemin_fichier>
 # =============================================================================

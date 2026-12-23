@@ -6,7 +6,6 @@
 # Nom         : check_asterisk_joignabilite.sh
 # Description : Surveille les trunks et téléphones PJSIP d'un Asterisk par leur
 #               réponse réelle : contacts injoignables et temps de réponse
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_asterisk_joignabilite.sh [-T <valeur>] [-n <n>]
 #               [-w <n>] [-c <n>] [-E <valeur>] [-t <n>] [-h]

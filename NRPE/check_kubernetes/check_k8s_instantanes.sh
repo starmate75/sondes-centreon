@@ -7,7 +7,6 @@
 # Description : Surveille les instantanés de volumes Kubernetes
 #               (VolumeSnapshot) : instantanés en erreur ou jamais prêts, et
 #               ancienneté du dernier par volume
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_instantanes.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-a <n>] [-m <n>] [-t <n>] [-h]

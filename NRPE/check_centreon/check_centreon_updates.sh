@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_centreon_updates.sh
 # Description : Vérifie les mises à jour disponibles pour les paquets Centreon (DNF sur EL, APT sur Debian)
-# Date        : 2026-12-22
 # Version     : 2.3
 # Usage       : ./check_centreon_updates.sh
 # Codes retour: 0=OK 1=WARNING (MAJ disponibles) 3=UNKNOWN (gestionnaire de paquets indisponible)

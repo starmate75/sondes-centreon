@@ -6,7 +6,6 @@
 # Nom         : check_couts_ia.sh
 # Description : Suit la dépense du mois sur les API d'intelligence artificielle
 #               d'OpenAI ou d'Anthropic, et la projette à la fin du mois
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_couts_ia.sh <fournisseur> [-x <valeur>] [-u <valeur>]
 #               [-w <n>] [-c <n>] [-P] [-C <valeur>] [-t <n>] [-h]

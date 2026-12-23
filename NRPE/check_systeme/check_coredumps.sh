@@ -7,7 +7,6 @@
 # Description : Compte les programmes qui ont planté (segfault, abort) et
 #               laissé un core dump chez systemd-coredump, et donne le plus
 #               fréquent
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_coredumps.sh [-f <n>] [-w <n>] [-c <n>] [-E <valeur>]
 #               [-t <n>] [-h]

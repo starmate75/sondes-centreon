@@ -6,7 +6,6 @@
 # Nom         : check_scaleway.sh
 # Description : Surveille les instances Scaleway d'une ou plusieurs zones :
 #               arrêtées, bloquées par l'hébergeur, maintenance annoncée
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_scaleway.sh [-u <valeur>] [-x <valeur>] [-z <valeur>]
 #               [-s <valeur>] [-E <valeur>] [-p <valeur>] [-C <valeur>]

@@ -7,7 +7,6 @@
 # Description : Surveille l'API d'un cluster Kubernetes : contrôles internes
 #               de /readyz (etcd compris), disponibilité de chaque kube-apiserver
 #               derrière l'adresse virtuelle, API agrégées et temps de réponse
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_k8s_api.sh -m <sante|controle|agregees|latence>
 #               [-k <kubeconfig>] [-C <contexte>] [-N <nb_attendu>]

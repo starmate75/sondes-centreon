@@ -7,7 +7,6 @@
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 2.1
-# DATE        : 2026-10-28
 # =============================================================================
 # Compare les valeurs pswpin/pswpout de /proc/vmstat avec un cache pour
 # calculer le nombre de pages swappées par seconde depuis le dernier check.

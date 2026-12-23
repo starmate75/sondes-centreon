@@ -7,7 +7,6 @@
 # Description : Repère les services Centreon qui changent sans cesse d'état, y
 #               compris ceux dont les écarts se corrigent avant toute
 #               notification
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_services_instables.sh [-m <n>] [-w <n>] [-c <n>]
 #               [-E <valeur>] [-f <valeur>] [-t <n>] [-h]

@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_bdd_mssql.sh
 # Description : Vérifie la disponibilité et le temps de réponse de SQL Server (MSSQL)
-# Date        : 2026-12-22
 # Version     : 2.3
 # Usage       : ./check_bdd_mssql.sh -H <host> -p <port> -u <user> -P <pass>
 #               [-t <timeout>] [-w <warn>] [-c <crit>]

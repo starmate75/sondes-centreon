@@ -7,7 +7,6 @@
 # Description : Surveille les volumes Btrfs : erreurs par disque, disque
 #               manquant, espace réellement allouable et profils mélangés après
 #               un ajout de disque
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_btrfs.sh [-p <valeur>] [-w <n>] [-c <n>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

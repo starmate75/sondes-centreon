@@ -6,7 +6,6 @@
 # Nom         : check_processus_duree.sh
 # Description : Signale un processus qui tourne depuis trop longtemps :
 #               sauvegarde figée, script de nuit jamais terminé, rsync bloqué
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_processus_duree.sh [-p <valeur>] [-u <valeur>] [-w <n>]
 #               [-c <n>] [-h]

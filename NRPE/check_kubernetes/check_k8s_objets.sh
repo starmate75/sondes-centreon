@@ -7,7 +7,6 @@
 # Description : Compte les objets enregistrés dans un cluster Kubernetes par
 #               type, pour repérer un opérateur ou un CronJob qui en accumule
 #               sans fin et gonfle etcd
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_objets.sh [-k <valeur>] [-K <valeur>] [-E <valeur>]
 #               [-w <n>] [-c <n>] [-t <n>] [-h]

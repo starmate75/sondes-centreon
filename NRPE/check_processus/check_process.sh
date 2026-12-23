@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_process.sh
 # Description : Vérifie qu'une liste de processus sont tous actifs
-# Date        : 2026-12-22
 # Version     : 2.1
 # Usage       : ./check_process.sh -n <proc1,proc2,...>
 # =============================================================================

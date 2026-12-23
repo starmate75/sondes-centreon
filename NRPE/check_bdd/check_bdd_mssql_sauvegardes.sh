@@ -9,7 +9,6 @@
 #               différentielle), âge de la dernière sauvegarde du journal
 #               pour les bases en mode de récupération FULL ou BULK_LOGGED,
 #               et bases jamais sauvegardées
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_bdd_mssql_sauvegardes.sh <hote> [-p <port>]
 #               [-C <credentials>] [-w <heures>] [-c <heures>] [-l <minutes>]

@@ -11,7 +11,6 @@
 #               avec les prochaines collectes. Une collecte tombant un jour
 #               férié (calendrier.api.gouv.fr) est signalée : elle peut être
 #               décalée.
-# Date        : 2026-10-09
 # Version     : 1.2
 # Usage       : ./check_collecte_dechets.sh -c "<flux>:<jours>/<flux>:<jours>" [-V <HH:MM>] [-F <HH:MM>] [-t <timeout>]
 # =============================================================================

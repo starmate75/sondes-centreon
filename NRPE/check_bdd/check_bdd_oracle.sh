@@ -7,7 +7,6 @@
 # Description : Supervise une instance Oracle via sqlplus : occupation des
 #               tablespaces, sessions par rapport au maximum, état des jobs
 #               planifiés et espace de la zone de récupération rapide
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_oracle.sh -C <chaine_connexion> -m <tablespaces|sessions|jobs|fra|etat>
 #               [-T <tablespace>] [-w <warn>] [-c <crit>] [-l <libelle>]

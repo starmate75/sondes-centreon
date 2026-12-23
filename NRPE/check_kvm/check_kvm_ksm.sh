@@ -8,7 +8,6 @@
 #               état du démon, mémoire économisée, rendement, coût en
 #               processeur de ksmd, et cohérence avec la surallocation de
 #               mémoire des domaines
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kvm_ksm.sh [-U <uri>] [-w <cpu_pct>] [-c <cpu_pct>]
 #               [-t <délai>] [-h]

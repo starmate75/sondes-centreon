@@ -6,7 +6,6 @@
 # Nom         : check_tempo_edf.sh
 # Description : Annonce la couleur Tempo d'EDF du lendemain (bleu, blanc,
 #               rouge) et le nombre de jours rouges restants
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_tempo_edf.sh [-u <valeur>] [-x <valeur>] [-b] [-t <n>]
 #               [-h]

@@ -5,9 +5,8 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_hue_batterie_globale.sh
 # Description : Surveille le niveau de batterie des capteurs Philips Hue
-# Date        : 2026-12-23
 # Version     : 1.5
-# MODIF       : 2026-07-13 - Ajout du nombre de batteries concernées dans la sortie
+# MODIF       : Ajout du nombre de batteries concernées dans la sortie
 # Usage       : ./check_hue_batterie_globale.sh -H <bridge_ip> [-T <token>] [-w <warning>] [-c <critical>]
 # =============================================================================
 # EXEMPLES D'UTILISATION :

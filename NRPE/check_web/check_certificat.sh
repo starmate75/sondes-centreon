@@ -7,7 +7,6 @@
 # Description : Vérifie la validité et la date d'expiration d'un certificat SSL,
 #               présenté par un service réseau (-H/-p) ou lu dans un fichier
 #               PEM local (-f, ex. certificat-autorité des agents Centreon).
-# Date        : 2026-12-22
 # Version     : 2.3
 # Usage       : ./check_certificat.sh -H <host> [-p <port>] | -f <fichier.pem> [-w <warn_days>] [-c <crit_days>]
 # =============================================================================

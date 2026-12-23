@@ -9,7 +9,6 @@
 #               Microsoft. Une synchro figée ne casse rien tout de suite : elle laisse
 #               les deux annuaires diverger jusqu'à ce qu'un arrivant se retrouve sans
 #               téléphonie dans Teams.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_sewan_collaboration_teams.sh [-o <organizationId>] [-C <conf>] [-H <heures>] [-t <sec>]
 # =============================================================================

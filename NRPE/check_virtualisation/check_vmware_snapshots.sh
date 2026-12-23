@@ -6,7 +6,6 @@
 # Nom         : check_vmware_snapshots.sh
 # Description : Détecte les instantanés VMware trop anciens ou trop volumineux,
 #               première cause de saturation silencieuse des datastores
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_vmware_snapshots.sh -m <age|taille|nombre> [-f <regex_vm>]
 #               [-E <regex_exclusion>] [-w <warn>] [-c <crit>] [-l <libelle>]

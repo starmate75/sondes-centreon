@@ -6,7 +6,6 @@
 # Nom         : check_aruba_cx_vsx.sh
 # Description : Surveille une paire VSX de commutateurs Aruba CX en SNMP : lien
 #               entre les deux, signal de vie et rôle
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aruba_cx_vsx.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-r <valeur>] [-t <n>] [-h]

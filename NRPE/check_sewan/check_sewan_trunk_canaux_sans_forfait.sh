@@ -8,7 +8,6 @@
 #               ils portent des appels — mais sont facturés hors abonnement. L'écart
 #               est comptable et jamais technique : aucune supervision de
 #               disponibilité ne le verra, et il se découvre sur la facture.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_sewan_trunk_canaux_sans_forfait.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

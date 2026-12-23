@@ -10,7 +10,6 @@
 #               principe, mais exploite l'historique déjà présent en base au
 #               lieu de constituer un cache local (résultat immédiat).
 #               S'exécute sur le serveur central (accès MariaDB via conf.pm).
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_predictif_metrique.sh -H <hôte> -S <service> -M <métrique>
 #               [-j <jours_histo>] [-w <jours_warning>] [-c <jours_critical>]

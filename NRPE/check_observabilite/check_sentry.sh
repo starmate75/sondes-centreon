@@ -6,7 +6,6 @@
 # Nom         : check_sentry.sh
 # Description : Signale les erreurs applicatives nouvelles ou très fréquentes
 #               relevées par Sentry, hébergé ou installé chez soi
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_sentry.sh <organisation> [-u <valeur>] [-x <valeur>]
 #               [-p <valeur>] [-e <valeur>] [-f <n>] [-w <n>] [-c <n>] [-o <n>]

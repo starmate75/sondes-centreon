@@ -6,7 +6,6 @@
 # Nom         : check_aws_ec2.sh
 # Description : Surveille l'état réel des instances Amazon EC2 : contrôles du
 #               système, de l'instance et des disques, maintenances annoncées
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_ec2.sh [-r <valeur>] [-P <valeur>] [-j <n>]
 #               [-E <valeur>] [-t <n>] [-C <valeur>] [-h]

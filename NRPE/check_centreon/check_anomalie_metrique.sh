@@ -12,7 +12,6 @@
 #               peut être normal, anormal à 03h. Compagnon AIOps de
 #               check_predictif_metrique.sh (même socle SQL via conf.pm).
 #               S'exécute sur le serveur central (accès MariaDB via conf.pm).
-# Date        : 2026-10-21
 # Version     : 1.4
 # Usage       : ./check_anomalie_metrique.sh -H <hôte> -S <service> -M <métrique>
 #               [-j <jours_histo>] [-w <sigma_warning>] [-c <sigma_critical>]

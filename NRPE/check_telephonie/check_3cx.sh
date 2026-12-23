@@ -6,7 +6,6 @@
 # Nom         : check_3cx.sh
 # Description : Surveille un standard 3CX (version 20) : trunks, services,
 #               appels simultanés, disque, sauvegarde et licence
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_3cx.sh <ip> [-p <n>] [-H] [-k] [-w <n>] [-c <n>]
 #               [-d <n>] [-D <n>] [-j <n>] [-b <n>] [-E <valeur>] [-C <valeur>]

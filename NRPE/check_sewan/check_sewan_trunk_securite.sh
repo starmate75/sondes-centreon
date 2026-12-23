@@ -10,7 +10,6 @@
 #               parfaitement fonctionnel — c'est bien le problème : rien ne le
 #               signale, et la facture de trafic détourné arrive un mois plus
 #               tard. Sonde de dérive de configuration, pas de disponibilité.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_sewan_trunk_securite.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-I] [-t <sec>]
 # =============================================================================

@@ -18,7 +18,6 @@
 #               getTrunkSIPAccountNames, comme l'a indiqué le support Sewan, et
 #               chaque appel est rattaché à son trunk par ce compte. Dépose un instantané
 #               lu par check_sewan_trunk_canaux.
-# Date        : 2026-09-01
 # Version     : 1.4
 # Usage       : ./collecte_sewan_canaux.sh [-o <organizationId>] [-m <minutes>] [-C <conf>] [-d <rep>] [-G <n>] [-p <max>] [-P <n>] [-v]
 # =============================================================================

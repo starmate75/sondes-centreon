@@ -6,7 +6,6 @@
 # Nom         : check_aws_rds.sh
 # Description : Surveille les bases Amazon RDS et Aurora : état, espace libre,
 #               processeur, retard de réplication et sauvegardes
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_rds.sh [-r <valeur>] [-P <valeur>] [-w <n>]
 #               [-c <n>] [-u <n>] [-U <n>] [-a <n>] [-A <n>] [-E <valeur>]

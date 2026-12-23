@@ -6,7 +6,6 @@
 # Nom         : check_libvirt_compatibilite.sh
 # Description : Vérifie qu'un hyperviseur saurait recevoir les machines d'un
 #               autre : modèle de processeur, type de machine et réseaux
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_libvirt_compatibilite.sh [-u <valeur>] [-d <valeur>]
 #               [-E <valeur>] [-t <n>] [-h]

@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_etat_fichier.sh
 # Description : Vérifie l'existence, le type et la lisibilité d'un fichier
-# Date        : 2026-05-13
 # Version     : 2.0
 # Usage       : ./check_etat_fichier.sh -f <chemin_fichier>
 # =============================================================================

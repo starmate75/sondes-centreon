@@ -7,7 +7,6 @@
 # Description : Supervise une topologie Redis en haute disponibilité : état d'un
 #               cluster Redis Cluster (slots, nœuds), santé d'un couple
 #               maître/réplique et surveillance par Sentinel
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_bdd_redis_cluster.sh -m <cluster|replication|sentinel>
 #               [-H <hote>] [-P <port>] [-a <motdepasse>] [-n <nom_maitre>]

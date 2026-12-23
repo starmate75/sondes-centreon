@@ -13,7 +13,6 @@
 #               compte. Les comptes éligibles sans licence sont donc comptés, jamais
 #               signalés — sans quoi la sonde dénoncerait les 43 comptes d'un parc
 #               qui n'a simplement pas souscrit Webex.
-# Date        : 2026-12-22
 # Version     : 1.4
 # Usage       : ./check_sewan_collaboration_webex.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-F <min>]
 # =============================================================================

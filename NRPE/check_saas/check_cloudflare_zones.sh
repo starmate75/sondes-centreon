@@ -6,7 +6,6 @@
 # Nom         : check_cloudflare_zones.sh
 # Description : Surveille les domaines d'un compte Cloudflare : zone inactive
 #               ou déplacée, mise en pause, mode développement oublié
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_cloudflare_zones.sh [-u <valeur>] [-x <valeur>]
 #               [-d <valeur>] [-E <valeur>] [-P] [-C <valeur>] [-t <n>] [-h]

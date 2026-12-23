@@ -6,7 +6,6 @@
 # Nom         : check_ambiance_salle.sh
 # Description : Surveille en SNMP la température et l'humidité d'une salle ou
 #               d'une baie, par les capteurs APC, NetBotz, Raritan et HW group
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_ambiance_salle.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-w <n>] [-c <n>] [-b <n>] [-B <n>]

@@ -6,7 +6,6 @@
 # Nom         : check_podman_pods.sh
 # Description : Vérifie les pods Podman : pod dégradé dont un conteneur est
 #               tombé pendant que les autres tournent, pod arrêté ou figé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_podman_pods.sh [-U <valeur>] [-e <valeur>]
 #               [-E <valeur>] [-t <n>] [-h]

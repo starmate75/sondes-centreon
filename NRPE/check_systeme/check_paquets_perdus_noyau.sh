@@ -6,7 +6,6 @@
 # Nom         : check_paquets_perdus_noyau.sh
 # Description : Mesure les paquets réseau jetés par le noyau faute de temps
 #               processeur (softnet), que l'interface ne compte pas
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_paquets_perdus_noyau.sh [-f <n>] [-w <n>] [-c <n>]
 #               [-s <n>] [-h]

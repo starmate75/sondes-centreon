@@ -6,7 +6,6 @@
 # Nom         : check_aws_lambda.sh
 # Description : Surveille les fonctions AWS Lambda : part d'exécutions en
 #               erreur, exécutions refusées et fonctions hors d'état
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_lambda.sh [-r <valeur>] [-P <valeur>] [-w <n>]
 #               [-c <n>] [-n <n>] [-m <n>] [-E <valeur>] [-t <n>] [-C <valeur>]

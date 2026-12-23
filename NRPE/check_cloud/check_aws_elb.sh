@@ -6,7 +6,6 @@
 # Nom         : check_aws_elb.sh
 # Description : Surveille les répartiteurs de charge AWS (ALB, NLB, GWLB) :
 #               état et cibles saines de chaque groupe
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_elb.sh [-r <valeur>] [-P <valeur>] [-n <n>]
 #               [-E <valeur>] [-t <n>] [-C <valeur>] [-h]

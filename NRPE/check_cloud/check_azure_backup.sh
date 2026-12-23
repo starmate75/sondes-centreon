@@ -6,7 +6,6 @@
 # Nom         : check_azure_backup.sh
 # Description : Surveille Azure Backup : sauvegardes échouées, protections
 #               arrêtées et dernier point de restauration trop ancien
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_azure_backup.sh [-x <valeur>] [-u <valeur>]
 #               [-l <valeur>] [-g <valeur>] [-w <n>] [-c <n>] [-E <valeur>]

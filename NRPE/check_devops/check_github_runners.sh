@@ -6,7 +6,6 @@
 # Nom         : check_github_runners.sh
 # Description : Contrôle les runners auto-hébergés GitHub Actions d'une
 #               organisation ou d'un dépôt : hors ligne, ou tous occupés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_github_runners.sh <propriétaire> [-U <valeur>] [-n <n>]
 #               [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Surveille des ressources Google Cloud via le CLI gcloud :
 #               instances Compute Engine arrêtées ou en erreur, disques non
 #               rattachés et instantanés vieillissants
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_gcp.sh -m <instances|disques|instantanes|quotas>
 #               [-p <projet>] [-z <zone>] [-f <regex>] [-j <jours>]

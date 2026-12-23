@@ -7,7 +7,6 @@
 # Description : Compare chaque stratégie de groupe entre l'annuaire et le
 #               SYSVOL : version différente, dossier absent ou orphelin,
 #               stratégie liée nulle part
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_ad_gpo.ps1 [-NonLiees] [-Exclure <texte>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

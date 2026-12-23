@@ -9,7 +9,6 @@
 #               les configurations qui perdent des messages sans rien casser :
 #               notification par courriel activée mais adresse absente, et
 #               comptes actifs sans messagerie du tout. Aucun appel API.
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_sewan_postes_messagerie_vocale.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-S] [-F <min>]
 # =============================================================================

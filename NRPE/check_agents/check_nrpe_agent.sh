@@ -6,7 +6,6 @@
 # Nom         : check_nrpe_agent.sh
 # Description : Contrôle l'agent NRPE d'un hôte : version, temps de réponse,
 #               chiffrement, certificat et passage d'arguments
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_nrpe_agent.sh <ip> [-p <n>] [-w <n>] [-c <n>]
 #               [-m <valeur>] [-j <n>] [-s] [-a] [-B <valeur>] [-t <n>] [-h]

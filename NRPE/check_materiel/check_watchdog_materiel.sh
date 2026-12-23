@@ -6,7 +6,6 @@
 # Nom         : check_watchdog_materiel.sh
 # Description : Vérifie que le chien de garde matériel est armé et nourri, et
 #               si le dernier redémarrage lui est dû
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_watchdog_materiel.sh [-P <valeur>] [-w <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

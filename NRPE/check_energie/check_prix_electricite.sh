@@ -7,7 +7,6 @@
 # Description : Suit le prix de gros de l'électricité (bourse européenne, prix
 #               du jour pour le lendemain) : pic à venir et heures à prix
 #               négatif
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_prix_electricite.sh [-u <valeur>] [-x <valeur>]
 #               [-z <valeur>] [-w <n>] [-c <n>] [-n] [-t <n>] [-h]

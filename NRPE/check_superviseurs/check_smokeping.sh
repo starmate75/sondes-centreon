@@ -6,7 +6,6 @@
 # Nom         : check_smokeping.sh
 # Description : Surveille un serveur SmokePing : mesures arrêtées, pertes et
 #               latence de chaque cible, lues dans ses fichiers RRD
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_smokeping.sh [-d <valeur>] [-w <n>] [-c <n>] [-l <n>]
 #               [-L <n>] [-m <n>] [-i <valeur>] [-E <valeur>] [-h]

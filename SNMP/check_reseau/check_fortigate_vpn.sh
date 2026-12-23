@@ -6,7 +6,6 @@
 # Nom         : check_fortigate_vpn.sh
 # Description : Surveille les tunnels VPN IPsec d'un pare-feu FortiGate en
 #               SNMP, et le nombre d'utilisateurs SSL-VPN
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_fortigate_vpn.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-E <valeur>] [-n <n>] [-s <n>]

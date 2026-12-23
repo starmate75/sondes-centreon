@@ -7,7 +7,6 @@
 # Description : Surveille l'usage réel du bastion SSH : sessions ouvertes et
 #               destinations des rebonds en cours. Alerte si un rebond sort de
 #               la liste blanche ou si le nombre de sessions est anormal.
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bastion_ssh_sessions.sh -H <hote> [-p <destinations>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

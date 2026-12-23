@@ -6,7 +6,6 @@
 # Nom         : check_kafka_connect.sh
 # Description : Contrôle les connecteurs d'un serveur Kafka Connect :
 #               connecteur ou tâche en échec, en pause, ou sans tâche
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kafka_connect.sh <ip> [-p <n>] [-S] [-k] [-x <valeur>]
 #               [-e <valeur>] [-C <valeur>] [-t <n>] [-h]

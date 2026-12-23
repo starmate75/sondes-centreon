@@ -6,7 +6,6 @@
 # Nom         : check_vmware_esxi.sh
 # Description : Surveille les hôtes ESXi : connexion, capteurs matériels,
 #               processeur, mémoire et redémarrage récent
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_vmware_esxi.sh <ip> [-p <n>] [-k] [-u <n>] [-U <n>]
 #               [-m <n>] [-M <n>] [-r <n>] [-E <valeur>] [-s <valeur>]

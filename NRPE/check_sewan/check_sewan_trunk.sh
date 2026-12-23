@@ -10,7 +10,6 @@
 #               *_IN_PROGRESS, ou porteurs d'un code d'erreur -> WARNING).
 #               Les trunks TERMINATED sont une fin de vie voulue : comptés à
 #               part et jamais alarmants.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_sewan_trunk.sh -o <organizationId> [-C <conf>] [-t <sec>] [-T]
 # =============================================================================

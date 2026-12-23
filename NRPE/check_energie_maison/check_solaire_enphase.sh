@@ -7,7 +7,6 @@
 # Description : Surveille une installation solaire Enphase par sa passerelle
 #               locale : production nulle en plein jour, micro-onduleurs muets
 #               ou à la traîne
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_solaire_enphase.sh <ip> [-p <n>] [-H] [-k]
 #               [-a <valeur>] [-o <valeur>] [-e <n>] [-m <n>] [-f <n>] [-j <n>]

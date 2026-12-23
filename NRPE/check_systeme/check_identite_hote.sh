@@ -7,7 +7,6 @@
 # Description : Contrôle l'identité d'une machine Linux : nom, résolution de
 #               son propre nom, identifiant machine et clés SSH, pour repérer
 #               un clone mal nettoyé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_identite_hote.sh [-n <valeur>] [-g <valeur>] [-R] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

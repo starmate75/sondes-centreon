@@ -6,7 +6,6 @@
 # Nom         : check_firmware.sh
 # Description : Liste les micrologiciels (carte mère, disque, dock, contrôleur)
 #               pour lesquels une mise à jour est publiée par le constructeur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_firmware.sh [-E <valeur>] [-j <n>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

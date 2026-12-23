@@ -7,7 +7,6 @@
 # Description : Applique la règle 3-2-1 : le même jeu de sauvegardes doit
 #               exister à plusieurs endroits, sur des disques différents, et y
 #               être à jour
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_sauvegarde_copies.sh [-d <valeur>] [-n <n>] [-c <n>]
 #               [-e <n>] [-D] [-t <n>] [-h]

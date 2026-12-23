@@ -7,7 +7,6 @@
 # Description : Vérifie qu'AIDE contrôle vraiment les fichiers du système :
 #               base présente, dernier contrôle récent et nombre d'écarts
 #               trouvés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_aide.sh [-r <valeur>] [-b <valeur>] [-H <n>] [-w <n>]
 #               [-c <n>] [-j <n>] [-h]

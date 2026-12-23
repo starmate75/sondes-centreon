@@ -7,7 +7,6 @@
 # Description : Compare les pollers entre eux : latence de contrôle, retard
 #               d'exécution, déséquilibre du nombre d'hôtes et pollers dont les
 #               données ne remontent plus au central
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_centreon_pollers_ecart.sh -m <latence|equilibre|remontee>
 #               [-P <poller>] [-w <warn>] [-c <crit>] [-l <libelle>]

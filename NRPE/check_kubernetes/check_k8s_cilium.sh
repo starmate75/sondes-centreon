@@ -7,7 +7,6 @@
 # Description : Supervise le réseau Cilium d'un cluster Kubernetes : agents
 #               absents ou pas prêts, points d'accès mal configurés, nœuds
 #               injoignables et contrôleurs internes en échec
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_cilium.sh [-k <valeur>] [-K <valeur>] [-n <valeur>]
 #               [-P <n>] [-f <n>] [-w <n>] [-t <n>] [-h]

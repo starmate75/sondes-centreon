@@ -7,7 +7,6 @@
 # Description : Supervise Pi-hole (version 6 et suivantes) : filtrage
 #               désactivé, listes jamais rafraîchies, requêtes et alertes
 #               internes
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_pihole.sh <ip> [-p <n>] [-S] [-k] [-j <n>] [-m <n>]
 #               [-D] [-C <valeur>] [-t <n>] [-h]

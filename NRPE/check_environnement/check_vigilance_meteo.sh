@@ -15,7 +15,6 @@
 #               Le bulletin de suivi, quand il existe, part dans la sortie
 #               longue. Couleurs : 1 vert, 2 jaune, 3 orange, 4 rouge.
 #               Cache : /var/tmp/centreon_vigilance_meteo.json (10 min).
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_vigilance_meteo.sh [-d <département>] [-w <couleur>] [-c <couleur>] [-t <timeout>]
 # =============================================================================

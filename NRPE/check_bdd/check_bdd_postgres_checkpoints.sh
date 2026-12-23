@@ -8,7 +8,6 @@
 #               contrôles : part des checkpoints forcés par le volume de WAL
 #               (max_wal_size trop petit), fréquence des checkpoints et
 #               écritures faites par les processus clients
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_postgres_checkpoints.sh <hote> [-p <port>]
 #               [-d <base>] [-C <credentials>] [-w <%>] [-c <%>]

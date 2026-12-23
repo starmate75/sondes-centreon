@@ -15,7 +15,6 @@
 #               seuil, la sonde informe seulement (toujours OK) ; -w/-c sont
 #               des températures MINIMALES (alerte quand l'eau descend
 #               en dessous).
-# Date        : 2026-10-09
 # Version     : 1.2
 # Usage       : ./check_temperature_mer.sh -l <lat,lon> [-r <lat,lon>] [-N <nom>] [-m <modèle>] [-w <°C>] [-c <°C>] [-t <timeout>]
 # =============================================================================

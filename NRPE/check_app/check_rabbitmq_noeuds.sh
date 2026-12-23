@@ -7,7 +7,6 @@
 # Description : Contrôle les nœuds d'une grappe RabbitMQ : nœud arrêté, alarme
 #               de mémoire ou de disque, coupure réseau entre nœuds,
 #               descripteurs et processus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rabbitmq_noeuds.sh <ip> [-p <n>] [-S] [-k] [-n <n>]
 #               [-w <n>] [-c <n>] [-C <valeur>] [-t <n>] [-h]

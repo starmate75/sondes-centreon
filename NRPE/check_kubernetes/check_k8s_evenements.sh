@@ -8,7 +8,6 @@
 #               survenus récemment (placement impossible, montage de volume,
 #               éviction, réseau, mémoire du nœud…), regroupés par raison, que
 #               l'état des objets ne montre pas toujours
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_k8s_evenements.sh [-n <namespace>] [-k <kubeconfig>]
 #               [-C <contexte>] [-R <regex_raisons>] [-E <regex_exclusion>]

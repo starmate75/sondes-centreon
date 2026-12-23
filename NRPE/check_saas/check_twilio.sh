@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_twilio.sh
 # Description : Suit le solde d'un compte Twilio et la part de SMS non remis
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_twilio.sh [-u <valeur>] [-x <valeur>] [-w <n>] [-c <n>]
 #               [-r <n>] [-m <n>] [-M] [-C <valeur>] [-t <n>] [-h]

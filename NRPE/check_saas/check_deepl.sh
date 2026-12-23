@@ -6,7 +6,6 @@
 # Nom         : check_deepl.sh
 # Description : Suit la consommation de caractères d'une clé DeepL avant que
 #               les traductions soient refusées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_deepl.sh [-u <valeur>] [-x <valeur>] [-w <n>] [-c <n>]
 #               [-C <valeur>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_bridage_cpu.sh
 # Description : Détecte un processeur bridé par la chaleur ou par
 #               l'alimentation, et une fréquence bloquée au minimum sous charge
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_bridage_cpu.sh [-f <n>] [-w <n>] [-c <n>] [-F <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

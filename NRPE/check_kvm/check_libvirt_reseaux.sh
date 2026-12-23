@@ -8,7 +8,6 @@
 #               utilisé par un domaine, pont absent, dnsmasq (DHCP/DNS) mort,
 #               plage DHCP épuisée, règles de NAT disparues du pare-feu et
 #               routage IPv4 coupé
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_reseaux.sh [-U <uri>] [-n <regex>]
 #               [-w <pct>] [-c <pct>] [-t <délai>] [-h]

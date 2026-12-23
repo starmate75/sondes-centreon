@@ -7,7 +7,6 @@
 # Description : Exécute une requête PromQL sur un serveur Prometheus et applique
 #               des seuils au résultat. Ouvre la supervision de tout ce qui
 #               expose des métriques par un exporter
-# Date        : 2026-12-23
 # Version     : 1.1
 # Usage       : ./check_prometheus_query.sh -u <url> -q <requete> [-w <warn>] [-c <crit>]
 #               [-a <auth>] [-n <nom_metrique>] [-l <libelle>] [-U <unite>]

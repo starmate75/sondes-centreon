@@ -7,7 +7,6 @@
 # Description : Supervise le DNS interne d'un cluster Kubernetes (CoreDNS) :
 #               répliques en service, réponses en erreur, plantages et
 #               résolveurs amont en panne
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_coredns.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-l <valeur>] [-P <n>] [-f <n>] [-w <n>] [-c <n>]

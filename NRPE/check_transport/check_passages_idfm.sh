@@ -19,7 +19,6 @@
 #               et -C 420 : environ 820 requêtes par jour. Si PRIM refuse
 #               (quota épuisé), le cache de moins de 30 min sert encore.
 #               Cache : /var/tmp/prim_passages_<zone>.json
-# Date        : 2026-12-23
 # Version     : 1.4
 # Usage       : ./check_passages_idfm.sh -z <id_zone_arret> -l <id_ligne> [-n <nb>] [-w <min>] [-c <min>] [-A <min>] [-C <s>] [-t <timeout>]
 # =============================================================================

@@ -14,7 +14,6 @@
 #               l'inventaire direct demande des dizaines de requêtes paginées et
 #               risque le timeout du moteur — et bascule sur l'API sinon, ce qui
 #               la rend autonome sur un petit parc.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_sewan_postes_comptes_voip.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-d <rep>] [-A] [-t <sec>]
 # =============================================================================

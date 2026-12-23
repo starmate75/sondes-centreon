@@ -8,7 +8,6 @@
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.2
-# DATE        : 2026-12-22
 # =============================================================================
 # CONFIGURATION SUDO (requis pour l'utilisateur nagios/centreon-monitoring-agent) :
 #

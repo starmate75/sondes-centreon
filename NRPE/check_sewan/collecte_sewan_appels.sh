@@ -19,7 +19,6 @@
 #               check_sewan_appels, check_sewan_appels_echoues,
 #               check_sewan_appels_manques, check_sewan_appels_annules,
 #               check_sewan_appels_renvoyes et check_sewan_appels_qualite_mos.
-# Date        : 2026-08-31
 # Version     : 3.3
 # Usage       : ./collecte_sewan_appels.sh [-o <organizationId>] [-m <minutes>] [-C <conf>] [-d <rep>] [-L <n>] [-p <max>] [-P <n>] [-v]
 # =============================================================================

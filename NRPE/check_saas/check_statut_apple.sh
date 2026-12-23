@@ -7,7 +7,6 @@
 # Description : Surveille l'état public des services Apple : notifications
 #               push, App Store, iCloud, connexion, ou services des
 #               développeurs
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statut_apple.sh [-u <valeur>] [-x <valeur>]
 #               [-s <valeur>] [-d] [-t <n>] [-h]

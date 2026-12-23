@@ -6,7 +6,6 @@
 # Nom         : check_gitea_miroirs.sh
 # Description : Contrôle que les dépôts miroirs d'un serveur Gitea ou Forgejo
 #               se synchronisent encore avec leur origine
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_gitea_miroirs.sh <ip> [-p <n>] [-S] [-k] [-r <n>]
 #               [-c <n>] [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

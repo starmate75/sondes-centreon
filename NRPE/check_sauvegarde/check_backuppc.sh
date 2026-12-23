@@ -7,7 +7,6 @@
 # Description : Surveille un serveur BackupPC : âge de la dernière sauvegarde
 #               de chaque machine, sauvegardes partielles et erreurs de
 #               transfert
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_backuppc.sh [-C <valeur>] [-D <valeur>] [-w <n>]
 #               [-c <n>] [-F <n>] [-E <valeur>] [-h]

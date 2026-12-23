@@ -7,7 +7,6 @@
 # Description : Audite les droits d'un cluster Kubernetes : comptes
 #               administrateurs du cluster non attendus et droits ouverts aux
 #               utilisateurs anonymes
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_rbac.sh [-k <valeur>] [-K <valeur>] [-E <valeur>]
 #               [-a <valeur>] [-t <n>] [-h]

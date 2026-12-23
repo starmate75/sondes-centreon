@@ -7,7 +7,6 @@
 # Description : Débusque ce qui consomme du stockage sans servir : VM orphelines
 #               ou inaccessibles, VM éteintes depuis longtemps et VMware Tools
 #               obsolètes ou arrêtés
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_vmware_vm_orphelines.sh -m <orphelines|eteintes|tools>
 #               [-f <regex>] [-E <regex_exclusion>] [-w <warn>] [-c <crit>]

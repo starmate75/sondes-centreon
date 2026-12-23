@@ -20,7 +20,6 @@
 #               interrogée en direct à chaque contrôle, elle approchait ou dépassait les
 #               60 s au bout desquels le moteur Centreon coupe un check. -L interroge
 #               l'API en direct.
-# Date        : 2026-12-22
 # Version     : 1.9
 # Usage       : ./check_sewan_organisation_identites.sh [-o <organizationId>] [-C <conf>] [-p <pages>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

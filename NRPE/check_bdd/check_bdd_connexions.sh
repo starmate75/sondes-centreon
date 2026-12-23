@@ -7,7 +7,6 @@
 # Description : Mesure le taux d'occupation du pool de connexions d'un moteur
 #               MySQL/MariaDB ou PostgreSQL : connexions actives rapportées au
 #               maximum autorisé, et connexions refusées depuis le démarrage
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_connexions.sh -m <mysql|postgres> [-H <hote>] [-P <port>]
 #               [-u <utilisateur>] [-p <motdepasse>] [-S <socket>] [-D <defaults_file>]

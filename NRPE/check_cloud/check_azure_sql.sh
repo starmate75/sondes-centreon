@@ -6,7 +6,6 @@
 # Nom         : check_azure_sql.sh
 # Description : Surveille les bases Azure SQL Database : état, processeur ou
 #               DTU, débit du journal et remplissage
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_azure_sql.sh [-x <valeur>] [-u <valeur>] [-l <valeur>]
 #               [-g <valeur>] [-w <n>] [-c <n>] [-s <n>] [-S <n>] [-E <valeur>]

@@ -15,7 +15,6 @@
 #               /Drive renvoie les disques de tout le cluster : si -H est
 #               l'IP LAN ou backplane d'un nœud, seuls ses disques sont
 #               évalués ; avec l'IP du cluster, tous les disques le sont.
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_scale_drives.sh -H <ip_noeud> [-r <réalloués_w>]
 #                   [-R <réalloués_c>] [-e <erreurs_w>] [-m <marge_°C>] [-t <timeout>]

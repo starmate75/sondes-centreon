@@ -7,7 +7,6 @@
 # Description : Signale les conteneurs Podman en mise à jour automatique dont
 #               une nouvelle image attend au registre, ou dont le registre ne
 #               répond plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_podman_maj.sh [-U <valeur>] [-c <n>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

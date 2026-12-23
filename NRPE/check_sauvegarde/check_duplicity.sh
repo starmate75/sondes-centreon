@@ -7,7 +7,6 @@
 # Description : Contrôle une sauvegarde Duplicity : âge de la dernière
 #               incrémentale et de la dernière complète, longueur de la chaîne
 #               et restes de sauvegardes interrompues
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_duplicity.sh [-u <valeur>] [-w <n>] [-c <n>] [-F <n>]
 #               [-n <n>] [-C <valeur>] [-t <n>] [-h]

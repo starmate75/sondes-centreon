@@ -7,7 +7,6 @@
 # Description : Supervise un dépôt Restic : âge du dernier instantané, intégrité
 #               du dépôt et volume stocké. Le contrôle d'intégrité est espacé par
 #               un cache, car il lit réellement les données
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_restic.sh -r <depot> -m <age|integrite|taille|nombre>
 #               [-P <fichier_motdepasse>] [-w <warn>] [-c <crit>] [-H <hote_filtre>]

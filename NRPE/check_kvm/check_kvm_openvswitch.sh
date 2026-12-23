@@ -6,7 +6,6 @@
 # Nom         : check_kvm_openvswitch.sh
 # Description : Contrôle Open vSwitch sur un hyperviseur : démons, ponts, ports
 #               en erreur, contrôleurs OpenFlow déconnectés et table des flux
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kvm_openvswitch.sh [-b <valeur>] [-w <n>] [-E <valeur>]
 #               [-P <n>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_gearman.sh
 # Description : Supervise un serveur de tâches Gearman : fonctions sans
 #               exécuteur et tâches accumulées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_gearman.sh <ip> [-p <n>] [-w <n>] [-c <n>]
 #               [-e <valeur>] [-x <valeur>] [-t <n>] [-h]

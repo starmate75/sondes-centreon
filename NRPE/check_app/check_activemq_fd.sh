@@ -8,7 +8,6 @@
 #               sa limite « Max open files ». Chaque connexion cliente en
 #               consomme au moins un : une fuite finit en « Too many open
 #               files » et le broker refuse alors tout nouveau client.
-# Date        : 2026-12-10
 # Version     : 1.2
 # Usage       : ./check_activemq_fd.sh [-m motif] [-w %] [-c %] [-W min:max] [-C min:max]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

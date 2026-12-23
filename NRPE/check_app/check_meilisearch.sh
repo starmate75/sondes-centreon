@@ -6,7 +6,6 @@
 # Nom         : check_meilisearch.sh
 # Description : Supervise un moteur de recherche Meilisearch : santé,
 #               indexations en échec et file de tâches
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_meilisearch.sh <ip> [-p <n>] [-S] [-k] [-f <n>]
 #               [-w <n>] [-c <n>] [-a <n>] [-C <valeur>] [-t <n>] [-h]

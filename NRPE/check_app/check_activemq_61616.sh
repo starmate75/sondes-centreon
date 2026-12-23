@@ -7,7 +7,6 @@
 # Description : Détection de panne ActiveMQ sur le port 61616 (OpenWire) :
 #               JVM présente, port en écoute, et nombre de connexions établies
 #               dans une plage normale. Hors plage = alerte.
-# Date        : 2026-12-10
 # Version     : 1.2
 # Usage       : ./check_activemq_61616.sh [-W min:max] [-C min:max]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

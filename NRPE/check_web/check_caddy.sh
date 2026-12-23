@@ -6,7 +6,6 @@
 # Nom         : check_caddy.sh
 # Description : Supervise un serveur Caddy par son API d'administration :
 #               configuration chargée et serveurs d'origine en échec
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_caddy.sh <ip> [-p <n>] [-S] [-k] [-x <valeur>] [-n <n>]
 #               [-t <n>] [-h]

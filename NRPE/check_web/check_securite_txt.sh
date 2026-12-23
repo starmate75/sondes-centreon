@@ -6,7 +6,6 @@
 # Nom         : check_securite_txt.sh
 # Description : Contrôle le fichier security.txt d'un site (RFC 9116) :
 #               présence, contact et date d'expiration
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_securite_txt.sh <site> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-t <n>] [-h]

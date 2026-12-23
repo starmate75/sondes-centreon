@@ -6,7 +6,6 @@
 # Nom         : check_docker_processus.sh
 # Description : Surveille les processus des conteneurs Docker : zombies jamais
 #               ramassés et nombre de tâches proche de la limite du conteneur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_docker_processus.sh [-E <valeur>] [-w <n>] [-c <n>]
 #               [-p <n>] [-P <n>] [-t <n>] [-h]

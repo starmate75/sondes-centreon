@@ -7,7 +7,6 @@
 # Description : Lit les journaux publics de transparence des certificats et
 #               signale tout certificat récent émis pour un domaine par une
 #               autorité inattendue
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_certificats_emis.sh <domaine> [-u <valeur>]
 #               [-x <valeur>] [-a <valeur>] [-n <valeur>] [-j <n>] [-t <n>]

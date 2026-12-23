@@ -6,7 +6,6 @@
 # Nom         : check_zigbee2mqtt.sh
 # Description : Surveille Zigbee2MQTT par son courtier MQTT : passerelle,
 #               appareils perdus, signal, piles et appairage laissé ouvert
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_zigbee2mqtt.sh <ip> [-p <n>] [-b <valeur>] [-w <n>]
 #               [-c <n>] [-l <n>] [-P <n>] [-e <n>] [-E <valeur>] [-C <valeur>]

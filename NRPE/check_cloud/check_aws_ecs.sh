@@ -6,7 +6,6 @@
 # Nom         : check_aws_ecs.sh
 # Description : Surveille les services Amazon ECS et Fargate : tâches en
 #               marche, déploiements échoués ou bloqués
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_ecs.sh [-r <valeur>] [-P <valeur>] [-g <valeur>]
 #               [-b <n>] [-E <valeur>] [-t <n>] [-C <valeur>] [-h]

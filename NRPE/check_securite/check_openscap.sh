@@ -7,7 +7,6 @@
 # Description : Lit le dernier résultat d'un contrôle OpenSCAP (CIS, ANSSI,
 #               STIG, PCI-DSS) : note, règles graves non respectées et âge du
 #               contrôle
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_openscap.sh [-r <valeur>] [-w <n>] [-c <n>] [-g <n>]
 #               [-j <n>] [-E <valeur>] [-h]

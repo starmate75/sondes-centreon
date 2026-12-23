@@ -6,7 +6,6 @@
 # Nom         : check_beanstalkd.sh
 # Description : Supervise un serveur de files beanstalkd : tâches en attente,
 #               enterrées, et file sans exécuteur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_beanstalkd.sh <ip> [-p <n>] [-w <n>] [-c <n>] [-e <n>]
 #               [-x <valeur>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Surveille les abonnements Google Pub/Sub : âge du plus vieux
 #               message non traité, messages en attente et abonnements
 #               orphelins
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_gcp_pubsub.sh [-p <valeur>] [-x <valeur>] [-u <valeur>]
 #               [-w <n>] [-c <n>] [-n <n>] [-N <n>] [-E <valeur>] [-t <n>]

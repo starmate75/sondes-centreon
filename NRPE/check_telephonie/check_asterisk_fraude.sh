@@ -7,7 +7,6 @@
 # Description : Repère un piratage de ligne en cours sur un Asterisk : appels
 #               internationaux simultanés, destinations surtaxées et appels
 #               interminables
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_asterisk_fraude.sh [-i <valeur>] [-p <valeur>] [-w <n>]
 #               [-c <n>] [-s <valeur>] [-d <n>] [-E <valeur>] [-t <n>] [-h]

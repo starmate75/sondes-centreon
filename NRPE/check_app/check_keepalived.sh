@@ -7,7 +7,6 @@
 # Description : Surveille la haute disponibilité assurée par Keepalived : rôle
 #               VRRP tenu par le nœud, adresses virtuelles portées et bascules
 #               récentes. Équivalent NRPE d'une supervision VRRP en SNMP
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_keepalived.sh -m <role|adresses|bascules|service>
 #               [-r <role_attendu>] [-a <adresse>] [-H <heures>] [-w <warn>]

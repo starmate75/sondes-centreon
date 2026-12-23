@@ -9,7 +9,6 @@
 #               fichier HTTPS, mode, MX couverts, durée de cache) et
 #               enregistrements DANE/TLSA validés par DNSSEC et comparés au
 #               certificat réellement présenté par chaque MX en STARTTLS
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_mta_sts_dane.sh <domaine> [-m] [-D] [-a <jours>]
 #               [-t <timeout>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_stripe_paiements.sh
 # Description : Suit la part de paiements refusés sur Stripe, et l'absence
 #               anormale de paiements réussis
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_stripe_paiements.sh [-u <valeur>] [-x <valeur>]
 #               [-f <n>] [-w <n>] [-c <n>] [-m <n>] [-r <n>] [-C <valeur>]

@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Graylog : nœud, journal des messages en
 #               attente, entrées en panne, notifications système et messages
 #               refusés à l'indexation
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_graylog.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-f <n>] [-x <valeur>] [-b <valeur>] [-C <valeur>] [-t <n>]

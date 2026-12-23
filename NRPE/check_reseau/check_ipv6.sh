@@ -6,7 +6,6 @@
 # Nom         : check_ipv6.sh
 # Description : Contrôle la connexion IPv6 d'un serveur : adresse publique,
 #               route par défaut, annonces de routeur et connectivité réelle
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_ipv6.sh [-i <valeur>] [-d <valeur>] [-e <n>] [-T]
 #               [-t <n>] [-h]

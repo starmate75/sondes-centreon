@@ -7,7 +7,6 @@
 # Description : Mesure le remplissage des systèmes de fichiers à l'intérieur
 #               des invités, depuis l'hyperviseur, par l'agent invité QEMU :
 #               aucun agent de supervision ni accès réseau dans les machines
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_fs_invites.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <pct>] [-c <pct>] [-e <regex_montage>]

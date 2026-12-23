@@ -7,7 +7,6 @@
 # Description : Débusque les services et hôtes qui ne préviendront personne en
 #               cas de panne : notifications désactivées, aucun contact ni
 #               groupe de contacts, ou période de notification vide
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_centreon_services_muets.sh -m <services|hotes|notifications>
 #               [-E <regex_exclusion>] [-w <warn>] [-c <crit>] [-l <libelle>]

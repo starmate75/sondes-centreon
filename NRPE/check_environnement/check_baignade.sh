@@ -16,7 +16,6 @@
 #               moyenne), de la seconde = CRITICAL (mauvaise), interdiction
 #               = CRITICAL. Hors saison, la sonde rappelle le classement et le
 #               dernier prélèvement, toujours OK.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_baignade.sh -C <insee,insee…> [-a] [-t <timeout>]
 # =============================================================================

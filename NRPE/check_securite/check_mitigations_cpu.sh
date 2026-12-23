@@ -7,7 +7,6 @@
 # Description : Liste les failles matérielles du processeur (Spectre, MDS,
 #               Downfall, Inception…) contre lesquelles le noyau n'est pas
 #               protégé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_mitigations_cpu.sh [-E <valeur>] [-I] [-S] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

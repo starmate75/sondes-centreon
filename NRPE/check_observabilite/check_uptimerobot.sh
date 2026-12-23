@@ -6,7 +6,6 @@
 # Nom         : check_uptimerobot.sh
 # Description : Remonte l'état des sites surveillés de l'extérieur par
 #               UptimeRobot, et leur disponibilité sur trente jours
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_uptimerobot.sh [-u <valeur>] [-x <valeur>]
 #               [-n <valeur>] [-d <n>] [-P] [-C <valeur>] [-t <n>] [-h]

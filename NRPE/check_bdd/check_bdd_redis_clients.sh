@@ -8,7 +8,6 @@
 #                                           [-t <timeout>]
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # Métriques surveillées :
 #   connected_clients, blocked_clients, keyspace_hits, keyspace_misses, hit_ratio

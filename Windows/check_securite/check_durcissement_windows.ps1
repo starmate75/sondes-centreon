@@ -7,7 +7,6 @@
 # Description : Contrôle les réglages de sécurité essentiels d'un serveur
 #               Windows : SMBv1, TLS ancien, bureau à distance, LLMNR,
 #               signature SMB, protection de LSASS et UAC
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_durcissement_windows.ps1 [-Ignorer <liste>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

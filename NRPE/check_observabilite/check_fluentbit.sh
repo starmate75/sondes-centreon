@@ -6,7 +6,6 @@
 # Nom         : check_fluentbit.sh
 # Description : Supervise un agent Fluent Bit : enregistrements abandonnés,
 #               envois en échec et entrées suspendues par la limite de mémoire
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_fluentbit.sh <ip> [-p <n>] [-S] [-k] [-f <n>] [-w <n>]
 #               [-t <n>] [-h]

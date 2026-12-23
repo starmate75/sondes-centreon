@@ -6,7 +6,6 @@
 # Nom         : check_wazuh_agent.sh
 # Description : Vérifie que l'agent Wazuh d'une machine est réellement connecté
 #               à son serveur, et que ses modules tournent
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_wazuh_agent.sh [-R <valeur>] [-w <n>] [-c <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

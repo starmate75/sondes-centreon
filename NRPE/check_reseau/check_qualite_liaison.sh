@@ -7,7 +7,6 @@
 # Description : Mesure la qualité d'une liaison entre deux sites depuis l'hôte :
 #               latence, gigue, perte de paquets et note MOS estimée, indicateur
 #               déterminant pour la voix sur IP
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_qualite_liaison.sh -H <destination> [-m <mos|latence|gigue|perte>]
 #               [-n <nb_paquets>] [-i <intervalle>] [-s <taille>] [-I <interface>]

@@ -7,7 +7,6 @@
 # Description : Envoie un message par SMTP puis vérifie sa réception en IMAP, et
 #               mesure le temps de bout en bout. Répond à « le courrier passe-t-il
 #               vraiment ? », là où un contrôle de port ne dit rien de la chaîne
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_mail_bout_en_bout.sh -S <smtp> -I <imap> -f <expediteur>
 #               -d <destinataire> -u <utilisateur> -p <motdepasse>

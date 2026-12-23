@@ -6,7 +6,6 @@
 # Nom         : check_cluster_windows.ps1
 # Description : Contrôle un cluster de basculement Windows : nœuds, quorum et
 #               témoin, rôles arrêtés, réseaux et volumes partagés (CSV)
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_cluster_windows.ps1 [-Exclure <texte>] [-Warning <n>]
 #               [-Critical <n>]

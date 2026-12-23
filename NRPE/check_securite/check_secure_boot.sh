@@ -6,7 +6,6 @@
 # Nom         : check_secure_boot.sh
 # Description : Vérifie que le démarrage sécurisé UEFI est actif, que le noyau
 #               est verrouillé et qu'aucun module non signé n'est chargé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_secure_boot.sh [-M] [-V] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

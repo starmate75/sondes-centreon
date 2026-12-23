@@ -6,7 +6,6 @@
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.0
-# DATE        : 2026-05-18
 # =============================================================================
 # Format /proc/diskstats (champs utilisés) :
 #  col 1  : majeur   col 2  : mineur   col 3  : device

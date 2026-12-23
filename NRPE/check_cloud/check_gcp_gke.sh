@@ -6,7 +6,6 @@
 # Nom         : check_gcp_gke.sh
 # Description : Surveille les grappes Google Kubernetes Engine : état, groupes
 #               de nœuds et retard de version des nœuds
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_gcp_gke.sh [-p <valeur>] [-x <valeur>] [-u <valeur>]
 #               [-v <n>] [-E <valeur>] [-t <n>] [-C <valeur>] [-h]

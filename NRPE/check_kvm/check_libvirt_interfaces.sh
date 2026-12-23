@@ -7,7 +7,6 @@
 # Description : Contrôle les interfaces réseau virtuelles des domaines
 #               libvirt : interface tap disparue ou détachée de son pont,
 #               lien coupé, paquets perdus ou en erreur, débit
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_interfaces.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <pertes_min>] [-c <pertes_min>]

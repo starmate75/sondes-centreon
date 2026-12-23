@@ -6,7 +6,6 @@
 # Nom         : check_pushgateway.sh
 # Description : Repère dans une Pushgateway les traitements qui ne poussent
 #               plus leurs métriques et les envois rejetés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_pushgateway.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-c <n>] [-i <valeur>] [-x <valeur>] [-t <n>] [-h]

@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_sendgrid.sh
 # Description : Récupère et surveille une métrique des statistiques SendGrid
-# Date        : 2026-12-23
 # Version     : 2.0
 # Usage       : ./check_sendgrid.sh <metrique> [seuil_warning] [seuil_critical]
 #               Exemple Centreon : $USER1$/check_sendgrid.sh $ARG1$ $ARG2$ $ARG3$

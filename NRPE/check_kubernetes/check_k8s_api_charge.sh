@@ -7,7 +7,6 @@
 # Description : Mesure la charge du serveur d'API Kubernetes : requêtes
 #               refusées par la régulation, erreurs internes et files d'attente
 #               saturées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_api_charge.sh [-k <valeur>] [-K <valeur>] [-f <n>]
 #               [-w <n>] [-c <n>] [-e <n>] [-x <n>] [-t <n>] [-h]

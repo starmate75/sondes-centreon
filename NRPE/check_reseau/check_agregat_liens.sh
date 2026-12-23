@@ -6,7 +6,6 @@
 # Nom         : check_agregat_liens.sh
 # Description : Surveille les agrégats de cartes réseau (bonding, LACP) : carte
 #               perdue, négociation LACP partielle et débits différents
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_agregat_liens.sh [-i <valeur>] [-n <n>] [-b <n>]
 #               [-f <n>] [-h]

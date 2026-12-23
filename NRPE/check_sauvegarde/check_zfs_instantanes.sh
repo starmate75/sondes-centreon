@@ -7,7 +7,6 @@
 # Description : Vérifie que chaque volume ZFS a un instantané récent (sanoid,
 #               zfs-auto-snapshot, TrueNAS…) et que les anciens sont bien
 #               effacés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_zfs_instantanes.sh [-d <valeur>] [-w <n>] [-c <n>]
 #               [-n <n>] [-r <n>] [-m <valeur>] [-E <valeur>] [-t <n>] [-h]

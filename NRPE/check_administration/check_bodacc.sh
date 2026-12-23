@@ -7,7 +7,6 @@
 # Description : Signale une procédure collective, une radiation ou une cession
 #               publiée au BODACC pour une entreprise suivie (client,
 #               fournisseur)
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_bodacc.sh <siren> [-u <valeur>] [-x <valeur>] [-j <n>]
 #               [-m] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Contrôle les bases d'un serveur Exchange : base démontée, copie
 #               de groupe de disponibilité (DAG) en échec ou en retard, et
 #               sauvegarde trop ancienne
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_exchange_bases.ps1 [-Warning <n>] [-Critical <n>]
 #               [-Copie <n>] [-Rejeu <n>] [-SansSauvegarde]

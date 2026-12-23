@@ -6,7 +6,6 @@
 # Nom         : check_cloud_init.sh
 # Description : Vérifie que cloud-init a terminé la préparation d'une machine
 #               virtuelle sans erreur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_cloud_init.sh [-a <n>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

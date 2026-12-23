@@ -6,7 +6,6 @@
 # Nom         : check_kafka_schema_registry.sh
 # Description : Supervise un registre de schémas Kafka (Confluent Schema
 #               Registry, Karapace) : lecture des sujets, mode et sujets exigés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kafka_schema_registry.sh <ip> [-p <n>] [-S] [-k]
 #               [-e <valeur>] [-w <n>] [-c <n>] [-C <valeur>] [-t <n>] [-h]

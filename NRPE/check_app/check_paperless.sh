@@ -19,7 +19,6 @@
 #               cette sonde, il reste invisible (vécu en octobre 2026 : 15
 #               documents restés des semaines dans le dossier scratch).
 #               Acquitter un échec dans l'interface (Tâches) éteint l'alerte.
-# Date        : 2026-12-23
 # Version     : 1.4
 # Usage       : ./check_paperless.sh [-f <fichier_conf>] [-s <minutes>] [-t <timeout>]
 # =============================================================================

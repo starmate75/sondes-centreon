@@ -6,7 +6,6 @@
 # Nom         : check_tailscale.sh
 # Description : Surveille les machines d'un réseau Tailscale : absentes, clé
 #               bientôt expirée, en attente d'approbation
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_tailscale.sh [-u <valeur>] [-x <valeur>] [-r <valeur>]
 #               [-n <valeur>] [-m <n>] [-w <n>] [-c <n>] [-C <valeur>] [-t <n>]

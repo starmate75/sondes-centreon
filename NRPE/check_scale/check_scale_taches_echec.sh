@@ -11,7 +11,6 @@
 #               une tâche en échec suivie d'une tâche réussie y est invisible.
 #               Date retenue pour la période : la plus récente de completed,
 #               modified et created.
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_scale_taches_echec.sh -H <ip_cluster> [-p <heures>] [-w <nb>] [-c <nb>] [-t <timeout>]
 # =============================================================================

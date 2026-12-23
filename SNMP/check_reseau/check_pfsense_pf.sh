@@ -6,7 +6,6 @@
 # Nom         : check_pfsense_pf.sh
 # Description : Surveille le filtre de paquets d'un pare-feu pfSense ou
 #               OPNsense en SNMP : activité, table d'états et paquets jetés
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_pfsense_pf.sh <ip> [-p <n>] [-C <valeur>] [-v <valeur>]
 #               [-F <valeur>] [-w <n>] [-c <n>] [-m <n>] [-j <n>] [-J <n>]

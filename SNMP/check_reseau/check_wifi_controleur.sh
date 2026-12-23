@@ -7,7 +7,6 @@
 # Description : Surveille un contrôleur Wi-Fi via les OID du constructeur :
 #               bornes déclarées et joignables, clients associés. Sans
 #               équivalent NRPE : contrôleur propriétaire sans agent
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_wifi_controleur.sh -H <hote> -m <bornes|clients>
 #               -o <oid> [-C <communaute>] [-v <version>] [-e <etats_ok>]

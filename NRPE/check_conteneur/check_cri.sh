@@ -7,7 +7,6 @@
 # Description : Interroge le moteur de conteneurs d'un nœud Kubernetes par
 #               l'interface CRI (containerd ou CRI-O), sans passer par l'API du
 #               cluster : moteur prêt, réseau prêt, conteneurs qui plantent
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_cri.sh [-a <valeur>] [-r <n>] [-E <valeur>] [-s <n>]
 #               [-t <n>] [-h]

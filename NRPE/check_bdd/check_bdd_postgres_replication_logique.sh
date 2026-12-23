@@ -8,7 +8,6 @@
 #               abonné PostgreSQL : abonnement désactivé, worker d'application
 #               arrêté, silence du publicateur, erreurs d'application et
 #               tables bloquées en synchronisation initiale
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_postgres_replication_logique.sh <hote> [-p <port>]
 #               [-d <base>] [-C <credentials>] [-s <abonnement>] [-w <s>]

@@ -6,7 +6,6 @@
 # Nom         : check_services_redemarrages.sh
 # Description : Repère les services que systemd relance sans cesse après un
 #               plantage, alors qu'ils paraissent actifs à chaque contrôle
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_services_redemarrages.sh [-w <n>] [-c <n>] [-f <n>]
 #               [-E <valeur>] [-t <n>] [-h]

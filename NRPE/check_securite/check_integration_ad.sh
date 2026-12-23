@@ -9,7 +9,6 @@
 #               d'approbation du compte machine (adcli testjoin ou kinit sur
 #               le keytab), et optionnellement la résolution d'un compte du
 #               domaine
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_integration_ad.sh [-d <domaine>] [-k <keytab>]
 #               [-u <compte_test>] [-l <libelle>] [-t <timeout>] [-h]

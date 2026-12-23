@@ -7,7 +7,6 @@
 # Description : Supervise un serveur d'applications uWSGI par son port de
 #               statistiques : exécuteurs occupés, file d'attente et requêtes
 #               tuées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_uwsgi.sh <ip> [-p <n>] [-w <n>] [-c <n>] [-q <n>]
 #               [-f <n>] [-t <n>] [-h]

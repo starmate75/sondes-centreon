@@ -6,7 +6,6 @@
 # Nom         : check_pcie.sh
 # Description : Repère les cartes PCI Express qui ne tournent pas à leur
 #               vitesse, et les erreurs de liaison remontées par le noyau
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_pcie.sh [-E <valeur>] [-f <n>] [-w <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

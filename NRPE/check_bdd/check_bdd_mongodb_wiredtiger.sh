@@ -8,7 +8,6 @@
 #               du cache et part de pages modifiées par rapport aux seuils
 #               d'éviction, évictions faites par les threads applicatifs, et
 #               files d'attente d'exécution (tickets de lecture et d'écriture)
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_bdd_mongodb_wiredtiger.sh <hote> [-p <port>]
 #               [-C <credentials>] [-w <%>] [-c <%>] [-W <%>] [-X <%>]

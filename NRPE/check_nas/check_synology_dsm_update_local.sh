@@ -7,7 +7,6 @@
 # Description : Vérifie les mises à jour DSM depuis le NAS lui-même, sans SNMP :
 #               version installée, disponibilité d'une mise à jour et paquets
 #               à mettre à jour. Équivalent NRPE de check_synology_dsm_update
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_synology_dsm_update_local.sh -m <version|maj|paquets>
 #               [-V <version_attendue>] [-w <warn>] [-c <crit>] [-l <libelle>]

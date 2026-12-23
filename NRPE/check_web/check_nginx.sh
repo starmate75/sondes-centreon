@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_nginx.sh
 # Description : Vérifie l'état du service nginx via systemd
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_nginx.sh
 # =============================================================================

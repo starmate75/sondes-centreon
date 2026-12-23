@@ -7,7 +7,6 @@
 # Description : Supervise un collecteur OpenTelemetry par ses métriques
 #               internes : envois en échec par exporteur, files d'attente et
 #               données refusées à l'entrée
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_otel_collector.sh <ip> [-p <n>] [-S] [-k] [-f <n>]
 #               [-w <n>] [-c <n>] [-t <n>] [-h]

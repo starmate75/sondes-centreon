@@ -10,7 +10,6 @@
 #               listées dans VMS_EXCLUES. Remonte CRITICAL si une VM source
 #               n'a aucune réplication configurée (VirDomainReplication) ou
 #               si toutes ses réplications sont désactivées (enable = false).
-# Date        : 2026-12-23
 # Version     : 2.4
 # Usage       : ./check_scale_replication_vms.sh -H <ip_cluster> [-t <timeout>]
 # =============================================================================

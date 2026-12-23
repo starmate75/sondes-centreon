@@ -12,7 +12,6 @@
 #               check_sewan_trunk.sh le voit vert. Contrôle aussi le bail
 #               d'enregistrement, dont l'expiration sans renouvellement
 #               précède la coupure.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_sewan_trunk_enregistrement.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-e <sec>] [-t <sec>]
 # =============================================================================

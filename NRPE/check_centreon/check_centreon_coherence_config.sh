@@ -7,7 +7,6 @@
 # Description : Compare la configuration Centreon au temps réel : services
 #               configurés jamais vérifiés, objets présents en base temps réel
 #               mais disparus de la configuration, et configuration non déployée
-# Date        : 2026-10-21
 # Version     : 1.2
 # Usage       : ./check_centreon_coherence_config.sh -m <jamais_verifies|orphelins|non_deploye>
 #               [-H <heures>] [-w <warn>] [-c <crit>] [-l <libelle>]

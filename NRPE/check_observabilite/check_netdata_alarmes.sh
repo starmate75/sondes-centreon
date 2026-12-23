@@ -7,7 +7,6 @@
 # Description : Remonte dans Centreon les alarmes levées par un agent Netdata,
 #               et vérifie que les machines qui lui sont rattachées envoient
 #               encore leurs données
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_netdata_alarmes.sh <ip> [-p <n>] [-S] [-k]
 #               [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

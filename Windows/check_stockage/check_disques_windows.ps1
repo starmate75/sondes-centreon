@@ -6,7 +6,6 @@
 # Nom         : check_disques_windows.ps1
 # Description : Mesure l'espace libre de tous les volumes d'un serveur Windows,
 #               volumes montés dans un dossier compris, et leur état NTFS
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_disques_windows.ps1 [-Warning <n>] [-Critical <n>]
 #               [-LibreWarning <n>] [-LibreCritical <n>] [-Exclure <texte>]

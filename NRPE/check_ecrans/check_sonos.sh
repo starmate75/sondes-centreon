@@ -6,7 +6,6 @@
 # Nom         : check_sonos.sh
 # Description : Surveille une installation Sonos depuis une seule enceinte :
 #               enceintes disparues, versions divergentes et batteries
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_sonos.sh <ip> [-p <n>] [-S] [-k] [-n <n>] [-b <n>]
 #               [-E <valeur>] [-t <n>] [-h]

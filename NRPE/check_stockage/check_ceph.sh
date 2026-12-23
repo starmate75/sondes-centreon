@@ -6,7 +6,6 @@
 # Nom         : check_ceph.sh
 # Description : Supervise un cluster Ceph : santé globale, OSD hors service,
 #               groupes de placement dégradés et occupation des pools
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_ceph.sh -m <sante|osd|pg|occupation> [-C <conf>] [-k <cle>]
 #               [-i <identifiant>] [-w <warn>] [-c <crit>] [-l <libelle>]

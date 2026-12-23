@@ -7,7 +7,6 @@
 # Description : Surveille CrowdSec : moteur joignable, journaux réellement
 #               compris, filtre qui applique les bannissements et décisions en
 #               cours
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_crowdsec.sh [-B] [-a <n>] [-w <n>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

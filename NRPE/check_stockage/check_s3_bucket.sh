@@ -7,7 +7,6 @@
 # Description : Surveille un bucket S3 ou MinIO : volume stocké, nombre d'objets
 #               et fraîcheur du dernier dépôt, pour détecter une sauvegarde
 #               distante qui a cessé d'alimenter le bucket
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_s3_bucket.sh -b <bucket> -m <taille|objets|fraicheur>
 #               [-p <prefixe>] [-E <endpoint>] [-P <profil>] [-r <region>]

@@ -8,7 +8,6 @@
 #               des domaines actifs face aux processeurs et à la RAM de
 #               l'hôte, état après un redémarrage (domaines en autostart),
 #               domaine plus large que l'hôte, processus QEMU en swap
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_kvm_surallocation.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <ratio_vcpu>] [-c <ratio_vcpu>]

@@ -7,7 +7,6 @@
 # Description : Repère les objets Kubernetes bloqués en cours de suppression :
 #               espaces de noms, pods, volumes et demandes de volume retenus
 #               par un finaliseur ou un nœud perdu
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_suppressions.sh [-k <valeur>] [-K <valeur>]
 #               [-E <valeur>] [-w <n>] [-c <n>] [-t <n>] [-h]

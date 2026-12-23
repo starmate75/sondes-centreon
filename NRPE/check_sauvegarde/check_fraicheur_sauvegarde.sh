@@ -8,7 +8,6 @@
 # AUTEUR      : Romain Joire
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.2
-# DATE        : 2026-07-27
 # =============================================================================
 # POURQUOI CETTE SONDE :
 #

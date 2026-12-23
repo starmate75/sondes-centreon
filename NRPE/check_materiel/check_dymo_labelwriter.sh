@@ -8,7 +8,6 @@
 #               en réseau (protocole DYMO, TCP 9100), sans SNMP : étiquettes
 #               restantes, état du rouleau (absent, vide, bourrage, capot
 #               ouvert, non DYMO), surchauffe de la tête, tension
-# Date        : 2026-10-28
 # Version     : 1.0
 # Usage       : ./check_dymo_labelwriter.sh -H <etiqueteuse> [-p <port>]
 #               [-w <restantes>] [-c <restantes>] [-l <libelle>] [-t <timeout>] [-h]

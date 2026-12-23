@@ -6,7 +6,6 @@
 # Nom         : check_solr.sh
 # Description : Supervise un serveur Apache Solr : cœurs en échec, répliques
 #               SolrCloud hors service, mémoire Java et fraîcheur de l'index
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_solr.sh <ip> [-p <n>] [-S] [-k] [-e <valeur>] [-m <n>]
 #               [-a <n>] [-C <valeur>] [-t <n>] [-h]

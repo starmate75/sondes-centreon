@@ -7,7 +7,6 @@
 # Description : Recherche les traces d'instabilité du noyau : panic, oops, call
 #               trace et arrêts brutaux, dans le journal courant comme dans les
 #               démarrages précédents
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_kernel_panic.sh [-m <courant|precedents|vidages>]
 #               [-n <nb_demarrages>] [-d <repertoire_vidages>] [-w <warn>]

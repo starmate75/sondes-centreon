@@ -6,7 +6,6 @@
 # Nom         : check_docker_journaux.sh
 # Description : Cherche les messages d'erreur dans les journaux récents des
 #               conteneurs Docker en marche, sans agent de collecte
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_docker_journaux.sh [-N <valeur>] [-E <valeur>]
 #               [-r <valeur>] [-i <valeur>] [-f <n>] [-w <n>] [-c <n>] [-t <n>]

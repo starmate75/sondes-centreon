@@ -6,7 +6,6 @@
 # Nom         : check_glusterfs.sh
 # Description : Supervise une grappe GlusterFS : serveurs déconnectés, briques
 #               arrêtées, fichiers à réparer et divergences (split-brain)
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_glusterfs.sh [-v <valeur>] [-w <n>] [-c <n>] [-t <n>]
 #               [-h]

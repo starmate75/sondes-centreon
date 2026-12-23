@@ -6,7 +6,6 @@
 # Nom         : check_relais_ouvert.sh
 # Description : Vérifie qu'un serveur de courrier refuse de relayer les
 #               messages d'inconnus (relais ouvert), sans rien envoyer
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_relais_ouvert.sh <ip> [-p <n>] [-d <valeur>]
 #               [-D <valeur>] [-t <n>] [-h]

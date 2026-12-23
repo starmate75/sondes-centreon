@@ -6,7 +6,6 @@
 # Nom         : check_rabbitmq_liens.sh
 # Description : Contrôle les liens entre serveurs RabbitMQ : transferts
 #               (shovel) et fédérations interrompus, avec l'erreur rapportée
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rabbitmq_liens.sh <ip> [-p <n>] [-S] [-k] [-n <n>]
 #               [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

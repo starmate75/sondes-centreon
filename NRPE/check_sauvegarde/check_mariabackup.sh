@@ -7,7 +7,6 @@
 # Description : Vérifie une sauvegarde physique MariaDB ou MySQL (mariabackup,
 #               XtraBackup) : achevée, récente, et chaîne incrémentale sans
 #               rupture
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_mariabackup.sh [-d <valeur>] [-w <n>] [-c <n>] [-F <n>]
 #               [-v] [-h]

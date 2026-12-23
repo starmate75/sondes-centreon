@@ -7,7 +7,6 @@
 # Description : Mesure l'écart entre une source et sa copie miroir avec un rsync
 #               à blanc : fichiers à transférer, fichiers à supprimer et volume
 #               concerné. Ne modifie jamais la destination
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_rsync_miroir.sh -s <source> -d <destination>
 #               [-w <warn>] [-c <crit>] [-e <exclusion>] [-D] [-o <options>]

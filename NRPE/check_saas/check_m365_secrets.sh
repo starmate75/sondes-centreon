@@ -6,7 +6,6 @@
 # Nom         : check_m365_secrets.sh
 # Description : Prévient avant l'expiration des secrets et certificats des
 #               applications inscrites dans Entra ID, certificats SAML compris
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_m365_secrets.sh <annuaire> [-u <valeur>] [-x <valeur>]
 #               [-l <valeur>] [-w <n>] [-c <n>] [-E <valeur>] [-S] [-p <n>]

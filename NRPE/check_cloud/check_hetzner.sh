@@ -6,7 +6,6 @@
 # Nom         : check_hetzner.sh
 # Description : Surveille les serveurs d'un projet Hetzner Cloud : arrêtés,
 #               trafic inclus bientôt dépassé, sans sauvegarde
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_hetzner.sh [-u <valeur>] [-x <valeur>] [-s <valeur>]
 #               [-E <valeur>] [-w <n>] [-c <n>] [-B] [-C <valeur>] [-t <n>]

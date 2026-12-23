@@ -7,7 +7,6 @@
 # Description : Relève les tâches en échec d'un Proxmox Backup Server
 #               (sauvegarde, synchronisation, vérification, élagage) et les
 #               travaux planifiés qui ne passent plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_pbs_taches.sh <ip> [-p <n>] [-H] [-k] [-f <n>] [-w <n>]
 #               [-c <n>] [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

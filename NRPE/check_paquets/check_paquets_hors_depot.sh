@@ -6,7 +6,6 @@
 # Nom         : check_paquets_hors_depot.sh
 # Description : Recense les paquets installés qu'aucun dépôt ne fournit plus,
 #               et qui ne recevront donc aucune correction de sécurité
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_paquets_hors_depot.sh [-w <n>] [-c <n>] [-E <valeur>]
 #               [-t <n>] [-h]

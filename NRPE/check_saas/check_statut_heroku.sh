@@ -6,7 +6,6 @@
 # Nom         : check_statut_heroku.sh
 # Description : Surveille l'état public de Heroku : applications, données et
 #               outils de déploiement
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statut_heroku.sh [-u <valeur>] [-x <valeur>]
 #               [-s <valeur>] [-t <n>] [-h]

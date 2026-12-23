@@ -12,7 +12,6 @@
 #                 - ailleurs, affinité souple                     → WARNING
 #                 - ailleurs, affinité stricte (strictAffinity)   → CRITICAL
 #               Les VMs sans nœud préféré ne sont pas évaluées.
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_scale_affinite.sh -H <ip_cluster> [-x <vm1,vm2>] [-t <timeout>]
 # =============================================================================

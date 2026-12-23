@@ -7,7 +7,6 @@
 # Description : Ouvre le dernier export de base (mysqldump, pg_dump, mongodump,
 #               SQLite) et vérifie qu'il est entier, au lieu de regarder
 #               seulement sa date
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_dump_sql.sh [-d <valeur>] [-w <n>] [-c <n>] [-m <n>]
 #               [-g <n>] [-t <n>] [-h]

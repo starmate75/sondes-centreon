@@ -11,7 +11,6 @@
 #               pids.current : toutes les tâches du cgroup, pas seulement la
 #               JVM). Le plus chargé des deux fixe l'état. Au plafond, le
 #               broker échoue en « unable to create new native thread ».
-# Date        : 2026-12-10
 # Version     : 1.3
 # Usage       : ./check_activemq_threads.sh [-m motif] [-w %] [-c %] [-W min:max] [-C min:max]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

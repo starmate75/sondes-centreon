@@ -7,7 +7,6 @@
 # Description : Surveille le transport d'un serveur Exchange : files de
 #               messages en attente, destinations en échec, contre-pression et
 #               services arrêtés
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_exchange_files.ps1 [-Warning <n>] [-Critical <n>]
 #               [-Poison <n>]

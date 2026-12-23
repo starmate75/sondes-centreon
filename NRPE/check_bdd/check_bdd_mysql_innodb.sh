@@ -8,7 +8,6 @@
 #               liste d'historique (purge en retard), taux de succès du
 #               buffer pool, interblocages, attentes de verrous de ligne et
 #               attentes de pages libres, mesurés entre deux contrôles
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_mysql_innodb.sh <hote> [-p <port>] [-C <credentials>]
 #               [-w <longueur>] [-c <longueur>] [-b <%>] [-B <%>]

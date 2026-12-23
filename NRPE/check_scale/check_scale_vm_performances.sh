@@ -15,7 +15,6 @@
 #               côté Centreon. Les disques sous -i IOPS sont ignorés : sur
 #               quelques opérations, une latence n'a pas de sens.
 #               Perfdata de cluster : latence max, IOPS et débits cumulés.
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_scale_vm_performances.sh -H <ip_cluster> [-w <ms>] [-c <ms>] [-i <iops>] [-x <vm1,vm2>] [-t <timeout>]
 # =============================================================================

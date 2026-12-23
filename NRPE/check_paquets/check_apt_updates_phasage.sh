@@ -6,7 +6,6 @@
 # Nom         : check_apt_updates_phasage.sh
 # Description : Vérifie les mises à jour APT en écartant celles que le phasage
 #               Ubuntu diffère, et signale celles qu'apt upgrade retient
-# Date        : 2026-12-06
 # Version     : 1.1
 # Usage       : ./check_apt_updates_phasage.sh [-w <warning>] [-c <critical>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

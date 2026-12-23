@@ -12,7 +12,6 @@
 #               [-Warning <n>] [-Critical <n>] [-Niveaux <liste>]
 # AUTEUR      : Développé avec amour par Romain Joire
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # Comportement par défaut, calibré sur un serveur sain : un événement de
 # niveau Critique (1) dans le journal Système suffit au CRITICAL (arrêt

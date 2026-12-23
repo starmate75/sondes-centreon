@@ -7,7 +7,6 @@
 # Description : Surveille les sessions BGP d'un routeur Linux sous FRR ou Quagga
 #               depuis la machine elle-même : voisins non établis, préfixes reçus
 #               et stabilité des sessions. Équivalent NRPE de check_bgp.sh
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_bgp_frr.sh [-m <voisins|prefixes|stabilite>] [-p <pair>]
 #               [-n <nb_attendu>] [-V <vrf>] [-w <warn>] [-c <crit>]

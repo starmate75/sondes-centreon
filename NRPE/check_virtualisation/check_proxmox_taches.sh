@@ -6,7 +6,6 @@
 # Nom         : check_proxmox_taches.sh
 # Description : Relève les tâches Proxmox VE en échec ou interminables :
 #               sauvegardes, migrations, démarrages, élagage
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_taches.sh <ip> [-p <n>] [-H] [-k] [-f <n>]
 #               [-w <n>] [-c <n>] [-d <n>] [-E <valeur>] [-C <valeur>] [-t <n>]

@@ -7,7 +7,6 @@
 # Description : Vérifie les volumes chiffrés LUKS : ouverts comme prévu, format
 #               et dérivation de clé à jour, clés de secours et sauvegarde de
 #               l'en-tête
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_luks.sh [-x <valeur>] [-m <n>] [-B <valeur>] [-j <n>]
 #               [-t <n>] [-h]

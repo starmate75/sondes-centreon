@@ -26,7 +26,6 @@
 #               Les appels dnf partagent un budget de 45 s (le moteur tue la
 #               sonde à 60 s) : au-delà, le dernier résultat est conservé et
 #               signalé comme tel.
-# Date        : 2026-12-22
 # Version     : 2.6
 # Usage       : ./check_dnf_updates.sh
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

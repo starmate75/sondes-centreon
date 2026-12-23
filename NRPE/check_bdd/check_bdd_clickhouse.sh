@@ -9,7 +9,6 @@
 #               « Too many parts »), tables répliquées en lecture seule ou en
 #               retard, mutations bloquées et file d'envoi des tables
 #               Distributed
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_clickhouse.sh <ip> [-p <port>] [-S] [-k]
 #               [-C <credentials>] [-w <parts>] [-c <parts>] [-r <s>] [-R <s>]

@@ -6,7 +6,6 @@
 # Nom         : check_syncthing.sh
 # Description : Supervise un nœud Syncthing : dossiers arrêtés ou en erreur,
 #               fichiers à synchroniser et appareils disparus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_syncthing.sh <ip> [-p <n>] [-S] [-k] [-j <n>] [-J <n>]
 #               [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

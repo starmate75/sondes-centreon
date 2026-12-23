@@ -7,7 +7,6 @@
 # Description : Surveille les baux d'élection d'un cluster Kubernetes :
 #               contrôleur ou opérateur dont le meneur ne renouvelle plus son
 #               bail, et changements de meneur répétés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_baux.sh [-k <valeur>] [-K <valeur>] [-E <valeur>]
 #               [-e <valeur>] [-f <n>] [-w <n>] [-g <n>] [-t <n>] [-h]

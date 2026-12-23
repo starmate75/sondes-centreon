@@ -13,7 +13,6 @@
 #               où la mise à jour a été reportée (batterie faible) d'un passage
 #               complet. Juste après un démarrage, le minuteur peut attendre
 #               jusqu'à une heure : pas d'alerte de retard pendant -g minutes.
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_maj_auto.sh [-u <unité>] [-f <témoin>] [-w <jours>] [-c <jours>] [-g <minutes>]
 # =============================================================================

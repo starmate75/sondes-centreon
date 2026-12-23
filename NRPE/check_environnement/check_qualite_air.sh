@@ -13,7 +13,6 @@
 #               60-80 mauvais, 80-100 très mauvais, au-delà extrêmement
 #               mauvais. L'état porte sur le pire indice entre maintenant
 #               et l'horizon ; le polluant qui fixe l'indice est nommé.
-# Date        : 2026-10-09
 # Version     : 1.1
 # Usage       : ./check_qualite_air.sh -l <lat,lon> [-H <heures>] [-w <indice>] [-c <indice>] [-t <timeout>]
 # =============================================================================

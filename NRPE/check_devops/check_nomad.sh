@@ -6,7 +6,6 @@
 # Nom         : check_nomad.sh
 # Description : Supervise une grappe HashiCorp Nomad : meneur, santé des
 #               serveurs, tolérance de panne et nœuds clients perdus ou retirés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nomad.sh <ip> [-p <n>] [-S] [-k] [-n <n>] [-C <valeur>]
 #               [-t <n>] [-h]

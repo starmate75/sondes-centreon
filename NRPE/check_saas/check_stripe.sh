@@ -6,7 +6,6 @@
 # Nom         : check_stripe.sh
 # Description : Surveille un compte Stripe : webhooks désactivés ou en échec,
 #               virements refusés, litiges à traiter, encaissement suspendu
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_stripe.sh [-u <valeur>] [-x <valeur>] [-f <n>] [-j <n>]
 #               [-w <n>] [-C <valeur>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_jenkins.sh
 # Description : Supervise un serveur Jenkins : disponibilité, mode maintenance,
 #               exécuteurs disponibles et temps de réponse
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_jenkins.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-b <valeur>] [-C <valeur>] [-t <n>] [-h]

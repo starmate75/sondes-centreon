@@ -7,7 +7,6 @@
 # Description : Détecte les conteneurs Kubernetes bridés par leur limite de CPU
 #               : l'application ralentit alors que le nœud a du processeur
 #               libre
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_bridage_cpu.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-f <n>] [-w <n>] [-c <n>] [-m <n>]

@@ -16,7 +16,6 @@
 #               check_sewan_mobile lisent sans toucher à l'API.
 #               Les domaines restent interrogés par requêtes séparées : un champ racine
 #               non nullable en erreur annulerait toute la réponse d'une requête mixte.
-# Date        : 2026-09-12
 # Version     : 1.1
 # Usage       : ./collecte_sewan_organisation.sh [-o <organizationId>] [-C <conf>] [-d <rep>] [-P <n>] [-t <sec>] [-v]
 # =============================================================================

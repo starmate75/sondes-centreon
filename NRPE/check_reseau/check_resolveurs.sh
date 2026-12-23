@@ -6,7 +6,6 @@
 # Nom         : check_resolveurs.sh
 # Description : Interroge un par un tous les résolveurs DNS configurés sur un
 #               serveur et compare leurs réponses
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_resolveurs.sh [-n <valeur>] [-r <valeur>] [-w <n>]
 #               [-m <n>] [-D] [-h]

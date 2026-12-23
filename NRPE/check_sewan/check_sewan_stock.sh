@@ -10,7 +10,6 @@
 #               graphes de parc. Avec -k, elle alerte sur les statuts jugés
 #               anormaux (bloqué, en quarantaine, en erreur) dont les libellés
 #               varient selon les produits souscrits.
-# Date        : 2026-12-22
 # Version     : 1.4
 # Usage       : ./check_sewan_stock.sh [-o <organizationId>] [-C <conf>] [-r <type>] [-k <motif>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

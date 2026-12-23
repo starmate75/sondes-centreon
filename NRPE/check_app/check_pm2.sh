@@ -6,7 +6,6 @@
 # Nom         : check_pm2.sh
 # Description : Supervise les applications Node.js gérées par PM2 : processus
 #               arrêtés ou en erreur, redémarrages en boucle et mémoire
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_pm2.sh [-u <valeur>] [-f <n>] [-w <n>] [-c <n>]
 #               [-m <n>] [-e <valeur>] [-x <valeur>] [-t <n>] [-h]

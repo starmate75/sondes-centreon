@@ -6,7 +6,6 @@
 # Nom         : check_docker_volumes.sh
 # Description : Mesure la taille des volumes Docker un par un, pour repérer
 #               celui qui grossit avant qu'il ne remplisse le disque de l'hôte
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_docker_volumes.sh [-w <n>] [-c <n>] [-E <valeur>]
 #               [-s <valeur>] [-t <n>] [-h]

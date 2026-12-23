@@ -6,7 +6,6 @@
 # Nom         : check_docker_ports.sh
 # Description : Contrôle les ports que les conteneurs Docker ouvrent sur toutes
 #               les interfaces de l'hôte, en passant devant le pare-feu
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_docker_ports.sh [-a <valeur>] [-s <valeur>]
 #               [-E <valeur>] [-t <n>] [-h]

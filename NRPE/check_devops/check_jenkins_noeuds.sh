@@ -6,7 +6,6 @@
 # Nom         : check_jenkins_noeuds.sh
 # Description : Contrôle les nœuds d'exécution (agents) d'un serveur Jenkins :
 #               hors ligne, et espace disque de leur répertoire de travail
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_jenkins_noeuds.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-c <n>] [-x <valeur>] [-b <valeur>] [-C <valeur>] [-t <n>]

@@ -7,7 +7,6 @@
 #                                           [-t <timeout>]
 # SIGNATURE   : Développé avec amour par Romain Joire / https://www.linkedin.com/in/romain-joire/
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # Si maxmemory = 0 (illimité) : surveille used_memory en MB absolu
 # Si maxmemory > 0            : surveille le ratio used_memory/maxmemory en %

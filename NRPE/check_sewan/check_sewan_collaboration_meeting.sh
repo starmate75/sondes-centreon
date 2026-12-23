@@ -10,7 +10,6 @@
 #               résiliation disparaîtra à date. Un bot en attente, lui, ne rejoint
 #               aucune réunion — et cela ne se voit qu'au moment où le compte rendu
 #               manque.
-# Date        : 2026-12-22
 # Version     : 1.4
 # Usage       : ./check_sewan_collaboration_meeting.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

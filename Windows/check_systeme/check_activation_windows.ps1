@@ -6,7 +6,6 @@
 # Nom         : check_activation_windows.ps1
 # Description : Vérifie l'activation de Windows et l'échéance d'une licence
 #               temporaire, d'évaluation ou obtenue d'un serveur KMS
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_activation_windows.ps1 [-Warning <n>] [-Critical <n>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

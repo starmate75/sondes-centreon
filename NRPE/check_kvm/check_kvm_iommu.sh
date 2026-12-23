@@ -8,7 +8,6 @@
 #               (passthrough VFIO) peuvent l'être : IOMMU actif, module
 #               vfio-pci, périphérique présent, pilote attendu et groupe
 #               IOMMU entièrement libéré
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_kvm_iommu.sh [-U <uri>] [-d <regex>] [-x <regex>]
 #               [-t <délai>] [-h]

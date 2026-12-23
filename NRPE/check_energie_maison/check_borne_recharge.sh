@@ -7,7 +7,6 @@
 # Description : Surveille une borne de recharge pilotée par evcc : service
 #               démarré, voiture branchée qui ne charge pas, puissance du
 #               raccordement
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_borne_recharge.sh <ip> [-p <n>] [-S] [-k] [-m <n>]
 #               [-w <n>] [-c <n>] [-b <n>] [-t <n>] [-h]

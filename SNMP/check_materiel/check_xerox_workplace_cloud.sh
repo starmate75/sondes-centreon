@@ -29,7 +29,6 @@
 #               rétablissement à 19h).
 #               OID présent sur AltaLink (C8135, firmware 122.009) ; absent
 #               sur VersaLink (C7130) → UNKNOWN.
-# Date        : 2026-11-30
 # Version     : 1.6
 # Usage       : ./check_xerox_workplace_cloud.sh <ip> [-C <communauté>] [-w <heures>] [-c <heures>] [-s <serveur>] [-o <HH-HH>] [-j <J-J>] [-t <timeout>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

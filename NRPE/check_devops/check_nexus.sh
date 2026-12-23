@@ -6,7 +6,6 @@
 # Nom         : check_nexus.sh
 # Description : Supervise un gestionnaire de dépôts Sonatype Nexus 3 : passage
 #               en lecture seule et contrôles internes en échec
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nexus.sh <ip> [-p <n>] [-S] [-k] [-x <valeur>]
 #               [-b <valeur>] [-C <valeur>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Compare la mémoire et le nombre de tâches de chaque service
 #               systemd à ses propres limites (MemoryMax, TasksMax), et signale
 #               ceux que le noyau a dû tuer
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_services_limites.sh [-w <n>] [-c <n>] [-E <valeur>]
 #               [-f <n>] [-h]

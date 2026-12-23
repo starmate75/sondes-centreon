@@ -9,7 +9,6 @@
 #               enregistrées dans msdb, remplissage du journal et ce qui
 #               empêche sa réutilisation, et vérification des pages
 #               (PAGE_VERIFY)
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_bdd_mssql_bases.sh <hote> [-p <port>] [-C <credentials>]
 #               [-w <%>] [-c <%>] [-V] [-t <timeout>] [-h]

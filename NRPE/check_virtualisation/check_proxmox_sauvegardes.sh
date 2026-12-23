@@ -7,7 +7,6 @@
 # Description : Repère les machines Proxmox VE sans sauvegarde : oubliées de
 #               tous les travaux vzdump, ou dont la dernière copie est trop
 #               vieille
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_sauvegardes.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-E <valeur>] [-P] [-C <valeur>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_nfs_serveur.sh
 # Description : Supervise un serveur NFS côté serveur : exports réellement
 #               publiés, fils d'exécution saturés, erreurs et clients connectés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nfs_serveur.sh [-x <valeur>] [-f <n>] [-w <n>] [-R]
 #               [-t <n>] [-h]

@@ -15,7 +15,6 @@
 #               les désigner avec -k ne produirait qu'un CRITICAL permanent. Le
 #               matériel téléphonique relève de check_sewan_stock.sh, qui lit
 #               l'autre domaine de l'API (stockResource).
-# Date        : 2026-12-22
 # Version     : 1.10
 # Usage       : ./check_sewan_mobile_carte_sim.sh [-o <organizationId>] [-C <conf>] [-k <categorie>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

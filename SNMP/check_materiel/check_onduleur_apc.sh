@@ -6,7 +6,6 @@
 # Nom         : check_onduleur_apc.sh
 # Description : Surveille un onduleur APC par sa carte réseau en SNMP :
 #               alimentation, batterie, autonomie, charge et température
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_onduleur_apc.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-a <n>] [-A <n>] [-l <n>] [-L <n>]

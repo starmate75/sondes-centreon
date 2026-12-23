@@ -11,7 +11,6 @@
 #               de suspension ou de suppression (client hold, server hold,
 #               redemption period, pending delete) est CRITICAL quelle que
 #               soit la date : le domaine ne résout plus, ou va disparaître.
-# Date        : 2026-10-09
 # Version     : 1.1
 # Usage       : ./check_domaine_expiration.sh -d <domaine> [-w <jours>] [-c <jours>] [-t <timeout>]
 # =============================================================================

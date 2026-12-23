@@ -6,7 +6,6 @@
 # Nom         : check_reolink_nvr.sh
 # Description : Surveille un enregistreur Reolink (NVR, Home Hub) : canaux
 #               déconnectés, enregistrement coupé, disques et piles
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_reolink_nvr.sh <ip> [-p <n>] [-H] [-k] [-n <n>]
 #               [-b <n>] [-E <valeur>] [-m] [-C <valeur>] [-t <n>] [-h]

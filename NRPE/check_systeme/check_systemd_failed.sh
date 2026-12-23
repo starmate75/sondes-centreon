@@ -7,7 +7,6 @@
 # Description : Recense toutes les unités systemd en échec en un seul contrôle,
 #               plutôt que de surveiller chaque service séparément, et signale
 #               l'état de démarrage global du système
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_systemd_failed.sh [-m <unites|demarrage|degraded>]
 #               [-T <type>] [-E <regex_exclusion>] [-w <warn>] [-c <crit>]

@@ -6,7 +6,6 @@
 # Nom         : check_k8s_politiques_reseau.sh
 # Description : Recense les espaces de noms Kubernetes où des pods tournent
 #               sans aucune politique réseau : tout le cluster peut leur parler
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_politiques_reseau.sh [-k <valeur>] [-K <valeur>]
 #               [-E <valeur>] [-w <n>] [-c <n>] [-i] [-t <n>] [-h]

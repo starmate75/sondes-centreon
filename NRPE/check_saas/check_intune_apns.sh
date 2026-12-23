@@ -6,7 +6,6 @@
 # Nom         : check_intune_apns.sh
 # Description : Prévient avant l'expiration du certificat Apple d'Intune (MDM
 #               Push), et des jetons Apple d'enrôlement et d'achat en volume
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_intune_apns.sh <annuaire> [-u <valeur>] [-x <valeur>]
 #               [-l <valeur>] [-w <n>] [-c <n>] [-V] [-C <valeur>] [-t <n>]

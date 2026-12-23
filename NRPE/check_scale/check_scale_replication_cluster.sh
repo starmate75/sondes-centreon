@@ -10,7 +10,6 @@
 #               état inconnu, WARNING si elle est en transition, si le cluster
 #               distant n'accepte plus de réplication supplémentaire
 #               (replicationOK = false) ou si aucune connexion n'est configurée.
-# Date        : 2026-12-23
 # Version     : 2.4
 # Usage       : ./check_scale_replication_cluster.sh -H <ip_cluster> [-t <timeout>]
 # =============================================================================

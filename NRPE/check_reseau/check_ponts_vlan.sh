@@ -7,7 +7,6 @@
 # Description : Contrôle les ponts et VLAN d'un serveur Linux : interface
 #               attendue absente, port bloqué, support coupé et boucle signalée
 #               par STP
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_ponts_vlan.sh [-i <valeur>] [-E <valeur>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

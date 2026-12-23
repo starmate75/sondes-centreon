@@ -7,7 +7,6 @@
 # Description : Contrôle les réglages réellement appliqués par le serveur SSH
 #               (sshd -T) : connexion de root, mot de passe, algorithmes
 #               périmés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_sshd_config.sh [-M] [-R] [-a <valeur>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

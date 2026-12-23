@@ -7,7 +7,6 @@
 # Description : Supervise un jeu de réplicas MongoDB : présence d'un primaire,
 #               membres injoignables, retard de réplication des secondaires et
 #               fenêtre de l'oplog
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_mongodb_replicaset.sh -m <primaire|membres|retard|oplog>
 #               [-H <uri>] [-u <utilisateur>] [-p <motdepasse>] [-n <nb_membres>]

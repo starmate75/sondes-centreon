@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_synology_dsm_update.sh
 # Description : Vérifie via SNMP si une mise à jour DSM est disponible sur un NAS Synology
-# Date        : 2026-12-22
 # Version     : 2.1
 # Usage       : ./check_synology_dsm_update.sh <ip_nas> [communauté_snmp]
 # Codes retour: 0=OK 2=CRITICAL (MAJ disponible) 3=UNKNOWN (SNMP injoignable)

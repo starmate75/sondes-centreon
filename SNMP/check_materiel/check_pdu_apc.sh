@@ -7,7 +7,6 @@
 # Description : Surveille un bandeau de prises APC (PDU) en SNMP : courant par
 #               phase et par groupe de prises, surcharge et alimentation
 #               interne
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_pdu_apc.sh <ip> [-p <n>] [-C <valeur>] [-v <valeur>]
 #               [-F <valeur>] [-w <n>] [-c <n>] [-t <n>] [-h]

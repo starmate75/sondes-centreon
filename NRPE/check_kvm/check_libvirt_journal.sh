@@ -7,7 +7,6 @@
 # Description : Relève les erreurs apparues depuis le contrôle précédent dans
 #               le journal des démons libvirt et dans le journal QEMU de
 #               chaque domaine (/var/log/libvirt/qemu/<domaine>.log)
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_journal.sh [-U <uri>] [-w <nb>] [-c <nb>] [-x <regex>]
 #               [-X <regex>] [-m <minutes>] [-h]

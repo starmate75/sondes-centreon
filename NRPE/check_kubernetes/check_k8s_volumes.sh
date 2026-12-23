@@ -7,7 +7,6 @@
 # Description : Surveille le stockage persistant Kubernetes : demandes de volume
 #               non satisfaites, volumes en échec et volumes libérés qui
 #               immobilisent de la capacité
-# Date        : 2026-08-06
 # Version     : 1.1
 # Usage       : ./check_k8s_volumes.sh -m <demandes|volumes|orphelins>
 #               [-n <namespace>] [-A] [-k <kubeconfig>] [-C <contexte>]

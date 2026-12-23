@@ -6,7 +6,6 @@
 # Nom         : check_statut_google.sh
 # Description : Surveille les incidents publics de Google Cloud ou de Google
 #               Workspace, filtrés sur les produits et les régions utilisés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statut_google.sh [-x <valeur>] [-P <valeur>]
 #               [-s <valeur>] [-r <valeur>] [-t <n>] [-h]

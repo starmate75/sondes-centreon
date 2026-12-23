@@ -7,7 +7,6 @@
 # Description : Prévient avant l'expiration des services d'un compte OVHcloud :
 #               domaines, hébergements, serveurs, messageries, renouvellement
 #               automatique compris
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_ovh_services.sh [-u <valeur>] [-x <valeur>] [-w <n>]
 #               [-c <n>] [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

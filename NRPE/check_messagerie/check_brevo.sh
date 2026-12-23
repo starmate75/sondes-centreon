@@ -7,7 +7,6 @@
 # Description : Suit un compte Brevo (ex Sendinblue) : crédits d'envoi
 #               restants, rebonds, blocages et plaintes sur les courriels
 #               transactionnels
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_brevo.sh [-u <valeur>] [-x <valeur>] [-w <n>] [-c <n>]
 #               [-r <n>] [-R <n>] [-j <n>] [-m <n>] [-C <valeur>] [-t <n>] [-h]

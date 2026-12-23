@@ -6,7 +6,6 @@
 # Nom         : check_lvm_instantanes.sh
 # Description : Surveille les instantanés LVM classiques, qui deviennent
 #               inutilisables dès qu'ils sont pleins, et ceux qu'on a oubliés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_lvm_instantanes.sh [-w <n>] [-c <n>] [-H <n>] [-t <n>]
 #               [-h]

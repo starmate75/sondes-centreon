@@ -6,7 +6,6 @@
 # Nom         : check_rabbitmq_quorum.sh
 # Description : Contrôle les répliques des files quorum et des flux RabbitMQ :
 #               réplique absente, majorité menacée ou perdue
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_rabbitmq_quorum.sh <ip> [-p <n>] [-S] [-k] [-n <n>]
 #               [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

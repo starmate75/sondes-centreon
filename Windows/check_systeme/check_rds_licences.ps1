@@ -7,7 +7,6 @@
 # Description : Contrôle les licences d'un serveur de bureau à distance (RDS) :
 #               période de grâce qui se termine, serveur de licences
 #               injoignable et licences épuisées
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_rds_licences.ps1 [-Warning <n>] [-Critical <n>]
 #               [-Part <n>]

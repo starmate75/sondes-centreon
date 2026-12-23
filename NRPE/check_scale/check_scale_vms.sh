@@ -16,7 +16,6 @@
 #               Contrôles optionnels sur les VMs en marche : agent invité
 #               indisponible (-g : snapshots non cohérents, IP non remontée)
 #               et carte réseau déconnectée (-n).
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_scale_vms.sh -H <ip_cluster> [-x <vm1,vm2>] [-g] [-n] [-t <timeout>]
 # =============================================================================

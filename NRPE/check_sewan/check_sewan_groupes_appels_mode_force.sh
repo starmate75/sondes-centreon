@@ -13,7 +13,6 @@
 #               lundi matin, que la supervision classique trouve parfaitement sain.
 #               L'API rend state=DISABLED quand AUCUN mode forcé n'est posé — le groupe
 #               suit son calendrier — et non quand le groupe est fermé.
-# Date        : 2026-12-22
 # Version     : 1.5
 # Usage       : ./check_sewan_groupes_appels_mode_force.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

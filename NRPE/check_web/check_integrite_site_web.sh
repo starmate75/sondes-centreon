@@ -7,7 +7,6 @@
 # Description : Détecte un défacement : compare l'empreinte SHA-256 d'une page
 #               web et de toutes les ressources du même site qu'elle référence
 #               (CSS, JS, images, PDF...) à une référence approuvée.
-# Date        : 2026-12-22
 # Version     : 1.4
 # MODIF 1.2   : approbation et vérification en parallèle (-p, 4 par défaut) :
 #               un site entier (450 pages) passait de 140 s à moins du délai

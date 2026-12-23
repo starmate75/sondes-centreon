@@ -7,7 +7,6 @@
 # Description : Surveille les machines virtuelles d'un hôte Hyper-V : arrêtées
 #               à tort, en pause, sans battement de cœur, et mémoire dynamique
 #               à bout
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_hyperv_machines.ps1 [-Attendues <liste>]
 #               [-Exclure <texte>] [-Pression <n>]

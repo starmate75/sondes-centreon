@@ -8,7 +8,6 @@
 #               d'administration : état des serveurs MySQL de chaque groupe
 #               d'hôtes (ONLINE, SHUNNED, OFFLINE), groupe sans serveur
 #               disponible, erreurs de connexion vers les serveurs et latence
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_proxysql.sh <hote> [-p <port>] [-C <credentials>]
 #               [-g <groupes>] [-l <ms>] [-L <ms>] [-t <timeout>] [-h]

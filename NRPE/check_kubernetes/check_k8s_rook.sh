@@ -7,7 +7,6 @@
 # Description : Surveille un stockage Ceph piloté par Rook dans Kubernetes :
 #               santé de la grappe, occupation, état des réserves et opérateur
 #               qui ne la contrôle plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_rook.sh [-k <valeur>] [-K <valeur>] [-n <valeur>]
 #               [-E <valeur>] [-w <n>] [-c <n>] [-a <n>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Surveille un empilement de commutateurs et ses organes vitaux
 #               par l'ENTITY-MIB : membres présents, alimentations et
 #               ventilateurs déclarés. Sans équivalent NRPE : matériel fermé
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_stack_switch.sh -H <hote> -m <membres|alimentations|ventilateurs>
 #               [-C <communaute>] [-v <version>] [-n <nb_attendu>]

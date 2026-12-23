@@ -7,7 +7,6 @@
 # Description : Surveille les quotas disque des utilisateurs ou des groupes :
 #               dépassements de la limite souple, atteinte de la limite dure et
 #               période de grâce expirée
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_quota_utilisateur.sh -f <point_montage> [-m <utilisateur|groupe>]
 #               [-u <utilisateur>] [-w <warn_%>] [-c <crit_%>] [-E <regex_exclusion>]

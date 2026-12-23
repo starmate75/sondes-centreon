@@ -10,7 +10,6 @@
 #               plus fort séisme dans le rayon et la fenêtre de temps. Les
 #               secousses de magnitude ~2 relevées en journée en Bretagne
 #               sont pour la plupart des tirs de carrière : défaut à 3 et 4.
-# Date        : 2026-10-09
 # Version     : 1.2
 # Usage       : ./check_seismes.sh -l <lat,lon> [-R <km>] [-H <heures>] [-w <mag>] [-c <mag>] [-t <timeout>]
 # =============================================================================

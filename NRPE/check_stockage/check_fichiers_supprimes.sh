@@ -6,7 +6,6 @@
 # Nom         : check_fichiers_supprimes.sh
 # Description : Mesure l'espace disque retenu par des fichiers supprimés mais
 #               encore ouverts, invisible pour du et bien compté par df
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_fichiers_supprimes.sh [-w <n>] [-c <n>] [-E <valeur>]
 #               [-h]

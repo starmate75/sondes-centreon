@@ -7,7 +7,6 @@
 # Description : Surveille les certificats d'AWS Certificate Manager :
 #               expiration, renouvellement automatique bloqué et validation en
 #               attente
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_certificats.sh [-r <valeur>] [-P <valeur>] [-w <n>]
 #               [-c <n>] [-a] [-E <valeur>] [-t <n>] [-C <valeur>] [-h]

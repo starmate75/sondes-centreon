@@ -6,7 +6,6 @@
 # Nom         : check_batterie.sh
 # Description : Surveille les batteries d'un portable ou d'un terminal Linux :
 #               usure, charge restante, passage sur batterie
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_batterie.sh [-w <n>] [-c <n>] [-n <n>] [-S] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

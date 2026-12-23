@@ -28,9 +28,8 @@
 #               11,5 % (taxe forfaitaire sur les métaux précieux, 11 % +
 #               0,5 % de CRDS) ; 0 pour un crypto-actif. Hors marge du
 #               négociant, qui rachète en général sous le cours spot.
-# Date        : 2026-10-09
 # Version     : 1.7
-# MODIF       : 2026-12-19 - 1.7 : argent métal (-a argent), recherche d'un identifiant CoinGecko (-l)
+# MODIF       : 1.7 : argent métal (-a argent), recherche d'un identifiant CoinGecko (-l)
 # Usage       : ./check_cours.sh -a <id_coingecko|or|argent> -q <quantité> [-T <%>] [-w <%>] [-c <%>] [-t <timeout>]
 #               ./check_cours.sh -l <nom ou symbole>
 # =============================================================================

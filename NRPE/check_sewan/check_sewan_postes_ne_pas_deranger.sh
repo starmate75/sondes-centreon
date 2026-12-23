@@ -11,7 +11,6 @@
 #               jour même. Sonde de veille, à seuil volontairement large — le
 #               DND est une fonction normale, c'est son accumulation qui
 #               signale un oubli.
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_sewan_postes_ne_pas_deranger.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-P] [-F <min>]
 # =============================================================================

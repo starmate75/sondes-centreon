@@ -6,7 +6,6 @@
 # Nom         : check_plex.sh
 # Description : Surveille un serveur Plex : disponibilité, bibliothèques plus
 #               analysées, transcodages et mise à jour en attente
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_plex.sh <ip> [-p <n>] [-S] [-k] [-j <n>] [-T <n>] [-m]
 #               [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

@@ -11,7 +11,6 @@
 #               clusters ; perfdata PAR cluster en option (-p, à réserver à un
 #               sous-ensemble via -T). Préoccupation « planification capacité »,
 #               distincte de la disponibilité et des conditions/alertes.
-# Date        : 2026-12-23
 # Version     : 1.5
 # Usage       : ./check_scale_fleet_capacite.sh [-U <url>] [-w <pct>] [-c <pct>] [-T <tag>] [-p] [-t <timeout>]
 # =============================================================================

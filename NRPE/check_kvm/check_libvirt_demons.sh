@@ -9,7 +9,6 @@
 #               virtnetworkd…) : démons et sockets actifs, temps de réponse,
 #               file d'attente des workers, clients connectés, démon resté
 #               sur un binaire remplacé par une mise à jour
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_demons.sh [-U <uri>] [-w <ms>] [-c <ms>]
 #               [-W <clients_pct>] [-C <clients_pct>] [-t <délai>] [-h]

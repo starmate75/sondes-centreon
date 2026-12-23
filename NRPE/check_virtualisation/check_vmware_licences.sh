@@ -6,7 +6,6 @@
 # Nom         : check_vmware_licences.sh
 # Description : Surveille les licences d'un vCenter ou d'un ESXi : expiration,
 #               période d'évaluation et dépassement
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_vmware_licences.sh <ip> [-p <n>] [-k] [-w <n>] [-c <n>]
 #               [-E <valeur>] [-C <valeur>] [-h]

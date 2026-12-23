@@ -7,7 +7,6 @@
 # Description : Vérifie que les machines libvirt sont protégées par un filtre
 #               réseau contre l'usurpation d'adresse, et que ces filtres
 #               existent
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_libvirt_filtres.sh [-u <valeur>] [-f <valeur>] [-w <n>]
 #               [-E <valeur>] [-t <n>] [-h]

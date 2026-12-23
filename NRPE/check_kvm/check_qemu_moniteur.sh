@@ -8,7 +8,6 @@
 #               libvirt, par un appel qui le traverse (statistiques de bloc
 #               et du ballon) : moniteur lent, figé, ou verrou de changement
 #               d'état tenu par un travail bloqué
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_qemu_moniteur.sh [-U <uri>] [-d <regex>] [-x <regex>]
 #               [-w <ms>] [-c <ms>] [-t <délai>] [-h]

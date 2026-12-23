@@ -6,7 +6,6 @@
 # Nom         : check_datadog.sh
 # Description : Remonte dans Centreon l'état des moniteurs Datadog, filtrés par
 #               étiquette ou par nom
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_datadog.sh [-u <valeur>] [-x <valeur>] [-g <valeur>]
 #               [-n <valeur>] [-N] [-C <valeur>] [-t <n>] [-h]

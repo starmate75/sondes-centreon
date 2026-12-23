@@ -7,7 +7,6 @@
 # Description : Lit la page d'état publique d'un fournisseur hébergée par
 #               Better Stack (Better Uptime) : ressources en panne et
 #               disponibilité affichée
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statut_betterstack.sh <page> [-x <valeur>]
 #               [-c <valeur>] [-d <n>] [-t <n>] [-h]

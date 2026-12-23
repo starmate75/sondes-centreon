@@ -17,7 +17,6 @@
 #               passage), puis restent en cache.
 #               Cache : /var/tmp/centreon_climat_<station>_* (normales
 #               permanentes, mesures récentes 6 h).
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_climat_normales.sh [-s <station>] [-w <%>] [-c <%>] [-t <timeout>]
 # =============================================================================

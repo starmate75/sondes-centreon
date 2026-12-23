@@ -7,7 +7,6 @@
 # Description : Surveille un serveur Nagios Core ou Naemon par son fichier
 #               d'état : moteur figé, latence, contrôles en retard et réglages
 #               coupés
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_nagios_core.sh [-f <valeur>] [-a <n>] [-A <n>] [-w <n>]
 #               [-c <n>] [-r <n>] [-R <n>] [-m <n>] [-h]

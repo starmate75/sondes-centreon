@@ -6,7 +6,6 @@
 # Nom         : check_cles_gpg.sh
 # Description : Surveille l'expiration des clés GPG d'un trousseau : signature
 #               de paquets, chiffrement de sauvegardes, déploiement
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_cles_gpg.sh [-G <valeur>] [-k <valeur>] [-w <n>]
 #               [-c <n>] [-S] [-t <n>] [-h]

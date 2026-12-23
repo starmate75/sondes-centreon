@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Kibana par /api/status : état global,
 #               liaison avec Elasticsearch, greffons dégradés et occupation de
 #               la mémoire Node.js
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kibana.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-C <valeur>] [-t <n>] [-h]

@@ -9,7 +9,6 @@
 #               réponse réellement autoritaire (pas de délégation boiteuse),
 #               et concordance entre les NS délégués par la zone parente et
 #               les NS déclarés dans la zone
-# Date        : 2026-12-21
 # Version     : 1.0
 # Usage       : ./check_dns_soa.sh <zone> [-n <serveurs>] [-s <resolveur>]
 #               [-t <timeout>] [-C] [-h]

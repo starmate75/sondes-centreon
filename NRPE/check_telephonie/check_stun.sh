@@ -6,7 +6,6 @@
 # Nom         : check_stun.sh
 # Description : Vérifie un serveur STUN ou TURN (coturn, Jitsi, visioconférence
 #               WebRTC) par une vraie demande d'adresse en UDP
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_stun.sh <ip> [-p <n>] [-a <valeur>] [-w <n>] [-c <n>]
 #               [-t <n>] [-h]

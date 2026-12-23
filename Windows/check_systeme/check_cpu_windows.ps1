@@ -7,7 +7,6 @@
 # Description : Mesure l'occupation du processeur d'un serveur Windows sur
 #               plusieurs secondes, sa file d'attente, et nomme les processus
 #               responsables
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_cpu_windows.ps1 [-Warning <n>] [-Critical <n>]
 #               [-File <n>] [-Secondes <n>]

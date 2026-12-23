@@ -7,7 +7,6 @@
 # Description : Vérifie les sessions iSCSI de l'initiateur : sessions actives
 #               par rapport aux cibles déclarées, et erreurs de connexion
 #               relevées dans le journal du noyau
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_iscsi.sh [-m <sessions|erreurs>] [-n <nb_attendu>]
 #               [-f <regex_cible>] [-w <warn>] [-c <crit>] [-l <libelle>]

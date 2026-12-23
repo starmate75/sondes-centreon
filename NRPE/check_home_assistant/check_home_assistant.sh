@@ -6,7 +6,6 @@
 # Nom         : check_home_assistant.sh
 # Description : Surveille un serveur Home Assistant : démarrage complet,
 #               intégrations en erreur, mises à jour en attente
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_home_assistant.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

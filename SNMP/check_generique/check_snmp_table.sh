@@ -7,7 +7,6 @@
 # Description : Parcourt une table SNMP, filtre ses lignes par expression
 #               régulière sur un OID de libellés, puis agrège les valeurs ou
 #               applique les seuils ligne par ligne
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_snmp_table.sh -H <hote> -o <oid_valeurs> [-L <oid_libelles>]
 #               [-C <communaute>] [-v <version>] [-f <regex>] [-E <regex_exclusion>]

@@ -6,7 +6,6 @@
 # Nom         : check_cups.sh
 # Description : Contrôle un serveur d'impression CUPS : imprimantes désactivées
 #               ou qui refusent les travaux, et travaux bloqués en file
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_cups.sh [-s <valeur>] [-i <valeur>] [-w <n>] [-c <n>]
 #               [-a <n>] [-t <n>] [-h]

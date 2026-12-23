@@ -7,7 +7,6 @@
 # Description : Contrôle la durée de vie restante d'un jeton HashiCorp Vault
 #               utilisé par une application, et signale celui qui ne sera plus
 #               renouvelable
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_vault_jeton.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-C <valeur>] [-t <n>] [-h]

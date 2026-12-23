@@ -7,7 +7,6 @@
 # Description : Recense les conteneurs Docker sans limite de mémoire ou sans
 #               redémarrage automatique, et compare la mémoire promise à celle
 #               de l'hôte
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_docker_limites.sh [-E <valeur>] [-w <n>] [-c <n>] [-R]
 #               [-s <n>] [-t <n>] [-h]

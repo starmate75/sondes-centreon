@@ -9,7 +9,6 @@
 #               planifiées, cluster, VPN, échecs de connexion, serveur PXE.
 #               Appelé par une clé SSH verrouillée : seuls les mots-clés listés
 #               ici sont exécutables, toute autre commande est refusée
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ssh <nas> <vpn|cluster|pare-feu|crons|conteneurs|
 #                          echecs-connexion|pxe-images|pxe-sante|

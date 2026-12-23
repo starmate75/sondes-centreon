@@ -8,7 +8,6 @@
 #               mot de passe, comptes anonymes, root ou SUPER joignables de
 #               n'importe quelle adresse, mots de passe expirés, et base de
 #               test laissée par l'installation
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_mysql_comptes.sh <hote> [-p <port>] [-C <credentials>]
 #               [-x <compte@hote,...>] [-t <timeout>] [-h]

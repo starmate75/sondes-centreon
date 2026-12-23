@@ -6,7 +6,6 @@
 # Nom         : check_kong.sh
 # Description : Supervise une passerelle d'API Kong : base joignable,
 #               configuration reçue et serveurs d'origine sains
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_kong.sh <ip> [-p <n>] [-S] [-k] [-x <valeur>] [-s]
 #               [-C <valeur>] [-t <n>] [-h]

@@ -8,7 +8,6 @@
 #               et commandes immobilisées dans un état de transit au-delà d'un âge
 #               donné. Une commande de postes bloquée en validation ne se voit nulle
 #               part avant que l'arrivant ne se retrouve sans téléphone.
-# Date        : 2026-12-22
 # Version     : 1.5
 # Usage       : ./check_sewan_stock_commandes.sh [-o <organizationId>] [-C <conf>] [-j <jours>] [-p <pages>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

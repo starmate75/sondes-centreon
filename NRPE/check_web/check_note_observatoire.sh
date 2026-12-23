@@ -6,7 +6,6 @@
 # Nom         : check_note_observatoire.sh
 # Description : Suit la note de sécurité d'un site web selon l'Observatoire
 #               HTTP de Mozilla (CSP, cookies, HSTS, intégrité des scripts…)
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_note_observatoire.sh <site> [-u <valeur>] [-x <valeur>]
 #               [-w <n>] [-c <n>] [-t <n>] [-h]

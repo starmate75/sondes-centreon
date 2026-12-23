@@ -7,7 +7,6 @@
 # Description : Compare la mémoire utilisée par chaque conteneur Kubernetes à
 #               sa limite, pour prévenir avant que le noyau ne le tue
 #               (OOMKilled)
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_memoire_conteneurs.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-w <n>] [-c <n>] [-t <n>] [-h]

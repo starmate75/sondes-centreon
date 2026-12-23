@@ -7,7 +7,6 @@
 # Description : Surveille les grappes PostgreSQL de l'opérateur CloudNativePG :
 #               instances manquantes, bascule en cours, archivage des journaux
 #               arrêté et sauvegarde trop ancienne
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_cloudnativepg.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-a <n>] [-w <n>] [-t <n>] [-h]

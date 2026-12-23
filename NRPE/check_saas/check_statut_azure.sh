@@ -6,7 +6,6 @@
 # Nom         : check_statut_azure.sh
 # Description : Surveille les incidents publics de Microsoft Azure, filtrés sur
 #               les régions et les services utilisés, sans compte Azure
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statut_azure.sh [-u <valeur>] [-x <valeur>]
 #               [-f <valeur>] [-t <n>] [-h]

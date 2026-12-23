@@ -13,7 +13,6 @@
 #               exister, alors que c'est l'organisation que toutes les sondes
 #               interrogent. Sert de sonde chapeau : si elle tombe, toutes les
 #               autres sondes check_sewan_* remontent UNKNOWN pour la même cause.
-# Date        : 2026-08-31
 # Version     : 1.2
 # Usage       : ./check_sewan_api.sh [-o <organizationId>] [-C <conf>] [-w <sec>] [-c <sec>] [-t <sec>]
 # =============================================================================

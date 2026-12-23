@@ -7,7 +7,6 @@
 # Description : Surveille la santé d'un pare-feu Stormshield (SNS) en SNMP :
 #               matériel, charge, certificats, passerelles, mises à jour et
 #               licences
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_stormshield_sante.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-j <n>] [-J <n>] [-E <valeur>]

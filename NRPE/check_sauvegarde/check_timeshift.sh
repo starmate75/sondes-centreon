@@ -6,7 +6,6 @@
 # Nom         : check_timeshift.sh
 # Description : Vérifie les instantanés Timeshift d'un poste : programmation
 #               active, dernier instantané et disque de destination
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_timeshift.sh [-w <n>] [-c <n>] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

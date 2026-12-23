@@ -6,7 +6,6 @@
 # Nom         : check_duplicati.sh
 # Description : Lit la base de Duplicati pour connaître, tâche par tâche, la
 #               dernière sauvegarde réussie et la dernière erreur
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_duplicati.sh [-b <valeur>] [-w <n>] [-c <n>]
 #               [-E <valeur>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Surveille les demandes de certificat d'un cluster Kubernetes
 #               (CSR) : demandes en attente d'approbation, refusées ou
 #               approuvées sans certificat délivré
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_demandes_certificats.sh [-k <valeur>] [-K <valeur>]
 #               [-E <valeur>] [-w <n>] [-c <n>] [-t <n>] [-h]

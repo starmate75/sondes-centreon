@@ -6,7 +6,6 @@
 # Nom         : check_durcissement_services.sh
 # Description : Donne l'exposition des services systemd selon systemd-analyze
 #               security, et signale ceux qui dépassent une note
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_durcissement_services.sh [-u <valeur>] [-w <n>]
 #               [-c <n>] [-E <valeur>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Vérifie la politique cryptographique d'un système RHEL, Alma,
 #               Rocky ou Fedora : niveau attendu, réellement appliqué, et mode
 #               FIPS
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_politique_crypto.sh [-p <valeur>] [-F] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

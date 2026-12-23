@@ -7,7 +7,6 @@
 # Description : Interroge un OID SNMP scalaire et lui applique des seuils.
 #               Gère les jauges, les chaînes attendues et les compteurs, dont la
 #               variation par seconde est calculée entre deux passages
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_snmp_oid.sh -H <hote> -o <oid> [-C <communaute>] [-v <version>]
 #               [-w <warn>] [-c <crit>] [-e <valeur_attendue>] [-D] [-x <diviseur>]

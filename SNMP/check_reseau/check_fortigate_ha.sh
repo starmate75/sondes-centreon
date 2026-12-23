@@ -6,7 +6,6 @@
 # Nom         : check_fortigate_ha.sh
 # Description : Surveille un cluster FortiGate en SNMP : membres présents,
 #               synchronisation de la configuration et bascules
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_fortigate_ha.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-n <n>] [-f <n>] [-t <n>] [-h]

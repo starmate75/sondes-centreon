@@ -6,7 +6,6 @@
 # Nom         : check_grpc.sh
 # Description : Vérifie un service gRPC par le protocole de santé standard
 #               (grpc.health.v1) : service en marche et temps de réponse
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_grpc.sh <ip> [-p <n>] [-S] [-k] [-s <valeur>] [-w <n>]
 #               [-c <n>] [-C <valeur>] [-t <n>] [-h]

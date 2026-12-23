@@ -7,7 +7,6 @@
 # Description : Contrôle les magasins d'un Proxmox Backup Server : espace, date
 #               estimée de saturation, ramasse-miettes, vérification et groupes
 #               sans sauvegarde récente
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_pbs.sh <ip> [-p <n>] [-H] [-k] [-s <valeur>] [-w <n>]
 #               [-c <n>] [-a <n>] [-j <n>] [-v <n>] [-C <valeur>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Parcourt des répertoires et contrôle tous les certificats qui
 #               s'y trouvent : expiration, clé privée correspondante et trop
 #               lisible
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_certificats_fichiers.sh [-d <valeur>] [-w <n>] [-c <n>]
 #               [-E <valeur>] [-t <n>] [-h]

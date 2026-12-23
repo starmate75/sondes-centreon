@@ -22,7 +22,6 @@
 #               /Condition renvoie tout le cluster : si -H est l'IP LAN ou
 #               backplane d'un nœud, seules ses conditions et celles de
 #               portée cluster (sans nœud) sont évaluées.
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_scale_conditions.sh -H <ip_noeud> [-e <regex>] [-v] [-t <timeout>]
 # =============================================================================

@@ -6,7 +6,6 @@
 # Nom         : check_spanning_tree.sh
 # Description : Surveille le spanning-tree d'un commutateur en SNMP : pont
 #               racine, changements de topologie et ports en erreur
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_spanning_tree.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-r <valeur>] [-w <n>] [-c <n>]

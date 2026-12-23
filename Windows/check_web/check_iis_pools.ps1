@@ -11,7 +11,6 @@
 # USAGE       : check_iis_pools.ps1 [-Exclure <regex>] [-Minutes <n>]
 # AUTEUR      : Développé avec amour par Romain Joire
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # Un pool d'applications IIS dont le processus w3wp plante cinq fois en cinq
 # minutes est arrêté par la protection Rapid-Fail : le site répond alors

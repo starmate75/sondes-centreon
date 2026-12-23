@@ -7,7 +7,6 @@
 # Description : Vérifie le renouvellement automatique des certificats Let's
 #               Encrypt : minuterie, dernier passage et certificats que certbot
 #               ne renouvelle plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_certbot.sh [-R <valeur>] [-w <n>] [-c <n>] [-H <n>]
 #               [-h]

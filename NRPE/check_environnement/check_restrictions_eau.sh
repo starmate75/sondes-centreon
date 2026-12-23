@@ -14,7 +14,6 @@
 #               les usages réglementés pour le profil choisi. Un arrêté
 #               dont la date de fin est passée est ignoré, VigiEau le
 #               servant encore après son échéance.
-# Date        : 2026-11-16
 # Version     : 1.2
 # Usage       : ./check_restrictions_eau.sh -i <code_insee> [-P <profil>] [-w <niveau>] [-c <niveau>] [-t <timeout>]
 # =============================================================================

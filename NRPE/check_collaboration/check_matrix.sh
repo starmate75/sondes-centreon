@@ -7,7 +7,6 @@
 # Description : Supervise un serveur de messagerie Matrix (Synapse, Dendrite,
 #               Conduit) : API cliente, fédération et découverte par le nom de
 #               domaine
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_matrix.sh <site> [-p <n>] [-H] [-k] [-d <valeur>] [-F]
 #               [-w <n>] [-c <n>] [-t <n>] [-h]

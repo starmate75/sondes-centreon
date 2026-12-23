@@ -11,7 +11,6 @@
 #               en UNKNOWN quand l'API ne répond pas, sans le dire aussi
 #               clairement. Le ping est authentifié comme les autres appels,
 #               ce qui valide aussi les credentials.
-# Date        : 2026-12-23
 # Version     : 1.1
 # Usage       : ./check_scale_api.sh -H <ip> [-w <s>] [-c <s>] [-t <timeout>]
 # =============================================================================

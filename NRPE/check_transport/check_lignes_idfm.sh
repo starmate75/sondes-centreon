@@ -17,7 +17,6 @@
 #               « Arrêt(s) non desservi(s) » reste un WARNING même publié
 #               BLOQUANTE sur la ligne : le bus est dévié, il roule.
 #               Les emojis des titres sont retirés (centreon_storage en utf8mb3).
-# Date        : 2026-12-23
 # Version     : 1.4
 # Usage       : ./check_lignes_idfm.sh -l <id_ligne> [-t <timeout>]
 # =============================================================================

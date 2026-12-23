@@ -6,7 +6,6 @@
 # Nom         : check_shelly.sh
 # Description : Surveille un module Shelly, toutes générations : température,
 #               surcharge, signal WiFi, MQTT et redémarrages
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_shelly.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-s <valeur>] [-b <n>] [-r <n>] [-m] [-a] [-C <valeur>]

@@ -13,7 +13,6 @@
 #               [-SansExclusionsDefaut] [-DelaiBoot <minutes>]
 # AUTEUR      : Développé avec amour par Romain Joire
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # Le contrôle « tous les services automatiques démarrés » des plugins
 # classiques est inutilisable tel quel : sur un Windows récent, une dizaine de

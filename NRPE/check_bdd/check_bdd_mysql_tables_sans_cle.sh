@@ -8,7 +8,6 @@
 #               tables non transactionnelles (MyISAM, Aria, MEMORY), deux
 #               défauts qui cassent ou ralentissent la réplication, et que
 #               Galera et Group Replication ne tolèrent pas
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_mysql_tables_sans_cle.sh <hote> [-p <port>]
 #               [-C <credentials>] [-b <base>] [-x <base.table,...>]

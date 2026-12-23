@@ -7,7 +7,6 @@
 # Description : Surveille la version et les opérateurs d'un cluster OpenShift
 #               ou OKD : opérateur indisponible ou dégradé, mise à jour bloquée
 #               et canal de mise à jour injoignable
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_openshift_operateurs.sh [-k <valeur>] [-K <valeur>]
 #               [-E <valeur>] [-m <n>] [-p <n>] [-u] [-t <n>] [-h]

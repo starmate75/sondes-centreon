@@ -7,7 +7,6 @@
 # Description : Contrôle que les règles de Prometheus s'évaluent : règles en
 #               erreur, groupes trop lents pour leur intervalle et groupes qui
 #               ne tournent plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_prometheus_regles.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-c <n>] [-x <valeur>] [-t <n>] [-h]

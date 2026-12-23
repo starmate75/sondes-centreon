@@ -7,7 +7,6 @@
 # Description : Surveille les applications Argo CD d'un cluster Kubernetes :
 #               santé des ressources déployées, écart avec le dépôt git et
 #               synchronisations en échec
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_k8s_argocd.sh -m <sante|synchro|erreurs> [-n <namespace>]
 #               [-k <kubeconfig>] [-C <contexte>] [-E <regex_exclusion>]

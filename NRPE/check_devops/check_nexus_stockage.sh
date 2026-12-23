@@ -6,7 +6,6 @@
 # Nom         : check_nexus_stockage.sh
 # Description : Surveille les stockages (blob stores) d'un Sonatype Nexus 3 :
 #               indisponibles, quota dépassé, espace libre restant
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nexus_stockage.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-c <n>] [-x <valeur>] [-b <valeur>] [-C <valeur>] [-t <n>]

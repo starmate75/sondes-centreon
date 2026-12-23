@@ -6,7 +6,6 @@
 # Nom         : check_ad_privileges.ps1
 # Description : Vérifie que les groupes à privilèges d'Active Directory ne
 #               contiennent que les comptes attendus, groupes imbriqués compris
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_ad_privileges.ps1 [-Attendus <liste>] [-Maximum <n>]
 #               [-AjoutsRecents <n>]

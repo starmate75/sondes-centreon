@@ -6,7 +6,6 @@
 # Nom         : check_vrrp.sh
 # Description : Surveille en SNMP les groupes de passerelle redondante VRRP (v2
 #               et v3) et HSRP d'un routeur ou commutateur
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_vrrp.sh <ip> [-p <n>] [-C <valeur>] [-v <valeur>]
 #               [-F <valeur>] [-r <valeur>] [-n <n>] [-E <valeur>] [-f <n>]

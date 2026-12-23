@@ -11,7 +11,6 @@
 #               WARNING). Signal de disponibilité pur, sans recouvrement avec
 #               les conditions/alertes (check_scale_fleet_conditions.sh) ni la
 #               capacité (check_scale_fleet_capacite.sh).
-# Date        : 2026-12-23
 # Version     : 1.5
 # Usage       : ./check_scale_fleet_disponibilite.sh [-U <url>] [-A <min>] [-T <tag>] [-t <timeout>]
 # =============================================================================

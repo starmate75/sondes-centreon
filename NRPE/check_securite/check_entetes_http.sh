@@ -6,7 +6,6 @@
 # Nom         : check_entetes_http.sh
 # Description : Vérifie la présence des en-têtes de sécurité HTTP d'un site et
 #               signale ceux qui divulguent des informations sur le serveur
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_entetes_http.sh -u <url> [-m <securite|divulgation>]
 #               [-r <entetes_requis>] [-w <warn>] [-c <crit>] [-l <libelle>]

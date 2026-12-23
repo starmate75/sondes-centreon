@@ -16,7 +16,6 @@
 #               check_sewan_postes_messagerie_vocale, check_sewan_collaboration_webex,
 #               check_sewan_postes_ne_pas_deranger et check_sewan_enregistrement_appels
 #               lisent sans toucher à l'API.
-# Date        : 2026-08-31
 # Version     : 2.7
 # Usage       : ./collecte_sewan_endpoints.sh -o <organizationId> [-C <conf>] [-d <rep>] [-l <lot>] [-P <n>] [-A] [-v]
 # =============================================================================

@@ -7,7 +7,6 @@
 # Description : Contrôle les workflows GitHub Actions d'un dépôt : dernière
 #               exécution en échec sur la branche par défaut, ou workflow
 #               désactivé par GitHub
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_github_workflows.sh <dépôt> [-U <valeur>] [-b <valeur>]
 #               [-i <valeur>] [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

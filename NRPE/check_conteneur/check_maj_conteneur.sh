@@ -8,7 +8,6 @@
 #               conteneur, par comparaison de digests avec le registre amont
 #               ou, pour une image construite localement, par comparaison du
 #               commit de build avec la branche amont du dépôt GitHub
-# Date        : 2026-12-23
 # Version     : 1.4
 # Usage       : ./check_maj_conteneur.sh -n <conteneur> [-m auto|registre|git]
 #               [-d <owner/repo>] [-b <branche>] [-r <clone>] [-w <n>] [-c <n>]

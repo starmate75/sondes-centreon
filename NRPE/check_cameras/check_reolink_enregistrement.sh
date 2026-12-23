@@ -7,7 +7,6 @@
 # Description : Contrôle qu'une caméra Reolink enregistre vraiment :
 #               enregistrement actif, détections choisies et âge du dernier
 #               clip
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_reolink_enregistrement.sh <ip> [-p <n>] [-H] [-k]
 #               [-w <n>] [-c <n>] [-y <valeur>] [-n <n>] [-C <valeur>] [-t <n>]

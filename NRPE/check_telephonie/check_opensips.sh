@@ -6,7 +6,6 @@
 # Nom         : check_opensips.sh
 # Description : Surveille un serveur OpenSIPS : destinations du répartiteur,
 #               comptes enregistrés chez l'opérateur, charge et mémoires
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_opensips.sh [-w <n>] [-c <n>] [-u <n>] [-U <n>]
 #               [-f <valeur>] [-E <valeur>] [-t <n>] [-h]

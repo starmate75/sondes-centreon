@@ -6,7 +6,6 @@
 # Nom         : check_routes.sh
 # Description : Vérifie la table de routage d'un serveur : route par défaut
 #               unique, routes attendues présentes et passerelles qui répondent
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_routes.sh [-r <valeur>] [-D] [-A] [-t <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

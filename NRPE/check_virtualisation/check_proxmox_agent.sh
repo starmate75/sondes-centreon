@@ -6,7 +6,6 @@
 # Nom         : check_proxmox_agent.sh
 # Description : Vérifie que l'agent QEMU répond dans les machines Proxmox VE
 #               qui doivent en avoir un
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_agent.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-A] [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

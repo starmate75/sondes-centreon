@@ -6,7 +6,6 @@
 # Nom         : check_unbound.sh
 # Description : Mesure un résolveur Unbound : réponses en échec, requêtes
 #               abandonnées faute de place, cache et temps de résolution
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_unbound.sh [-w <n>] [-c <n>] [-l <n>] [-m <n>] [-f <n>]
 #               [-t <n>] [-h]

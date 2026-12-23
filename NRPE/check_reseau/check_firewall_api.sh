@@ -7,7 +7,6 @@
 # Description : Supervise un pare-feu par son API REST, sans SNMP : sessions en
 #               cours, état du cluster de haute disponibilité, tunnels VPN et
 #               échéance des licences. Prend en charge Fortinet et OPNsense
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_firewall_api.sh -H <pare-feu> -T <jeton> -F <fortinet|opnsense>
 #               -m <sessions|ha|vpn|licence> [-S <secret>] [-w <warn>] [-c <crit>]

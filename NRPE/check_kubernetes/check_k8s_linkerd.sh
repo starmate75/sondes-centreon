@@ -7,7 +7,6 @@
 # Description : Supervise le maillage Linkerd : pods du plan de contrôle et
 #               expiration des certificats d'identité, dont l'oubli coupe
 #               toutes les communications du maillage
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_linkerd.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-w <n>] [-c <n>] [-A] [-t <n>] [-h]

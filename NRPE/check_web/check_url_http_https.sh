@@ -5,7 +5,6 @@
 # -----------------------------------------------------------------------------
 # Nom         : check_url_http_https.sh
 # Description : Vérifie la disponibilité et le temps de réponse d'une URL HTTP/HTTPS
-# Date        : 2026-12-22
 # Version     : 2.1
 # Usage       : ./check_url_http_https.sh -u <url> [-t <timeout>] [-w <warn>] [-c <crit>]
 # =============================================================================

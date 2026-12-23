@@ -12,7 +12,6 @@
 #               [-Heures <n>] [-ExigerActif]
 # AUTEUR      : Développé avec amour par Romain Joire
 # VERSION     : 1.1
-# DATE        : 2026-12-22
 # =============================================================================
 # Contrôles :
 #   - service antivirus ou protection en temps réel désactivé → CRITICAL

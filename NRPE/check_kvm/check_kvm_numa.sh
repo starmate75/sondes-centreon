@@ -8,7 +8,6 @@
 #               mémoire d'un domaine éclatée entre nœuds, vCPU qui tournent
 #               loin de leur mémoire, nœud saturé sous un domaine épinglé
 #               (numatune strict) et accès mémoire distants de l'hôte
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_kvm_numa.sh [-U <uri>] [-d <regex>] [-x <regex>]
 #               [-l <local_pct>] [-m <miss_pct>] [-f <libre_pct>]

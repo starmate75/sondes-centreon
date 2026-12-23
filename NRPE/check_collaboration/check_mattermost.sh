@@ -6,7 +6,6 @@
 # Nom         : check_mattermost.sh
 # Description : Supervise un serveur Mattermost : base de données, stockage des
 #               fichiers et temps de réponse
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_mattermost.sh <site> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-t <n>] [-h]

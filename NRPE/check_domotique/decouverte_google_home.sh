@@ -6,7 +6,6 @@
 # Nom         : decouverte_google_home.sh
 # Description : Découvre les appareils Google Cast (enceintes, Chromecast, SHIELD)
 #               du réseau et met à jour l'inventaire lu par check_google_home.sh
-# Date        : 2026-07-13
 # Version     : 1.0
 # Usage       : decouverte_google_home.sh  (lancé par cron, 1 fois par jour)
 # -----------------------------------------------------------------------------

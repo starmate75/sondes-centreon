@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Keycloak par son port de gestion :
 #               démarrage, connexions à la base de données, et réponse publique
 #               d'un royaume
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_keycloak.sh <ip> [-p <n>] [-S] [-k] [-r <valeur>]
 #               [-P <n>] [-u] [-b <valeur>] [-t <n>] [-h]

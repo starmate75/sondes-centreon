@@ -6,7 +6,6 @@
 # Nom         : check_kamailio.sh
 # Description : Surveille un serveur Kamailio : destinations du répartiteur,
 #               mémoires partagée et privée, inscrits et dialogues
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_kamailio.sh [-w <n>] [-c <n>] [-s <valeur>]
 #               [-E <valeur>] [-t <n>] [-h]

@@ -7,7 +7,6 @@
 # Description : Vérifie de l'extérieur l'annonce BGP d'un préfixe : visibilité
 #               dans le monde, système autonome d'origine et validité RPKI,
 #               d'après les collecteurs du RIPE NCC
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_bgp_prefixe.sh <prefixe> [-u <valeur>] [-x <valeur>]
 #               [-o <valeur>] [-w <n>] [-c <n>] [-R] [-t <n>] [-h]

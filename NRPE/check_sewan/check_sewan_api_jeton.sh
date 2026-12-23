@@ -13,7 +13,6 @@
 #               Lecture de fichiers uniquement, aucun appel à Keycloak ni à
 #               l'API : l'acceptation du jeton par Sewan relève de
 #               check_sewan_api.sh.
-# Date        : 2026-09-10
 # Version     : 1.0
 # Usage       : ./check_sewan_api_jeton.sh [-d <rep>]
 # =============================================================================

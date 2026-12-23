@@ -6,7 +6,6 @@
 # Nom         : check_entra_risques.sh
 # Description : Signale les comptes que Microsoft Entra ID juge compromis ou à
 #               risque et que personne n'a encore traités
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_entra_risques.sh <annuaire> [-u <valeur>] [-x <valeur>]
 #               [-l <valeur>] [-m <valeur>] [-N] [-C <valeur>] [-t <n>] [-h]

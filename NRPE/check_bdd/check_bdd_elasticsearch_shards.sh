@@ -9,7 +9,6 @@
 #               d'explication, occupation disque de chaque nœud par rapport
 #               aux seuils d'allocation, et index passés en lecture seule par
 #               le seuil d'inondation
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_elasticsearch_shards.sh <ip> [-p <port>] [-S] [-k]
 #               [-C <credentials>] [-t <timeout>] [-h]

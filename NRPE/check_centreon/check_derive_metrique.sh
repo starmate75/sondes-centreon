@@ -12,7 +12,6 @@
 #               temps de réponse qui glisse. 3e sonde AIOps du socle commun
 #               (check_predictif_metrique, check_anomalie_metrique).
 #               S'exécute sur le serveur central (accès MariaDB via conf.pm).
-# Date        : 2026-10-21
 # Version     : 1.3
 # Usage       : ./check_derive_metrique.sh -H <hôte> -S <service> -M <métrique>
 #               [-r <jours_récents>] [-j <jours_référence>] [-w <pct>] [-c <pct>]

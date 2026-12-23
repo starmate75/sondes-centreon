@@ -7,7 +7,6 @@
 # Description : Mesure la mémoire d'un serveur Windows : mémoire disponible,
 #               mémoire promise (commit), réserve non paginée, et nomme les
 #               processus les plus gourmands
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_memoire_windows.ps1 [-Warning <n>] [-Critical <n>]
 #               [-PromiseWarning <n>] [-PromiseCritical <n>] [-Reserve <n>]

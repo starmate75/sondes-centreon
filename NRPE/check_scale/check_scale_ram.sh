@@ -10,7 +10,6 @@
 #               nœuds), car le champ "memUsagePercentage" renvoyé par l'API
 #               ne correspond PAS au pourcentage affiché dans l'interface
 #               web HC3.
-# Date        : 2026-12-23
 # Version     : 3.4
 # Usage       : ./check_scale_ram.sh -H <ip_cluster> [-w <warn>] [-c <crit>] [-t <timeout>]
 # =============================================================================

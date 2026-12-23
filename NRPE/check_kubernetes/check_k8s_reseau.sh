@@ -7,7 +7,6 @@
 # Description : Surveille l'exposition réseau d'un cluster Kubernetes : services
 #               LoadBalancer sans adresse externe, épuisement des plages MetalLB,
 #               passerelles et routes de la Gateway API refusées ou non programmées
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_k8s_reseau.sh -m <loadbalancer|adresses|passerelles>
 #               [-n <namespace>] [-k <kubeconfig>] [-C <contexte>]

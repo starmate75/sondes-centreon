@@ -7,7 +7,6 @@
 # Description : Surveille les sémaphores et la mémoire partagée System V :
 #               limites du noyau presque atteintes et segments orphelins
 #               laissés par un programme tué
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_ipc.sh [-w <n>] [-c <n>] [-o <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

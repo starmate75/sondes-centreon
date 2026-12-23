@@ -7,7 +7,6 @@
 # Description : Supervise un groupe de disponibilité SQL Server AlwaysOn :
 #               état de synchronisation des réplicas, santé du groupe, retard
 #               de redo et bases non synchronisées
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bdd_mssql_alwayson.sh -H <hote> -u <utilisateur> -p <motdepasse>
 #               -m <sante|synchronisation|retard> [-P <port>] [-g <groupe>]

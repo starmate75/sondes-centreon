@@ -10,7 +10,6 @@
 #               dégradent les performances (disques et cartes émulés, CPU
 #               générique) ou rendent l'invité aveugle à la supervision
 #               (ni agent invité, ni statistiques du ballon)
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_audit_config.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-i <contrôles>] [-t <délai>] [-h]

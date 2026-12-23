@@ -6,7 +6,6 @@
 # Nom         : check_lsyncd.sh
 # Description : Vérifie que lsyncd réplique vraiment : démon, fichier d'état,
 #               événements en attente et répertoires surveillés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_lsyncd.sh [-s <valeur>] [-w <n>] [-c <n>] [-a <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

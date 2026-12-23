@@ -6,7 +6,6 @@
 # Nom         : check_aws_alarmes.sh
 # Description : Reprend dans Centreon les alarmes Amazon CloudWatch
 #               déclenchées, et repère celles qui ne préviennent plus personne
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aws_alarmes.sh [-r <valeur>] [-P <valeur>]
 #               [-c <valeur>] [-f <valeur>] [-s] [-a] [-E <valeur>] [-t <n>]

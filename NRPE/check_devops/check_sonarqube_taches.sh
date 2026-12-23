@@ -6,7 +6,6 @@
 # Nom         : check_sonarqube_taches.sh
 # Description : Supervise le moteur d'analyse de SonarQube (Compute Engine) :
 #               rapports en attente, traitements en échec et file bloquée
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_sonarqube_taches.sh <ip> [-p <n>] [-S] [-k] [-w <n>]
 #               [-c <n>] [-b <valeur>] [-C <valeur>] [-t <n>] [-h]

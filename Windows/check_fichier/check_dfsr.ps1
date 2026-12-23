@@ -6,7 +6,6 @@
 # Nom         : check_dfsr.ps1
 # Description : Contrôle la réplication de fichiers DFS (DFS-R) : état des
 #               dossiers et retard avec chaque partenaire
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_dfsr.ps1 [-Warning <n>] [-Critical <n>]
 #               [-Exclure <texte>] [-SansRetard]

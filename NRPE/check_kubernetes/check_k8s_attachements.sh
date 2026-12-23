@@ -7,7 +7,6 @@
 # Description : Surveille l'attachement des volumes aux nœuds Kubernetes :
 #               attachement ou détachement en échec, et volume retenu par un
 #               nœud qui n'existe plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_attachements.sh [-k <valeur>] [-K <valeur>]
 #               [-E <valeur>] [-w <n>] [-c <n>] [-t <n>] [-h]

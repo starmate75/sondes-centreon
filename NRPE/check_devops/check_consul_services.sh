@@ -7,7 +7,6 @@
 # Description : Remonte les contrôles de santé en échec des services inscrits
 #               dans HashiCorp Consul, et les services attendus qui n'y sont
 #               plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_consul_services.sh <ip> [-p <n>] [-S] [-k]
 #               [-s <valeur>] [-x <valeur>] [-D <valeur>] [-C <valeur>]

@@ -8,7 +8,6 @@
 #               Information) : temps pendant lequel des tâches attendent le CPU,
 #               la mémoire ou les entrées-sorties. Détecte la saturation avant
 #               que les moyennes de charge ne bougent
-# Date        : 2026-08-06
 # Version     : 1.0
 # Usage       : ./check_psi.sh [-m <cpu|memoire|io>] [-p <some|full>]
 #               [-f <10|60|300>] [-w <warn>] [-c <crit>] [-l <libelle>] [-h]

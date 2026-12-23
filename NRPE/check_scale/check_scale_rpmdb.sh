@@ -14,7 +14,6 @@
 #               L'API renvoyant tout le cluster, seul le nœud interrogé (-H =
 #               IP LAN ou backplane) est évalué ; avec l'IP du cluster, tous
 #               les nœuds le sont, et la sortie nomme le nœud en défaut.
-# Date        : 2026-12-23
 # Version     : 1.6
 # Usage       : ./check_scale_rpmdb.sh -H <ip_noeud> [-t <timeout>]
 # =============================================================================

@@ -7,7 +7,6 @@
 # Description : Contrôle une autorité de certification Windows (AD CS) :
 #               service, certificat de l'autorité, listes de révocation
 #               publiées et demandes en attente
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_adcs.ps1 [-Warning <n>] [-Critical <n>] [-Liste <n>]
 #               [-Attente <n>]

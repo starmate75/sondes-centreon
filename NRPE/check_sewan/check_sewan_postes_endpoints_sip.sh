@@ -12,7 +12,6 @@
 #               distinctes, utile pour repérer un site sorti par une autre
 #               sortie Internet que d'habitude. Lit l'instantané produit par
 #               collecte_sewan_endpoints.sh, sans appel API.
-# Date        : 2026-12-22
 # Version     : 1.5
 # Usage       : ./check_sewan_postes_endpoints_sip.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-e <sec>] [-F <min>]
 # =============================================================================

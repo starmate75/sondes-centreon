@@ -6,7 +6,6 @@
 # Nom         : check_consul.sh
 # Description : Supervise une grappe HashiCorp Consul : meneur, santé des
 #               serveurs Raft, tolérance de panne et membres perdus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_consul.sh <ip> [-p <n>] [-S] [-k] [-n <n>]
 #               [-C <valeur>] [-t <n>] [-h]

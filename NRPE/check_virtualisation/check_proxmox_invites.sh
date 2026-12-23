@@ -7,7 +7,6 @@
 # Description : Surveille les machines et conteneurs Proxmox VE : arrêtés alors
 #               qu'ils démarrent avec le nœud, verrouillés, en pause ou à court
 #               de mémoire
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_invites.sh <ip> [-p <n>] [-H] [-k]
 #               [-m <valeur>] [-l <n>] [-M <n>] [-E <valeur>] [-C <valeur>]

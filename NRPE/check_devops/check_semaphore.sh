@@ -7,7 +7,6 @@
 # Description : Supervise un serveur Semaphore UI (Ansible, Terraform) :
 #               disponibilité, modèles dont la dernière exécution a échoué et
 #               tâches en attente
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_semaphore.sh <ip> [-p <n>] [-S] [-k] [-x <valeur>]
 #               [-a <n>] [-C <valeur>] [-t <n>] [-h]

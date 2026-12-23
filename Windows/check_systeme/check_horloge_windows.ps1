@@ -7,7 +7,6 @@
 # Description : Mesure le décalage d'horloge d'un serveur Windows avec une
 #               source de temps, et vérifie que le service de temps se
 #               synchronise vraiment
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : .\check_horloge_windows.ps1 [-Serveur <texte>] [-Warning <n>]
 #               [-Critical <n>]

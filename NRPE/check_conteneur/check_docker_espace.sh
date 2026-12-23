@@ -8,7 +8,6 @@
 #               système de fichiers de la racine Docker, espace récupérable
 #               (images orphelines, cache de build, volumes sans conteneur) et
 #               journaux de conteneurs sans rotation qui grossissent sans fin
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_docker_espace.sh -m <disque|recuperable|journaux>
 #               [-E <regex_exclusion>] [-w <warn>] [-c <crit>] [-l <libelle>]

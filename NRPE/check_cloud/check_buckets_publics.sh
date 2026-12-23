@@ -7,7 +7,6 @@
 # Description : Recherche les espaces de stockage objet exposés publiquement et
 #               ceux dont le chiffrement au repos est absent. Une exposition
 #               publique involontaire est la fuite de données la plus courante
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_buckets_publics.sh -F <aws|gcp> [-m <public|chiffrement>]
 #               [-f <regex>] [-w <warn>] [-c <crit>] [-l <libelle>]

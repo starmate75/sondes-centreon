@@ -7,7 +7,6 @@
 # Description : Surveille la santé d'un pare-feu Palo Alto en SNMP :
 #               processeurs de gestion et de trafic, table de sessions, tampons
 #               et partitions
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_paloalto_sante.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-u <n>] [-U <n>] [-x <n>] [-X <n>]

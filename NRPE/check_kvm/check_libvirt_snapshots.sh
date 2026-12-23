@@ -7,7 +7,6 @@
 # Description : Repère les instantanés (snapshots) libvirt oubliés : âge du
 #               plus ancien, nombre par domaine, fichiers de recouvrement
 #               externes disparus et chaînes qcow2 qui s'allongent
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_libvirt_snapshots.sh [-U <uri>] [-d <regex>]
 #               [-x <regex>] [-w <jours>] [-c <jours>] [-n <nombre>]

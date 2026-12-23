@@ -6,7 +6,6 @@
 # Nom         : check_freeswitch.sh
 # Description : Surveille un serveur FreeSWITCH : profils SIP, passerelles
 #               opérateur, appels en cours et réserve du processeur
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_freeswitch.sh [-p <valeur>] [-w <n>] [-c <n>] [-l <n>]
 #               [-E <valeur>] [-t <n>] [-h]

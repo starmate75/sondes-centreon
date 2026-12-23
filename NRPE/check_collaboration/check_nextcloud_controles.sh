@@ -6,7 +6,6 @@
 # Nom         : check_nextcloud_controles.sh
 # Description : Rejoue les contrôles d'installation de Nextcloud (page « Vue
 #               d'ensemble ») et vérifie que ses tâches de fond s'exécutent
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nextcloud_controles.sh [-r <valeur>] [-u <valeur>]
 #               [-x <valeur>] [-m <n>] [-t <n>] [-h]

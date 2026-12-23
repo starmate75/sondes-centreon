@@ -7,7 +7,6 @@
 # Description : Surveille les nœuds d'une grappe Proxmox VE : nœud hors ligne,
 #               quorum, processeur, mémoire, disque système et versions
 #               différentes
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_noeuds.sh <ip> [-p <n>] [-H] [-k] [-w <n>]
 #               [-c <n>] [-x <n>] [-d <n>] [-C <valeur>] [-t <n>] [-h]

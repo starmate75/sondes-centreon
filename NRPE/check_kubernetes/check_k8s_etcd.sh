@@ -7,7 +7,6 @@
 # Description : Surveille le magasin etcd d'un cluster Kubernetes : santé des
 #               membres, présence d'un leader, taille de la base par rapport au
 #               quota et latence de consensus
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_k8s_etcd.sh -m <sante|membres|taille|latence>
 #               [-E <points_terminaison>] [-P <cert>] [-K <cle>] [-A <ca>]

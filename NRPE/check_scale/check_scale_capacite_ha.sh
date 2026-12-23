@@ -13,7 +13,6 @@
 #               dont on retire le plus gros nœud. Approximation par somme :
 #               la répartition réelle des VMs sur les nœuds restants
 #               (fragmentation) n'est pas simulée.
-# Date        : 2026-12-23
 # Version     : 1.1
 # Usage       : ./check_scale_capacite_ha.sh -H <ip_cluster> [-w <pct>] [-c <pct>] [-t <timeout>]
 # =============================================================================

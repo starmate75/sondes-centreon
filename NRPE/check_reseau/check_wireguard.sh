@@ -6,7 +6,6 @@
 # Nom         : check_wireguard.sh
 # Description : Surveille les tunnels WireGuard : interface absente, pair muet
 #               et configuration qui n'est pas montée
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_wireguard.sh [-i <valeur>] [-p <valeur>] [-A] [-w <n>]
 #               [-c <n>] [-t <n>] [-h]

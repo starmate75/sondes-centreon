@@ -7,7 +7,6 @@
 # Description : Surveille les adjacences OSPF d'un routeur Linux sous FRR depuis
 #               la machine elle-même : voisins hors état Full et routes apprises.
 #               Équivalent NRPE de check_ospf.sh
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_ospf_frr.sh [-m <voisins|routes>] [-n <nb_attendu>]
 #               [-V <vrf>] [-6] [-w <warn>] [-c <crit>] [-l <libelle>]

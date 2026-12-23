@@ -7,7 +7,6 @@
 # Description : Supervise une grappe Redpanda par son API d'administration :
 #               nœuds perdus, partitions sans meneur ou sous-répliquées, espace
 #               disque
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_redpanda.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-C <valeur>] [-t <n>] [-h]

@@ -6,7 +6,6 @@
 # Nom         : check_celery.sh
 # Description : Supervise des exécuteurs Celery par l'API de Flower :
 #               exécuteurs perdus, longueur des files et tâches en échec
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_celery.sh <ip> [-p <n>] [-S] [-k] [-n <n>] [-w <n>]
 #               [-c <n>] [-f <n>] [-e <n>] [-b <valeur>] [-C <valeur>] [-t <n>]

@@ -6,7 +6,6 @@
 # Nom         : check_nftables.sh
 # Description : Vérifie que les règles nftables chargées sont celles du fichier
 #               de configuration, avec une politique de rejet
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nftables.sh [-f <valeur>] [-T <valeur>] [-A] [-F]
 #               [-t <n>] [-h]

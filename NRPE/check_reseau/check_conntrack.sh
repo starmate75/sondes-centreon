@@ -6,7 +6,6 @@
 # Nom         : check_conntrack.sh
 # Description : Mesure la table de suivi des connexions du noyau (conntrack) :
 #               remplissage et paquets jetés quand elle est pleine
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_conntrack.sh [-w <n>] [-c <n>] [-f <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

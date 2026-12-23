@@ -7,7 +7,6 @@
 # Description : Surveille les tâches planifiées d'un cluster Kubernetes : Jobs
 #               en échec (dernière exécution de chaque CronJob) et CronJobs
 #               sans exécution réussie depuis trop longtemps
-# Date        : 2026-10-18
 # Version     : 1.0
 # Usage       : ./check_k8s_jobs.sh -m <echecs|retard> [-n <namespace>]
 #               [-k <kubeconfig>] [-C <contexte>] [-E <regex_exclusion>]

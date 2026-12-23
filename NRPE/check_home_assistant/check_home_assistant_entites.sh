@@ -6,7 +6,6 @@
 # Nom         : check_home_assistant_entites.sh
 # Description : Repère dans Home Assistant les entités indisponibles, les piles
 #               faibles et les entités fantômes
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_home_assistant_entites.sh <ip> [-p <n>] [-S] [-k]
 #               [-w <n>] [-c <n>] [-b <n>] [-B <n>] [-m <n>] [-i <valeur>]

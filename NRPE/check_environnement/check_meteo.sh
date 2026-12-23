@@ -21,7 +21,6 @@
 #                             l'indice. Météo-France ne calcule pas l'UV :
 #                             ce mode utilise le modèle par défaut
 #                             d'Open-Meteo.
-# Date        : 2026-10-09
 # Version     : 1.5
 # Usage       : ./check_meteo.sh -m <temperature|temps|vent|uv> [-p <lat,lon>] [-H <heures>] [-w <seuil>] [-c <seuil>] [-t <timeout>]
 # =============================================================================

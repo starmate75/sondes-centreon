@@ -12,7 +12,6 @@
 #               longtemps (DYMO éteinte, rouleau vide). Les relevés tournent depuis
 #               le 21/12/2026 dans le conteneur affiches-taches du NAS, toujours
 #               allumé (auparavant sur poste-admin, éteint la nuit).
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_affiches_releves.sh [-U <url>] [-P <h1-h2>] [-M <minute>]
 #                 [-w <min>] [-c <min>] [-W <min>] [-C <min>] [-F <min>]

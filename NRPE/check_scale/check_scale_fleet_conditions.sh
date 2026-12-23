@@ -11,7 +11,6 @@
 #               WARNING et CRITICAL — les niveaux INFO/NOTICE (ex.
 #               alerts.unconfigured, présent partout) sont ignorés par défaut.
 #               Repose sur le champ "value" (chaîne "true" = déclenchée).
-# Date        : 2026-12-23
 # Version     : 1.5
 # Usage       : ./check_scale_fleet_conditions.sh [-U <url>] [-e <regex>] [-n] [-t <timeout>]
 # =============================================================================

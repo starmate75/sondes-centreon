@@ -8,7 +8,6 @@
 #               en écoute, filtrage géographique et politique DROP du pare-feu
 #               DSM (INPUT et FORWARD), et jointure effective du service depuis
 #               le poller avec contrôle de l'empreinte de clé d'hôte.
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_bastion_ssh_exposition.sh -H <hote> [-P <port_bastion>]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

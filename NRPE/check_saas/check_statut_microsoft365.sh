@@ -7,7 +7,6 @@
 # Description : Lit l'état public des services Microsoft 365 (centre
 #               d'administration, Power Platform, services grand public), sans
 #               compte
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_statut_microsoft365.sh [-u <valeur>] [-x <valeur>]
 #               [-s <valeur>] [-E <valeur>] [-t <n>] [-h]

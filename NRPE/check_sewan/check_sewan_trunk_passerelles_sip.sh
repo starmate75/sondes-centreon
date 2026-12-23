@@ -11,7 +11,6 @@
 #               autres passerelles, et la panne ne se voit que le jour où il n'en
 #               reste plus aucune. Complète check_sewan_trunk_enregistrement, qui
 #               regarde le trunk et non l'équipement.
-# Date        : 2026-12-22
 # Version     : 1.3
 # Usage       : ./check_sewan_trunk_passerelles_sip.sh [-o <organizationId>] [-C <conf>] [-w <n>] [-c <n>] [-t <sec>]
 # =============================================================================

@@ -7,7 +7,6 @@
 # Description : Vérifie qu'une grappe Proxmox VE supporterait la perte de son
 #               plus gros nœud, et mesure la surallocation du processeur et de
 #               la mémoire
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_proxmox_capacite.sh <ip> [-p <n>] [-H] [-k] [-r <n>]
 #               [-x <n>] [-m <n>] [-C <valeur>] [-t <n>] [-h]

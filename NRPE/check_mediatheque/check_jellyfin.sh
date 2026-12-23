@@ -7,7 +7,6 @@
 # Description : Surveille un serveur Jellyfin : tâches planifiées en échec,
 #               place disque, transcodages, extensions et redémarrage en
 #               attente
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_jellyfin.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-T <n>] [-E <valeur>] [-C <valeur>] [-t <n>] [-h]

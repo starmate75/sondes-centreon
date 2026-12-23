@@ -8,7 +8,6 @@
 #               service actif, stockage persistant, rétention effective en
 #               jours, messages perdus par limitation de débit (rate-limit)
 #               ou non transmis à syslog, et fichiers journaux corrompus
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_journald.sh [-w <jours>] [-c <jours>] [-p <minutes>]
 #               [-s <supprimés_warn>] [-S <supprimés_crit>] [-y <syslog_warn>]

@@ -6,7 +6,6 @@
 # Nom         : check_zendesk.sh
 # Description : Suit la file d'attente d'un support Zendesk : tickets nouveaux
 #               sans réponse, tickets urgents ouverts
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_zendesk.sh <site> [-x <valeur>] [-a <n>] [-w <n>]
 #               [-c <n>] [-U <n>] [-g <valeur>] [-C <valeur>] [-t <n>] [-h]

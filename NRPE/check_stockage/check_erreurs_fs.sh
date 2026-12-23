@@ -6,7 +6,6 @@
 # Nom         : check_erreurs_fs.sh
 # Description : Signale les systèmes de fichiers ext4 et XFS que le noyau sait
 #               abîmés, et ceux qui attendent une vérification
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_erreurs_fs.sh [-E <valeur>] [-f <n>] [-h]
 # Codes retour: 0=OK 1=WARNING 2=CRITICAL 3=UNKNOWN

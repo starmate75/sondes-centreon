@@ -6,7 +6,6 @@
 # Nom         : check_gitea.sh
 # Description : Supervise un serveur Gitea ou Forgejo par /api/healthz : base
 #               de données, cache et temps de réponse
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_gitea.sh <ip> [-p <n>] [-S] [-k] [-w <n>] [-c <n>]
 #               [-t <n>] [-h]

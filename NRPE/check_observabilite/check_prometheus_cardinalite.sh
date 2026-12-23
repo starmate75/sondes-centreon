@@ -6,7 +6,6 @@
 # Nom         : check_prometheus_cardinalite.sh
 # Description : Surveille le nombre de séries actives d'un serveur Prometheus
 #               et sa progression, et nomme les métriques qui en créent le plus
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_prometheus_cardinalite.sh <ip> [-p <n>] [-S] [-k]
 #               [-w <n>] [-c <n>] [-g <n>] [-f <n>] [-t <n>] [-h]

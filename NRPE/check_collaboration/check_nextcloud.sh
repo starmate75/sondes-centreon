@@ -6,7 +6,6 @@
 # Nom         : check_nextcloud.sh
 # Description : Supervise un serveur Nextcloud : maintenance oubliée, mises à
 #               jour en attente, espace libre, cache PHP et utilisateurs actifs
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_nextcloud.sh <site> [-p <n>] [-H] [-k] [-b <valeur>]
 #               [-w <n>] [-c <n>] [-a] [-C <valeur>] [-t <n>] [-h]

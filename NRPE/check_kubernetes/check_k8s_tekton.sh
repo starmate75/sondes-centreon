@@ -6,7 +6,6 @@
 # Nom         : check_k8s_tekton.sh
 # Description : Surveille les chaînes Tekton : dernière exécution de chaque
 #               pipeline en échec, exécutions trop longues ou jamais démarrées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_tekton.sh [-k <valeur>] [-K <valeur>] [-n <valeur>]
 #               [-E <valeur>] [-f <n>] [-d <n>] [-m <n>] [-t <n>] [-h]

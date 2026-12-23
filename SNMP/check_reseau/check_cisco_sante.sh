@@ -7,7 +7,6 @@
 # Description : Surveille la santé d'un équipement Cisco (IOS, IOS-XE, NX-OS)
 #               en SNMP : processeur, mémoire, température, ventilateurs et
 #               alimentations
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_cisco_sante.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-u <n>] [-U <n>] [-m <n>] [-M <n>]

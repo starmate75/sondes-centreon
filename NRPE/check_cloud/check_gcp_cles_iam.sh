@@ -6,7 +6,6 @@
 # Nom         : check_gcp_cles_iam.sh
 # Description : Repère les clés de comptes de service Google Cloud trop
 #               anciennes, proches de leur fin ou divulguées
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_gcp_cles_iam.sh [-p <valeur>] [-x <valeur>]
 #               [-u <valeur>] [-w <n>] [-c <n>] [-j <n>] [-E <valeur>] [-t <n>]

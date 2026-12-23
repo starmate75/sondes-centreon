@@ -8,7 +8,6 @@
 #               KVM face aux domaines libvirt qui les réclament : réserve
 #               insuffisante pour redémarrer un domaine, mémoire réservée
 #               que personne n'utilise, pages excédentaires
-# Date        : 2026-12-22
 # Version     : 1.1
 # Usage       : ./check_kvm_hugepages.sh [-U <uri>] [-d <regex>] [-x <regex>]
 #               [-g <gaspillage_pct>] [-t <délai>] [-h]

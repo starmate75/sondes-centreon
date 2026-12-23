@@ -7,7 +7,6 @@
 # Description : Compte les tickets Jira qui répondent à une recherche JQL :
 #               tickets critiques ouverts, demandes sans réponse, engagement
 #               dépassé
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_jira.sh <site> [-x <valeur>] [-q <valeur>] [-w <n>]
 #               [-c <n>] [-n <valeur>] [-C <valeur>] [-t <n>] [-h]

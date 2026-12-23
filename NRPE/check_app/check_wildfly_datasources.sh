@@ -7,7 +7,6 @@
 # Description : Contrôle les sources de données d'un serveur WildFly ou JBoss
 #               EAP : connexion testée, réserve de connexions épuisée, attentes
 #               expirées
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_wildfly_datasources.sh <ip> [-p <n>] [-S] [-k] [-f <n>]
 #               [-w <n>] [-c <n>] [-x <valeur>] [-C <valeur>] [-t <n>] [-h]

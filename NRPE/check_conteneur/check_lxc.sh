@@ -7,7 +7,6 @@
 # Description : Surveille les conteneurs LXC classiques (lxc-start, sans Incus
 #               ni LXD) : conteneur à démarrage automatique arrêté, figé ou
 #               absent
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_lxc.sh [-P <valeur>] [-e <valeur>] [-E <valeur>]
 #               [-t <n>] [-h]

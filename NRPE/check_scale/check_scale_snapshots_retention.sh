@@ -16,7 +16,6 @@
 #               de plus de 6 jours. Les snapshots en cours de
 #               suppression (DELETING) et ceux des VMs cibles de réplication
 #               (rétention pilotée par le cluster source) sont ignorés.
-# Date        : 2026-12-23
 # Version     : 1.2
 # Usage       : ./check_scale_snapshots_retention.sh -H <ip_cluster> [-w <jours>] [-c <jours>]
 #                   [-g <heures>] [-n <nb>] [-x <vm1,vm2>] [-t <timeout>]

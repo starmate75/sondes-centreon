@@ -13,7 +13,6 @@
 #               quart d'heure × 4) : fortes pluies, orage.
 #               Une requête par quart d'heure (quota de l'API : 50 par
 #               minute) : -H 3 en fait 12, en 4 requêtes parallèles.
-# Date        : 2026-12-23
 # Version     : 1.3
 # Usage       : ./check_pluie_imminente.sh [-l <lat,lon>] [-H <heures>] [-w <mm/h>] [-c <mm/h>] [-t <timeout>]
 # =============================================================================

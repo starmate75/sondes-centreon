@@ -6,7 +6,6 @@
 # Nom         : check_aruba_cx_sante.sh
 # Description : Surveille le matériel d'un commutateur Aruba CX (AOS-CX) en
 #               SNMP : alimentations, ventilateurs et températures
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_aruba_cx_sante.sh <ip> [-p <n>] [-C <valeur>]
 #               [-v <valeur>] [-F <valeur>] [-n <n>] [-T <n>] [-E <valeur>]

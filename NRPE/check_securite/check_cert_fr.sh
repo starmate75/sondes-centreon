@@ -6,7 +6,6 @@
 # Nom         : check_cert_fr.sh
 # Description : Surveille les alertes et avis du CERT-FR (ANSSI) et signale
 #               ceux qui touchent les produits utilisés
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_cert_fr.sh [-u <valeur>] [-x <valeur>] [-f <valeur>]
 #               [-E <valeur>] [-j <n>] [-a] [-t <n>] [-h]

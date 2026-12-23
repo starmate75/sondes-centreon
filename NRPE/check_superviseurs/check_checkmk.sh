@@ -6,7 +6,6 @@
 # Nom         : check_checkmk.sh
 # Description : Surveille un site Checkmk par son API REST : changements jamais
 #               activés, services figés et version
-# Date        : 2026-12-23
 # Version     : 1.0
 # Usage       : ./check_checkmk.sh <ip> [-p <n>] [-S] [-k] [-s <valeur>]
 #               [-a <n>] [-f <n>] [-w <n>] [-c <n>] [-C <valeur>] [-t <n>] [-h]

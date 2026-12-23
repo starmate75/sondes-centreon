@@ -25,7 +25,6 @@
 #               -C → CRITICAL ; au-dessus de -L, ou marée prévue au-dessus
 #               de -L dans les -H minutes → WARNING. Le début et la fin des
 #               créneaux sont interpolés entre les points horaires.
-# Date        : 2026-10-09
 # Version     : 1.7
 # Usage       : ./check_maree_sentiers.sh [-L <m>] [-C <m>] [-H <minutes>] [-s <station>] [-p <lat,lon>] [-A <m>] [-B <coef>] [-d <min>] [-a <station>] [-n <m>] [-K <coef>] [-t <timeout>]
 # =============================================================================

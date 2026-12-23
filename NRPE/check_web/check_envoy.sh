@@ -7,7 +7,6 @@
 # Description : Supervise un mandataire Envoy par son interface
 #               d'administration : état, groupes sans serveur sain et
 #               certificats
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_envoy.sh <ip> [-p <n>] [-S] [-k] [-m <n>] [-j <n>]
 #               [-x <valeur>] [-t <n>] [-h]

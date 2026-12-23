@@ -8,7 +8,6 @@
 #               maximale, en tenant compte du type de la colonne qu'elles
 #               alimentent (une séquence bigint qui remplit une colonne
 #               integer s'épuise à 2^31)
-# Date        : 2026-12-22
 # Version     : 1.2
 # Usage       : ./check_bdd_postgres_sequences.sh <hote> [-p <port>] [-d <base>]
 #               [-b <base_unique>] [-C <credentials>] [-w <%>] [-c <%>]

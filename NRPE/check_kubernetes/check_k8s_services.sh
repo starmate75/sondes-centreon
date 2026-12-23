@@ -7,7 +7,6 @@
 # Description : Repère les services Kubernetes sans aucun pod prêt derrière eux
 #               : sélecteur qui ne correspond à rien, ou pods tous en échec de
 #               leur sonde de disponibilité
-# Date        : 2026-12-22
 # Version     : 1.0
 # Usage       : ./check_k8s_services.sh [-k <valeur>] [-K <valeur>]
 #               [-n <valeur>] [-E <valeur>] [-c <valeur>] [-t <n>] [-h]

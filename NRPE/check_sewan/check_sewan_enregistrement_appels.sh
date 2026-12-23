@@ -14,7 +14,6 @@
 #               n'alerte donc qu'avec -E, à poser le jour où une obligation
 #               d'archivage existe : un poste censé enregistrer et passé à DISABLED
 #               ne se voit alors nulle part avant qu'on ne cherche la bande.
-# Date        : 2026-12-22
 # Version     : 1.4
 # Usage       : ./check_sewan_enregistrement_appels.sh [-o <organizationId>] [-d <rep>] [-w <n>] [-c <n>] [-a <mode>] [-F <min>]
 # =============================================================================
