@@ -20,7 +20,7 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_bdd_postgres.sh -H $HOSTADDRESS$ -p $_SERVICEPORT$$ -u $_SERVICEDBUSER$$ -P $_SERVICEDBPASS$$ -d $_SERVICEDBNAME$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_bdd_postgres.sh -H $HOSTADDRESS$ -p $_SERVICEPORT$ -u $_SERVICEDBUSER$ -P $_SERVICEDBPASS$ -d $_SERVICEDBNAME$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -28,7 +28,7 @@
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_bdd_postgres]=/usr/lib/nagios/plugins/check_bdd_postgres.sh -H $ARG1$ -p $ARG2$ -u $ARG3$ -P $ARG4$ -d $ARG5$ -w $ARG6$ -c $ARG7$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_bdd_postgres -a $HOSTADDRESS$ $_SERVICEPORT$$ $_SERVICEDBUSER$$ $_SERVICEDBPASS$$ $_SERVICEDBNAME$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_bdd_postgres -a $HOSTADDRESS$ $_SERVICEPORT$ $_SERVICEDBUSER$ $_SERVICEDBPASS$ $_SERVICEDBNAME$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -36,7 +36,7 @@
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_bdd_postgres : /usr/lib/nagios/plugins/check_bdd_postgres.sh -H $ARG1$ -p $ARG2$ -u $ARG3$ -P $ARG4$ -d $ARG5$ -w $ARG6$ -c $ARG7$
 #   Commande Centreon :
-#   check_bdd_postgres!$HOSTADDRESS$!$_SERVICEPORT$$!$_SERVICEDBUSER$$!$_SERVICEDBPASS$$!$_SERVICEDBNAME$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_bdd_postgres!$HOSTADDRESS$!$_SERVICEPORT$!$_SERVICEDBUSER$!$_SERVICEDBPASS$!$_SERVICEDBNAME$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

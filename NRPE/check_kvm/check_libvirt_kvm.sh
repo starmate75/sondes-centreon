@@ -18,19 +18,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_libvirt_kvm.sh -n $_SERVICEVMNAME$$
+#   $USER1$/check_libvirt_kvm.sh -n $_SERVICEVMNAME$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_libvirt_kvm]=/usr/lib/nagios/plugins/check_libvirt_kvm.sh -n $ARG1$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_libvirt_kvm -a $_SERVICEVMNAME$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_libvirt_kvm -a $_SERVICEVMNAME$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_libvirt_kvm : /usr/lib/nagios/plugins/check_libvirt_kvm.sh -n $ARG1$
 #   Commande Centreon :
-#   check_libvirt_kvm!$_SERVICEVMNAME$$
+#   check_libvirt_kvm!$_SERVICEVMNAME$
 #
 # =============================================================================
 # =============================================================================

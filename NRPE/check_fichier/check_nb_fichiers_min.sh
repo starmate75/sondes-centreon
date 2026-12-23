@@ -19,19 +19,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_nb_fichiers_min.sh -d $_SERVICEPATH$$ -e $_SERVICEEXT$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_nb_fichiers_min.sh -d $_SERVICEPATH$ -e $_SERVICEEXT$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_nb_fichiers_min]=/usr/lib/nagios/plugins/check_nb_fichiers_min.sh -d $ARG1$ -e $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_nb_fichiers_min -a $_SERVICEPATH$$ $_SERVICEEXT$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_nb_fichiers_min -a $_SERVICEPATH$ $_SERVICEEXT$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_nb_fichiers_min : /usr/lib/nagios/plugins/check_nb_fichiers_min.sh -d $ARG1$ -e $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   check_nb_fichiers_min!$_SERVICEPATH$$!$_SERVICEEXT$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_nb_fichiers_min!$_SERVICEPATH$!$_SERVICEEXT$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

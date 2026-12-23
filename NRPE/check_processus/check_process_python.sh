@@ -19,19 +19,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_process_python.sh -c $_SERVICECRITICAL$$
+#   $USER1$/check_process_python.sh -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_process_python]=/usr/lib/nagios/plugins/check_process_python.sh -c $ARG1$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_process_python -a $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_process_python -a $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_process_python : /usr/lib/nagios/plugins/check_process_python.sh -c $ARG1$
 #   Commande Centreon :
-#   check_process_python!$_SERVICECRITICAL$$
+#   check_process_python!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

@@ -26,19 +26,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_predictif_taille_bdd_mariadb.sh -D $_SERVICEDBNAME$$ -u $_SERVICEDBUSER$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_predictif_taille_bdd_mariadb.sh -D $_SERVICEDBNAME$ -u $_SERVICEDBUSER$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_predictif_taille_bdd_mariadb]=/usr/lib/nagios/plugins/check_predictif_taille_bdd_mariadb.sh -D $ARG1$ -u $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_predictif_taille_bdd_mariadb -a $_SERVICEDBNAME$$ $_SERVICEDBUSER$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_predictif_taille_bdd_mariadb -a $_SERVICEDBNAME$ $_SERVICEDBUSER$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_predictif_taille_bdd_mariadb : /usr/lib/nagios/plugins/check_predictif_taille_bdd_mariadb.sh -D $ARG1$ -u $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   check_predictif_taille_bdd_mariadb!$_SERVICEDBNAME$$!$_SERVICEDBUSER$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_predictif_taille_bdd_mariadb!$_SERVICEDBNAME$!$_SERVICEDBUSER$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================
 # ===================================================================

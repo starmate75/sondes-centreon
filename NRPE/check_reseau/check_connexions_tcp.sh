@@ -18,19 +18,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_connexions_tcp.sh -s $_SERVICETCPSTATE$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_connexions_tcp.sh -s $_SERVICETCPSTATE$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_connexions_tcp]=/usr/lib/nagios/plugins/check_connexions_tcp.sh -s $ARG1$ -w $ARG2$ -c $ARG3$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_connexions_tcp -a $_SERVICETCPSTATE$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_connexions_tcp -a $_SERVICETCPSTATE$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_connexions_tcp : /usr/lib/nagios/plugins/check_connexions_tcp.sh -s $ARG1$ -w $ARG2$ -c $ARG3$
 #   Commande Centreon :
-#   check_connexions_tcp!$_SERVICETCPSTATE$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_connexions_tcp!$_SERVICETCPSTATE$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

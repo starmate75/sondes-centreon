@@ -33,19 +33,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_vmware_govc.sh -n $_SERVICEVMNAME$$
+#   $USER1$/check_vmware_govc.sh -n $_SERVICEVMNAME$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_vmware_govc]=/usr/lib/nagios/plugins/check_vmware_govc.sh -n $ARG1$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_vmware_govc -a $_SERVICEVMNAME$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_vmware_govc -a $_SERVICEVMNAME$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_vmware_govc : /usr/lib/nagios/plugins/check_vmware_govc.sh -n $ARG1$
 #   Commande Centreon :
-#   check_vmware_govc!$_SERVICEVMNAME$$
+#   check_vmware_govc!$_SERVICEVMNAME$
 #
 # =============================================================================
 # =============================================================================

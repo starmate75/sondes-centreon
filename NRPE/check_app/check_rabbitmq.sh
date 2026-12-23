@@ -32,7 +32,7 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_rabbitmq.sh -H $HOSTADDRESS$ -q $_SERVICEQUEUE$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_rabbitmq.sh -H $HOSTADDRESS$ -q $_SERVICEQUEUE$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -40,7 +40,7 @@
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_rabbitmq]=/usr/lib/nagios/plugins/check_rabbitmq.sh -H $ARG1$ -q $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_rabbitmq -a $HOSTADDRESS$ $_SERVICEQUEUE$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_rabbitmq -a $HOSTADDRESS$ $_SERVICEQUEUE$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -48,7 +48,7 @@
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_rabbitmq : /usr/lib/nagios/plugins/check_rabbitmq.sh -H $ARG1$ -q $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   check_rabbitmq!$HOSTADDRESS$!$_SERVICEQUEUE$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_rabbitmq!$HOSTADDRESS$!$_SERVICEQUEUE$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

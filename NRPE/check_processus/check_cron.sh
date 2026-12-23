@@ -41,19 +41,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_cron.sh -f $_SERVICEMARKERFILE$$ -s "SUCCESS" -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_cron.sh -f $_SERVICEMARKERFILE$ -s "SUCCESS" -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_cron]=/usr/lib/nagios/plugins/check_cron.sh -f $ARG1$ -s "SUCCESS" -w $ARG2$ -c $ARG3$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_cron -a $_SERVICEMARKERFILE$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_cron -a $_SERVICEMARKERFILE$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_cron : /usr/lib/nagios/plugins/check_cron.sh -f $ARG1$ -s "SUCCESS" -w $ARG2$ -c $ARG3$
 #   Commande Centreon :
-#   check_cron!$_SERVICEMARKERFILE$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_cron!$_SERVICEMARKERFILE$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

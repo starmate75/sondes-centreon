@@ -32,19 +32,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_utilisateurs.sh -m $_SERVICEMAXSESSIONS$$
+#   $USER1$/check_utilisateurs.sh -m $_SERVICEMAXSESSIONS$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_utilisateurs]=/usr/lib/nagios/plugins/check_utilisateurs.sh -m $ARG1$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_utilisateurs -a $_SERVICEMAXSESSIONS$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_utilisateurs -a $_SERVICEMAXSESSIONS$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_utilisateurs : /usr/lib/nagios/plugins/check_utilisateurs.sh -m $ARG1$
 #   Commande Centreon :
-#   check_utilisateurs!$_SERVICEMAXSESSIONS$$
+#   check_utilisateurs!$_SERVICEMAXSESSIONS$
 #
 # =============================================================================
 # =============================================================================

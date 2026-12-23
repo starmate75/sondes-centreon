@@ -30,19 +30,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_erreurs_dmesg.sh -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_erreurs_dmesg.sh -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_erreurs_dmesg]=/usr/lib/nagios/plugins/check_erreurs_dmesg.sh -w $ARG1$ -c $ARG2$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_erreurs_dmesg -a $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_erreurs_dmesg -a $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_erreurs_dmesg : /usr/lib/nagios/plugins/check_erreurs_dmesg.sh -w $ARG1$ -c $ARG2$
 #   Commande Centreon :
-#   check_erreurs_dmesg!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_erreurs_dmesg!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # CONFIGURATION SUDO (requis si /var/cache/centreon n'appartient pas à l'utilisateur) :

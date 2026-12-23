@@ -35,19 +35,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_azure_cli.sh -g $_SERVICEAZURERGROUP$$ -n $_SERVICEAZUREVM$$
+#   $USER1$/check_azure_cli.sh -g $_SERVICEAZURERGROUP$ -n $_SERVICEAZUREVM$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_azure_cli]=/usr/lib/nagios/plugins/check_azure_cli.sh -g $ARG1$ -n $ARG2$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_azure_cli -a $_SERVICEAZURERGROUP$$ $_SERVICEAZUREVM$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_azure_cli -a $_SERVICEAZURERGROUP$ $_SERVICEAZUREVM$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_azure_cli : /usr/lib/nagios/plugins/check_azure_cli.sh -g $ARG1$ -n $ARG2$
 #   Commande Centreon :
-#   check_azure_cli!$_SERVICEAZURERGROUP$$!$_SERVICEAZUREVM$$
+#   check_azure_cli!$_SERVICEAZURERGROUP$!$_SERVICEAZUREVM$
 #
 # =============================================================================
 # =============================================================================

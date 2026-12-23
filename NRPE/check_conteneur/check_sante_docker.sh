@@ -23,19 +23,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_sante_docker.sh -n $_SERVICECONTAINERS$$
+#   $USER1$/check_sante_docker.sh -n $_SERVICECONTAINERS$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_sante_docker]=/usr/lib/nagios/plugins/check_sante_docker.sh -n $ARG1$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_sante_docker -a $_SERVICECONTAINERS$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_sante_docker -a $_SERVICECONTAINERS$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_sante_docker : /usr/lib/nagios/plugins/check_sante_docker.sh -n $ARG1$
 #   Commande Centreon :
-#   check_sante_docker!$_SERVICECONTAINERS$$
+#   check_sante_docker!$_SERVICECONTAINERS$
 #
 # =============================================================================
 # =============================================================================

@@ -44,19 +44,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_cles_ssh.sh -u $_SERVICESSHUSER$$
+#   $USER1$/check_cles_ssh.sh -u $_SERVICESSHUSER$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_cles_ssh]=/usr/lib/nagios/plugins/check_cles_ssh.sh -u $ARG1$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_cles_ssh -a $_SERVICESSHUSER$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_cles_ssh -a $_SERVICESSHUSER$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_cles_ssh : /usr/lib/nagios/plugins/check_cles_ssh.sh -u $ARG1$
 #   Commande Centreon :
-#   check_cles_ssh!$_SERVICESSHUSER$$
+#   check_cles_ssh!$_SERVICESSHUSER$
 #
 # =============================================================================
 # =============================================================================

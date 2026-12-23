@@ -19,19 +19,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_url_http_https_autosigne.sh -u $_SERVICEURL$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_url_http_https_autosigne.sh -u $_SERVICEURL$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_url_http_https_autosigne]=/usr/lib/nagios/plugins/check_url_http_https_autosigne.sh -u $ARG1$ -w $ARG2$ -c $ARG3$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_url_http_https_autosigne -a $_SERVICEURL$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_url_http_https_autosigne -a $_SERVICEURL$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_url_http_https_autosigne : /usr/lib/nagios/plugins/check_url_http_https_autosigne.sh -u $ARG1$ -w $ARG2$ -c $ARG3$
 #   Commande Centreon :
-#   check_url_http_https_autosigne!$_SERVICEURL$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_url_http_https_autosigne!$_SERVICEURL$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

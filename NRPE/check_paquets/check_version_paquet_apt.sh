@@ -17,19 +17,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_version_paquet_apt.sh $_SERVICEPACKAGE$$
+#   $USER1$/check_version_paquet_apt.sh $_SERVICEPACKAGE$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_version_paquet_apt]=/usr/lib/nagios/plugins/check_version_paquet_apt.sh $ARG1$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_version_paquet_apt -a $_SERVICEPACKAGE$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_version_paquet_apt -a $_SERVICEPACKAGE$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_version_paquet_apt : /usr/lib/nagios/plugins/check_version_paquet_apt.sh $ARG1$
 #   Commande Centreon :
-#   check_version_paquet_apt!$_SERVICEPACKAGE$$
+#   check_version_paquet_apt!$_SERVICEPACKAGE$
 #
 # =============================================================================
 # =============================================================================

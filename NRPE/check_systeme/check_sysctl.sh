@@ -18,19 +18,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_sysctl.sh -k $_SERVICESYSCTLKEY$$ -v $_SERVICESYSCTLVAL$$
+#   $USER1$/check_sysctl.sh -k $_SERVICESYSCTLKEY$ -v $_SERVICESYSCTLVAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_sysctl]=/usr/lib/nagios/plugins/check_sysctl.sh -k $ARG1$ -v $ARG2$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_sysctl -a $_SERVICESYSCTLKEY$$ $_SERVICESYSCTLVAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_sysctl -a $_SERVICESYSCTLKEY$ $_SERVICESYSCTLVAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_sysctl : /usr/lib/nagios/plugins/check_sysctl.sh -k $ARG1$ -v $ARG2$
 #   Commande Centreon :
-#   check_sysctl!$_SERVICESYSCTLKEY$$!$_SERVICESYSCTLVAL$$
+#   check_sysctl!$_SERVICESYSCTLKEY$!$_SERVICESYSCTLVAL$
 #
 # =============================================================================
 # CONFIGURATION SUDO (requis si /var/cache/centreon n'appartient pas à l'utilisateur) :

@@ -24,7 +24,7 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_scale_ram.sh -H $HOSTADDRESS$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_scale_ram.sh -H $HOSTADDRESS$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -32,7 +32,7 @@
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_scale_ram]=/usr/lib/nagios/plugins/check_scale_ram.sh -H $ARG1$ -w $ARG2$ -c $ARG3$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_scale_ram -a $HOSTADDRESS$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_scale_ram -a $HOSTADDRESS$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 # =============================================================================
 
 readonly CREDS_FILE="/etc/centreon/scale_credentials.conf"

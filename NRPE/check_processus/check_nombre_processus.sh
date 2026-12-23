@@ -25,13 +25,13 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_nombre_processus.sh -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_nombre_processus.sh -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_nombre_processus]=/usr/lib/nagios/plugins/check_nombre_processus.sh -w $ARG1$ -c $ARG2$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_nombre_processus -a $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_nombre_processus -a $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Commande Centreon (exécutée par l'agent sur l'hôte) :

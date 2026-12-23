@@ -32,19 +32,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_centreon_db.sh -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_centreon_db.sh -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_centreon_db]=/usr/lib/nagios/plugins/check_centreon_db.sh -w $ARG1$ -c $ARG2$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_centreon_db -a $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_centreon_db -a $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_centreon_db : /usr/lib/nagios/plugins/check_centreon_db.sh -w $ARG1$ -c $ARG2$
 #   Commande Centreon :
-#   check_centreon_db!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_centreon_db!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

@@ -19,7 +19,7 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_imprimante_snmp.sh -H $HOSTADDRESS$ -C $_HOSTSNMPCOMMUNITY$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_imprimante_snmp.sh -H $HOSTADDRESS$ -C $_HOSTSNMPCOMMUNITY$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -27,7 +27,7 @@
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_imprimante_snmp]=/usr/lib/nagios/plugins/check_imprimante_snmp.sh -H $ARG1$ -C $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_imprimante_snmp -a $HOSTADDRESS$ $_HOSTSNMPCOMMUNITY$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_imprimante_snmp -a $HOSTADDRESS$ $_HOSTSNMPCOMMUNITY$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -35,7 +35,7 @@
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_imprimante_snmp : /usr/lib/nagios/plugins/check_imprimante_snmp.sh -H $ARG1$ -C $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   check_imprimante_snmp!$HOSTADDRESS$!$_HOSTSNMPCOMMUNITY$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_imprimante_snmp!$HOSTADDRESS$!$_HOSTSNMPCOMMUNITY$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

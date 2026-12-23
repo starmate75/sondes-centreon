@@ -18,7 +18,7 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_raid.sh -d $_SERVICERAIDDEV$$
+#   $USER1$/check_raid.sh -d $_SERVICERAIDDEV$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Prérequis : sudo configuré via /etc/sudoers.d/monitoring-plugins-custom
@@ -26,7 +26,7 @@
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_raid]=/usr/lib/nagios/plugins/check_raid.sh -d $ARG1$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_raid -a $_SERVICERAIDDEV$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_raid -a $_SERVICERAIDDEV$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Prérequis : sudo configuré via /etc/sudoers.d/monitoring-plugins-custom
@@ -34,7 +34,7 @@
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_raid : /usr/lib/nagios/plugins/check_raid.sh -d $ARG1$
 #   Commande Centreon :
-#   check_raid!$_SERVICERAIDDEV$$
+#   check_raid!$_SERVICERAIDDEV$
 #
 # =============================================================================
 # =============================================================================

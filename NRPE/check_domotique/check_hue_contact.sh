@@ -28,7 +28,7 @@
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
 #   $USER1$/check_hue_contact.sh -H $HOSTADDRESS$
-#   $USER1$/check_hue_contact.sh -H $HOSTADDRESS$ -i $_SERVICEID$$
+#   $USER1$/check_hue_contact.sh -H $HOSTADDRESS$ -i $_SERVICEID$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.

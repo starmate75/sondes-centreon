@@ -23,19 +23,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_dnf_repo.sh -t $_SERVICETIMEOUT$$
+#   $USER1$/check_dnf_repo.sh -t $_SERVICETIMEOUT$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_dnf_repo]=/usr/lib/nagios/plugins/check_dnf_repo.sh -t $ARG1$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_dnf_repo -a $_SERVICETIMEOUT$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_dnf_repo -a $_SERVICETIMEOUT$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_dnf_repo : /usr/lib/nagios/plugins/check_dnf_repo.sh -t $ARG1$
 #   Commande Centreon :
-#   check_dnf_repo!$_SERVICETIMEOUT$$
+#   check_dnf_repo!$_SERVICETIMEOUT$
 #
 # =============================================================================
 # =============================================================================

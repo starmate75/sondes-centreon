@@ -19,19 +19,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_gpu_nvidia.sh -i $_SERVICEGPUINDEX$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_gpu_nvidia.sh -i $_SERVICEGPUINDEX$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_gpu_nvidia]=/usr/lib/nagios/plugins/check_gpu_nvidia.sh -i $ARG1$ -w $ARG2$ -c $ARG3$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_gpu_nvidia -a $_SERVICEGPUINDEX$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_gpu_nvidia -a $_SERVICEGPUINDEX$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_gpu_nvidia : /usr/lib/nagios/plugins/check_gpu_nvidia.sh -i $ARG1$ -w $ARG2$ -c $ARG3$
 #   Commande Centreon :
-#   check_gpu_nvidia!$_SERVICEGPUINDEX$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_gpu_nvidia!$_SERVICEGPUINDEX$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

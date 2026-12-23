@@ -20,7 +20,7 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_hue_batterie_globale.sh -H $HOSTADDRESS$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_hue_batterie_globale.sh -H $HOSTADDRESS$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -28,7 +28,7 @@
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_hue_batterie_globale]=/usr/lib/nagios/plugins/check_hue_batterie_globale.sh -H $ARG1$ -T $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_hue_batterie_globale -a $HOSTADDRESS$ $_HOSTTOKEN$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_hue_batterie_globale -a $HOSTADDRESS$ $_HOSTTOKEN$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -36,7 +36,7 @@
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_hue_batterie_globale : /usr/lib/nagios/plugins/check_hue_batterie_globale.sh -H $ARG1$ -T $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   check_hue_batterie_globale!$HOSTADDRESS$!$_HOSTTOKEN$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_hue_batterie_globale!$HOSTADDRESS$!$_HOSTTOKEN$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

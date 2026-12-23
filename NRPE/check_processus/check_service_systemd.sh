@@ -18,19 +18,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_service_systemd.sh -s $_SERVICESERVICE$$ -r $_SERVICEMAXRESTARTS$$
+#   $USER1$/check_service_systemd.sh -s $_SERVICESERVICE$ -r $_SERVICEMAXRESTARTS$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_service_systemd]=/usr/lib/nagios/plugins/check_service_systemd.sh -s $ARG1$ -r $ARG2$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_service_systemd -a $_SERVICESERVICE$$ $_SERVICEMAXRESTARTS$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_service_systemd -a $_SERVICESERVICE$ $_SERVICEMAXRESTARTS$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_service_systemd : /usr/lib/nagios/plugins/check_service_systemd.sh -s $ARG1$ -r $ARG2$
 #   Commande Centreon :
-#   check_service_systemd!$_SERVICESERVICE$$!$_SERVICEMAXRESTARTS$$
+#   check_service_systemd!$_SERVICESERVICE$!$_SERVICEMAXRESTARTS$
 #
 # =============================================================================
 # =============================================================================

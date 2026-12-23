@@ -16,19 +16,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_etat_fichier.sh -f $_SERVICEFILEPATH$$
+#   $USER1$/check_etat_fichier.sh -f $_SERVICEFILEPATH$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_etat_fichier]=/usr/lib/nagios/plugins/check_etat_fichier.sh -f $ARG1$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_etat_fichier -a $_SERVICEFILEPATH$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_etat_fichier -a $_SERVICEFILEPATH$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_etat_fichier : /usr/lib/nagios/plugins/check_etat_fichier.sh -f $ARG1$
 #   Commande Centreon :
-#   check_etat_fichier!$_SERVICEFILEPATH$$
+#   check_etat_fichier!$_SERVICEFILEPATH$
 #
 # =============================================================================
 # =============================================================================

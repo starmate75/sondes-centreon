@@ -26,7 +26,7 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_hue_temperature.sh -H $_SERVICEHUEIP$$ --crit-min $_SERVICECRITMIN$$ --warn-min $_SERVICEWARNMIN$$ --warn-max $_SERVICEWARNMAX$$ --crit-max $_SERVICECRITMAX$$
+#   $USER1$/check_hue_temperature.sh -H $_SERVICEHUEIP$ --crit-min $_SERVICECRITMIN$ --warn-min $_SERVICEWARNMIN$ --warn-max $_SERVICEWARNMAX$ --crit-max $_SERVICECRITMAX$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -34,7 +34,7 @@
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_hue_temperature]=/usr/lib/nagios/plugins/check_hue_temperature.sh -H $ARG1$ -T $ARG2$ --crit-min $ARG3$ --warn-min $ARG4$ --warn-max $ARG5$ --crit-max $ARG6$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_hue_temperature -a $_SERVICEHUEIP$$ $_SERVICEHUETOKEN$$ $_SERVICECRITMIN$$ $_SERVICEWARNMIN$$ $_SERVICEWARNMAX$$ $_SERVICECRITMAX$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_hue_temperature -a $_SERVICEHUEIP$ $_SERVICEHUETOKEN$ $_SERVICECRITMIN$ $_SERVICEWARNMIN$ $_SERVICEWARNMAX$ $_SERVICECRITMAX$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -42,7 +42,7 @@
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_hue_temperature : /usr/lib/nagios/plugins/check_hue_temperature.sh -H $ARG1$ -T $ARG2$ --crit-min $ARG3$ --warn-min $ARG4$ --warn-max $ARG5$ --crit-max $ARG6$
 #   Commande Centreon :
-#   check_hue_temperature!$_SERVICEHUEIP$$!$_SERVICEHUETOKEN$$!$_SERVICECRITMIN$$!$_SERVICEWARNMIN$$!$_SERVICEWARNMAX$$!$_SERVICECRITMAX$$
+#   check_hue_temperature!$_SERVICEHUEIP$!$_SERVICEHUETOKEN$!$_SERVICECRITMIN$!$_SERVICEWARNMIN$!$_SERVICEWARNMAX$!$_SERVICECRITMAX$
 #
 # =============================================================================
 # =============================================================================

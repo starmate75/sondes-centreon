@@ -33,9 +33,9 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_lvm.sh -v $_SERVICEVGNAME$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_lvm.sh -v $_SERVICEVGNAME$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #   Avec option zéro autorisé :
-#   $USER1$/check_lvm.sh -v $_SERVICEVGNAME$$ -z
+#   $USER1$/check_lvm.sh -v $_SERVICEVGNAME$ -z
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Prérequis : sudo configuré via /etc/sudoers.d/monitoring-plugins-custom
@@ -44,8 +44,8 @@
 #   command[check_lvm_vg]=/usr/lib/nagios/plugins/check_lvm.sh -v $ARG1$ -w $ARG2$ -c $ARG3$
 #   command[check_lvm_vg_full]=/usr/lib/nagios/plugins/check_lvm.sh -v $ARG1$ -z
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_lvm_vg -a $_SERVICEVGNAME$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_lvm_vg_full -a $_SERVICEVGNAME$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_lvm_vg -a $_SERVICEVGNAME$ $_SERVICEWARNING$ $_SERVICECRITICAL$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_lvm_vg_full -a $_SERVICEVGNAME$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Prérequis : sudo configuré via /etc/sudoers.d/monitoring-plugins-custom
@@ -54,8 +54,8 @@
 #   check_lvm_vg : /usr/lib/nagios/plugins/check_lvm.sh -v $ARG1$ -w $ARG2$ -c $ARG3$
 #   check_lvm_vg_full : /usr/lib/nagios/plugins/check_lvm.sh -v $ARG1$ -z
 #   Commande Centreon :
-#   check_lvm_vg!$_SERVICEVGNAME$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
-#   check_lvm_vg_full!$_SERVICEVGNAME$$
+#   check_lvm_vg!$_SERVICEVGNAME$!$_SERVICEWARNING$!$_SERVICECRITICAL$
+#   check_lvm_vg_full!$_SERVICEVGNAME$
 #
 # =============================================================================
 # =============================================================================

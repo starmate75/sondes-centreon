@@ -18,19 +18,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_erreurs_interface.sh -i $_SERVICEIFACE$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_erreurs_interface.sh -i $_SERVICEIFACE$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_erreurs_interface]=/usr/lib/nagios/plugins/check_erreurs_interface.sh -i $ARG1$ -w $ARG2$ -c $ARG3$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_erreurs_interface -a $_SERVICEIFACE$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_erreurs_interface -a $_SERVICEIFACE$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_erreurs_interface : /usr/lib/nagios/plugins/check_erreurs_interface.sh -i $ARG1$ -w $ARG2$ -c $ARG3$
 #   Commande Centreon :
-#   check_erreurs_interface!$_SERVICEIFACE$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_erreurs_interface!$_SERVICEIFACE$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # CONFIGURATION SUDO (requis si /var/cache/centreon n'appartient pas à l'utilisateur) :

@@ -18,19 +18,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_images_docker.sh -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$ -C $_SERVICEDISKCRIT$$
+#   $USER1$/check_images_docker.sh -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$ -C $_SERVICEDISKCRIT$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_images_docker]=/usr/lib/nagios/plugins/check_images_docker.sh -w $ARG1$ -c $ARG2$ -C $ARG3$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_images_docker -a $_SERVICEWARNING$$ $_SERVICECRITICAL$$ $_SERVICEDISKCRIT$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_images_docker -a $_SERVICEWARNING$ $_SERVICECRITICAL$ $_SERVICEDISKCRIT$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_images_docker : /usr/lib/nagios/plugins/check_images_docker.sh -w $ARG1$ -c $ARG2$ -C $ARG3$
 #   Commande Centreon :
-#   check_images_docker!$_SERVICEWARNING$$!$_SERVICECRITICAL$$!$_SERVICEDISKCRIT$$
+#   check_images_docker!$_SERVICEWARNING$!$_SERVICECRITICAL$!$_SERVICEDISKCRIT$
 #
 # =============================================================================
 # =============================================================================

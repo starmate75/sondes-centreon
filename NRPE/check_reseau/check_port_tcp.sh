@@ -19,7 +19,7 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_port_tcp.sh -H $HOSTADDRESS$ -p $_SERVICEPORT$$ -t $_SERVICETIMEOUT$$
+#   $USER1$/check_port_tcp.sh -H $HOSTADDRESS$ -p $_SERVICEPORT$ -t $_SERVICETIMEOUT$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -27,7 +27,7 @@
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_port_tcp]=/usr/lib/nagios/plugins/check_port_tcp.sh -H $ARG1$ -p $ARG2$ -t $ARG3$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_port_tcp -a $HOSTADDRESS$ $_SERVICEPORT$$ $_SERVICETIMEOUT$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_port_tcp -a $HOSTADDRESS$ $_SERVICEPORT$ $_SERVICETIMEOUT$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -35,7 +35,7 @@
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_port_tcp : /usr/lib/nagios/plugins/check_port_tcp.sh -H $ARG1$ -p $ARG2$ -t $ARG3$
 #   Commande Centreon :
-#   check_port_tcp!$HOSTADDRESS$!$_SERVICEPORT$$!$_SERVICETIMEOUT$$
+#   check_port_tcp!$HOSTADDRESS$!$_SERVICEPORT$!$_SERVICETIMEOUT$
 #
 # =============================================================================
 # =============================================================================

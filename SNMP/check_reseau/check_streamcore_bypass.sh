@@ -19,7 +19,7 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_streamcore_bypass.sh $HOSTADDRESS$ $_HOSTSNMPCOMMUNITY$$
+#   $USER1$/check_streamcore_bypass.sh $HOSTADDRESS$ $_HOSTSNMPCOMMUNITY$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -27,7 +27,7 @@
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_streamcore_bypass]=/usr/lib/nagios/plugins/check_streamcore_bypass.sh $ARG1$ $ARG2$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_streamcore_bypass -a $HOSTADDRESS$ $_HOSTSNMPCOMMUNITY$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_streamcore_bypass -a $HOSTADDRESS$ $_HOSTSNMPCOMMUNITY$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -35,7 +35,7 @@
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_streamcore_bypass : /usr/lib/nagios/plugins/check_streamcore_bypass.sh $ARG1$ $ARG2$
 #   Commande Centreon :
-#   check_streamcore_bypass!$HOSTADDRESS$!$_HOSTSNMPCOMMUNITY$$
+#   check_streamcore_bypass!$HOSTADDRESS$!$_HOSTSNMPCOMMUNITY$
 #
 # =============================================================================
 # =============================================================================

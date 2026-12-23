@@ -42,19 +42,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_aws_cli.sh -m $_SERVICEAWSMODE$$ -r $_SERVICEAWSREGION$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_aws_cli.sh -m $_SERVICEAWSMODE$ -r $_SERVICEAWSREGION$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_aws_cli]=/usr/lib/nagios/plugins/check_aws_cli.sh -m $ARG1$ -r $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_aws_cli -a $_SERVICEAWSMODE$$ $_SERVICEAWSREGION$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_aws_cli -a $_SERVICEAWSMODE$ $_SERVICEAWSREGION$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_aws_cli : /usr/lib/nagios/plugins/check_aws_cli.sh -m $ARG1$ -r $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   check_aws_cli!$_SERVICEAWSMODE$$!$_SERVICEAWSREGION$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_aws_cli!$_SERVICEAWSMODE$!$_SERVICEAWSREGION$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================

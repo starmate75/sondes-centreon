@@ -52,13 +52,13 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_maj_conteneur.sh -n $_SERVICECONTAINER$$ -m $_SERVICEMODE$$ -d $_SERVICEDEPOT$$ -r $_SERVICECLONE$$
+#   $USER1$/check_maj_conteneur.sh -n $_SERVICECONTAINER$ -m $_SERVICEMODE$ -d $_SERVICEDEPOT$ -r $_SERVICECLONE$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_maj_conteneur]=sudo /usr/lib/nagios/plugins/check_maj_conteneur.sh -n $ARG1$ -m $ARG2$ -d $ARG3$ -r $ARG4$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_maj_conteneur -a $_SERVICECONTAINER$$ $_SERVICEMODE$$ $_SERVICEDEPOT$$ $_SERVICECLONE$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_maj_conteneur -a $_SERVICECONTAINER$ $_SERVICEMODE$ $_SERVICEDEPOT$ $_SERVICECLONE$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   check_maj_conteneur : sudo /usr/lib/nagios/plugins/check_maj_conteneur.sh -n $ARG1$ -m $ARG2$

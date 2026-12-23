@@ -21,19 +21,19 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_echecs_connexion.sh -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$ -m $_SERVICEWINDOW$$
+#   $USER1$/check_echecs_connexion.sh -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$ -m $_SERVICEWINDOW$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_echecs_connexion]=/usr/lib/nagios/plugins/check_echecs_connexion.sh -w $ARG1$ -c $ARG2$ -m $ARG3$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_echecs_connexion -a $_SERVICEWARNING$$ $_SERVICECRITICAL$$ $_SERVICEWINDOW$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_echecs_connexion -a $_SERVICEWARNING$ $_SERVICECRITICAL$ $_SERVICEWINDOW$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_echecs_connexion : /usr/lib/nagios/plugins/check_echecs_connexion.sh -w $ARG1$ -c $ARG2$ -m $ARG3$
 #   Commande Centreon :
-#   check_echecs_connexion!$_SERVICEWARNING$$!$_SERVICECRITICAL$$!$_SERVICEWINDOW$$
+#   check_echecs_connexion!$_SERVICEWARNING$!$_SERVICECRITICAL$!$_SERVICEWINDOW$
 #
 # =============================================================================
 # =============================================================================

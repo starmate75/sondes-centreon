@@ -22,7 +22,7 @@
 #
 #   --- Intégration Centreon (exécution locale depuis le poller) ---
 #   Commande Centreon :
-#   $USER1$/check_onduleur_nut.sh -H $HOSTADDRESS$ -u $_SERVICEUPSNAME$$ -w $_SERVICEWARNING$$ -c $_SERVICECRITICAL$$
+#   $USER1$/check_onduleur_nut.sh -H $HOSTADDRESS$ -u $_SERVICEUPSNAME$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
 #
 #   --- Intégration via NRPE (exécution sur l'hôte supervisé) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -30,7 +30,7 @@
 #   Dans /etc/nagios/nrpe.cfg sur l'hôte :
 #   command[check_onduleur_nut]=/usr/lib/nagios/plugins/check_onduleur_nut.sh -H $ARG1$ -u $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_onduleur_nut -a $HOSTADDRESS$ $_SERVICEUPSNAME$$ $_SERVICEWARNING$$ $_SERVICECRITICAL$$
+#   $USER1$/check_nrpe -H $HOSTADDRESS$ -c check_onduleur_nut -a $HOSTADDRESS$ $_SERVICEUPSNAME$ $_SERVICEWARNING$ $_SERVICECRITICAL$
 #
 #   --- Intégration via CMA (Centreon Monitoring Agent) ---
 #   Note : cette sonde interroge directement l'équipement via réseau.
@@ -38,7 +38,7 @@
 #   Dans la configuration CMA de l'hôte, définir la commande :
 #   check_onduleur_nut : /usr/lib/nagios/plugins/check_onduleur_nut.sh -H $ARG1$ -u $ARG2$ -w $ARG3$ -c $ARG4$
 #   Commande Centreon :
-#   check_onduleur_nut!$HOSTADDRESS$!$_SERVICEUPSNAME$$!$_SERVICEWARNING$$!$_SERVICECRITICAL$$
+#   check_onduleur_nut!$HOSTADDRESS$!$_SERVICEUPSNAME$!$_SERVICEWARNING$!$_SERVICECRITICAL$
 #
 # =============================================================================
 # =============================================================================
