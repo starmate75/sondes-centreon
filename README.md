@@ -1,6 +1,6 @@
 # Sondes Centreon et Nagios en bash
 
-**Sondes de supervision** écrites à la main par **Romain Joire**, expert Centreon certifié (Centreon Lead Expert) et expert Linux depuis 2009.
+Bibliothèque de **sondes de supervision** de **Romain Joire**, expert Centreon certifié (Centreon Lead Expert) et expert Linux depuis 2009.
 
 Chaque sonde a sa fiche détaillée (raison d'être, options, exemples, intégration Centreon) sur **[www.supervision.joire.fr](https://www.supervision.joire.fr/)**.
 
