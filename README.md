@@ -44,24 +44,31 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | Domaine | Sondes | Contenu |
 |---|---:|---|
 | `check_administration` — Administration | 7 | Entreprises, TVA, BODACC, marchés publics, rappels de produits et jours fériés. |
+| `check_agents` — Pollers et agents | 3 | Pollers en retard, agents NRPE, CMA et SNMP : ce qui collecte doit répondre, et dans la bonne version. |
+| `check_alertes` — Alertes | 4 | Tempêtes, alertes oubliées, plages de maintenance sans fin, services instables ou muets. |
 | `check_app` — Applicatifs | 55 | Automatisation, exécution, IA locale, impression et licences. |
 | `check_bdd` — Bases de données | 53 | PostgreSQL, MariaDB, Oracle, SQL Server, MongoDB, Redis, Elasticsearch, et leurs réplications. |
-| `check_centreon` — Centreon | 18 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, pollers, prédictif. |
+| `check_cameras` — Caméras | 3 | Frigate, ONVIF et Surveillance Station : une caméra qui répond n'enregistre pas forcément. |
+| `check_centreon` — Centreon | 18 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, base, graphes et licence. |
 | `check_cloud` — Multi-cloud | 32 | Une même sonde chez AWS, Azure et GCP : coûts et budget, quotas, buckets publics, ressources orphelines. |
 | `check_collaboration` — check_collaboration | 10 |  |
 | `check_conteneur` — Registres et versions | 39 | Registres d'images et retard des conteneurs sur leur version amont, tous moteurs. |
 | `check_devops` — DevOps | 39 | Les autres outils de l'usine logicielle. |
-| `check_domotique` — Domotique | 8 | Philips Hue et Google Home. |
+| `check_domotique` — Philips Hue | 8 | Pont, ampoules, piles, capteurs et automatisations. |
+| `check_ecrans` — Écrans et enceintes | 2 | Kodi, Android TV, Google Home et Sonos. |
 | `check_energie` — Énergie | 3 | Tempo, prix de gros de l'électricité et intensité carbone du réseau français. |
+| `check_energie_maison` — Énergie de la maison | 3 | Compteur Linky, panneaux solaires et borne de recharge. |
 | `check_environnement` — Environnement et open data | 30 | Météo-France, Vigicrues, Géorisques, qualité de l'air : l'open data public mis sous surveillance. |
 | `check_fichier` — Fichiers | 10 | Âge, présence, nombre, taille, dépôts git. |
 | `check_finance` — Finance | 2 | Cours et marché immobilier, sur les données ouvertes. |
 | `check_generique` — Sondes génériques | 7 | API REST, Prometheus, motifs de journaux, OID SNMP : une sonde pour tout le reste. |
+| `check_home_assistant` — Home Assistant | 3 | Intégrations en échec, entités indisponibles, piles faibles et sauvegardes. |
 | `check_kubernetes` — Kubernetes | 66 | Nœuds, API, etcd, certificats, versions, capacité et état interne. |
 | `check_kvm` — QEMU/KVM | 36 | Hôte KVM, démons libvirt, domaines, stockage, réseaux, Open vSwitch, QEMU et images qcow2. |
 | `check_materiel` — Matériel | 28 | IPMI, Redfish, RAID, mémoire ECC, PCI Express, onduleurs, GPU, Raspberry Pi, imprimantes. |
-| `check_mediatheque` — Médiathèque | 3 | La chaîne *arr, Prowlarr et Android TV, supervisées de bout en bout. |
+| `check_mediatheque` — Médiathèque | 7 | Jellyfin, Plex, Sonarr, Radarr, Prowlarr, Bazarr et Seerr, supervisés de bout en bout. |
 | `check_messagerie` — Messagerie | 19 | SMTP et IMAP de bout en bout, SPF/DKIM/DMARC, listes noires, Rspamd, Zimbra. |
+| `check_modules_connectes` — Zigbee et modules | 4 | Zigbee2MQTT, Shelly, Tasmota et ESPHome : signal, température et micrologiciels. |
 | `check_nas` — NAS Synology | 12 | Cluster, conteneurs, tâches planifiées, exposition et tentatives de connexion. |
 | `check_observabilite` — Observabilité | 33 | Les autres outils de supervision et de journalisation. |
 | `check_paquets` — Paquets et mises à jour | 21 | APT, DNF, Flatpak, Snap, dépôts et signatures, paquets cassés ou modifiés, noyaux. |
@@ -73,9 +80,12 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_securite` — Durcissement et accès | 61 | Bastion SSH, TLS, sudoers, démarrage sécurisé, exposition et vulnérabilités. |
 | `check_sewan` — Téléphonie Sewan | 48 | Une supervision complète bâtie sur l'API GraphQL d'un opérateur de téléphonie. |
 | `check_stockage` — Disques et baies | 38 | Disques, inodes, SMART, Ceph, multipath, baies NetApp et Pure, projections de saturation. |
+| `check_superviseurs` — Autres superviseurs | 6 | Checkmk, LibreNMS, SmokePing, et le guet extérieur qui surveille le superviseur. |
 | `check_systeme` — Système | 48 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, plantages, démarrage, journaux. |
+| `check_telechargements` — Téléchargements | 3 | Transmission, qBittorrent et SABnzbd : files bloquées et disques pleins. |
 | `check_telephonie` — SIP et STUN | 11 | Réponse d'un serveur SIP, et traversée des box par STUN et TURN. |
 | `check_transport` — Transports | 8 | Trains, bus GTFS temps réel, routes nationales, prix des carburants. |
+| `check_traps` — Traps SNMP | 2 | Le démon qui les reçoit, et ceux que personne n'a encore traduits. |
 | `check_virtualisation` — Virtualisation | 36 | Les autres hyperviseurs. |
 | `check_web` — Sites web | 26 | Certificats, domaines, URL, plan du site, WebSocket et intégrité. |
 
