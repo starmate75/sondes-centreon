@@ -48,7 +48,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_alertes` — Alertes | 4 | Tempêtes, alertes oubliées, plages de maintenance sans fin, services instables ou muets. |
 | `check_app` — Applicatifs | 55 | Automatisation, exécution, IA locale, impression et licences. |
 | `check_bdd` — Bases de données | 53 | PostgreSQL, MariaDB, Oracle, SQL Server, MongoDB, Redis, Elasticsearch, et leurs réplications. |
-| `check_cameras` — Caméras | 3 | Frigate, ONVIF et Surveillance Station : une caméra qui répond n'enregistre pas forcément. |
+| `check_cameras` — Caméras | 6 | Reolink, Frigate, ONVIF et Surveillance Station : une caméra qui répond n'enregistre pas forcément. |
 | `check_centreon` — Centreon | 18 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, base, graphes et licence. |
 | `check_cloud` — Multi-cloud | 32 | Une même sonde chez AWS, Azure et GCP : coûts et budget, quotas, buckets publics, ressources orphelines. |
 | `check_collaboration` — check_collaboration | 10 |  |
