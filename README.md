@@ -74,9 +74,9 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_sewan` — Téléphonie Sewan | 48 | Une supervision complète bâtie sur l'API GraphQL d'un opérateur de téléphonie. |
 | `check_stockage` — Disques et baies | 38 | Disques, inodes, SMART, Ceph, multipath, baies NetApp et Pure, projections de saturation. |
 | `check_systeme` — Système | 48 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, plantages, démarrage, journaux. |
-| `check_telephonie` — Téléphonie | 3 | Asterisk, SIP et STUN/TURN. |
+| `check_telephonie` — SIP et STUN | 11 | Réponse d'un serveur SIP, et traversée des box par STUN et TURN. |
 | `check_transport` — Transports | 8 | Trains, bus GTFS temps réel, routes nationales, prix des carburants. |
-| `check_virtualisation` — Virtualisation | 28 | Les autres hyperviseurs. |
+| `check_virtualisation` — Virtualisation | 36 | Les autres hyperviseurs. |
 | `check_web` — Sites web | 26 | Certificats, domaines, URL, plan du site, WebSocket et intégrité. |
 
 ## Utilisation

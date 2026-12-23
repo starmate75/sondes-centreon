@@ -136,7 +136,7 @@ lecture_ratee() {
     exit $UNKNOWN
 }
 
-# Fonction jq : âge d'une date Kubernetes, en secondes. jq 1.6 se décale d'une
+# Fonction jq : âge d'une date ISO 8601, en secondes. jq 1.6 se décale d'une
 # heure en été si le fuseau n'est pas UTC
 export TZ=UTC
 readonly DATES='def instant: (capture("^(?<j>[0-9]{4}-[0-9]{2}-[0-9]{2})([T ](?<h>[0-9]{2}:[0-9]{2})(?<s>:[0-9]{2})?([.][0-9]+)?)? ?(Z|UTC|(?<g>[+-])(?<o>[0-9]{2}):?(?<m>[0-9]{2}))?$") | ((.j + "T" + (.h // "00:00") + (.s // ":00") + "Z") | fromdateiso8601) - (if .g then ((.o | tonumber) * 3600 + (.m | tonumber) * 60) * (if .g == "+" then 1 else -1 end) else 0 end)); def age: (now - instant) | floor;'
