@@ -47,7 +47,7 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_app` — Applicatifs | 55 | Automatisation, exécution, IA locale, impression et licences. |
 | `check_bdd` — Bases de données | 53 | PostgreSQL, MariaDB, Oracle, SQL Server, MongoDB, Redis, Elasticsearch, et leurs réplications. |
 | `check_centreon` — Centreon | 18 | La plateforme qui surveille tout, surveillée à son tour : broker, engine, gorgone, pollers, prédictif. |
-| `check_cloud` — Multi-cloud | 11 | Une même sonde chez AWS, Azure et GCP : coûts et budget, quotas, buckets publics, ressources orphelines. |
+| `check_cloud` — Multi-cloud | 32 | Une même sonde chez AWS, Azure et GCP : coûts et budget, quotas, buckets publics, ressources orphelines. |
 | `check_collaboration` — check_collaboration | 10 |  |
 | `check_conteneur` — Registres et versions | 39 | Registres d'images et retard des conteneurs sur leur version amont, tous moteurs. |
 | `check_devops` — DevOps | 39 | Les autres outils de l'usine logicielle. |
@@ -82,6 +82,10 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 ## Utilisation
 
 Les sondes qui ont besoin d'identifiants les lisent dans un fichier de configuration à créer sur la machine qui les exécute ; le chemin et le modèle à remplir sont donnés dans leur en-tête et sur leur fiche.
+
+## Note
+
+Le code publié ici est une copie anonymisée de la bibliothèque de production : adresses, noms d'hôtes et comptes ont été remplacés par des valeurs d'exemple.
 
 ## Auteur
 

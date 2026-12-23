@@ -8,7 +8,7 @@
 #               web et de toutes les ressources du même site qu'elle référence
 #               (CSS, JS, images, PDF...) à une référence approuvée.
 # Date        : 2026-12-22
-# Version     : 1.3
+# Version     : 1.4
 # MODIF 1.2   : approbation et vérification en parallèle (-p, 4 par défaut) :
 #               un site entier (450 pages) passait de 140 s à moins du délai
 #               de 60 s de Centreon
@@ -123,6 +123,37 @@ telecharger() {
          -o "$2" -w '%{http_code}|%{redirect_url}' "$1" 2>/dev/null || true
 }
 
+# Télécharge un lot d'URL dans un seul curl, « paralleles » à la fois : les
+# connexions TLS sont gardées ouvertes au lieu d'être renégociées à chaque élément.
+# Entrée : une URL par ligne ; l'élément de rang N va dans <travail>/N, et
+# « code|cible_redirection » dans le tableau « reponses »
+declare -A reponses=()
+telecharger_lot() {
+    local url rang=0 fichier reponse
+    {
+        printf 'user-agent = "%s"\n' "$AGENT"
+        while IFS= read -r url; do
+            rang=$((rang + 1))
+            url=${url//\\/\\\\}
+            printf 'url = "%s"\noutput = "%s/%s"\n' "${url//\"/\\\"}" "$repertoire_travail" "$rang"
+        done
+    } > "$repertoire_travail/liste"
+    while IFS='|' read -r fichier reponse; do
+        [[ -n "$fichier" ]] && reponses["${fichier##*/}"]=$reponse
+    done < <(curl -s --parallel --parallel-max "$paralleles" --globoff --compressed --max-time "$delai" \
+                  -H 'Cache-Control: no-cache' -w '%{filename_effective}|%{http_code}|%{redirect_url}\n' \
+                  --config "$repertoire_travail/liste" 2>/dev/null)
+}
+
+# Empreintes de tous les fichiers du lot, en une passe, dans le tableau « empreintes »
+declare -A empreintes=()
+calculer_empreintes() {
+    local somme fichier
+    while read -r somme fichier; do
+        empreintes["${fichier##*/}"]=$somme
+    done < <(cd "$repertoire_travail" && find . -maxdepth 1 -type f -name '[0-9]*' -exec sha256sum {} +)
+}
+
 # Convertit une référence href/src en URL absolue du même site (rien si externe)
 resoudre_url() {
     local ref="${1//&amp;/&}"
@@ -175,48 +206,23 @@ if (( approuver )); then
         echo "$(empreinte "$repertoire_travail/page" page) ${url_page}"
     } > "$fichier_temp"
 
-    # Empreinte d'une ressource dans <dossier>/resultat : « E <empreinte> » ou « X <échec> »
-    approuver_element() {
-        local dossier="$1" url="$2" resultat
-        mkdir -p "$dossier"
-        resultat=$(telecharger "$url" "$dossier/ressource")
-        if [[ "${resultat%%|*}" == "200" ]]; then
-            echo "E $(empreinte "$dossier/ressource" ressource)" > "$dossier/resultat"
-        else
-            echo "X $(libelle "$url") (HTTP ${resultat%%|*})" > "$dossier/resultat"
-        fi
-        rm -f "$dossier/ressource"
-    }
-
-    # Même parallélisme et même attente par PID qu'en vérification (cf. plus bas)
     retenues=()
-    taches=()
     for url in "${urls[@]}"; do
-        est_variable "$url" && continue
-        retenues+=("$url")
-        if (( ${#taches[@]} >= paralleles )); then
-            wait -n "${taches[@]}" 2>/dev/null || true
-            en_cours=()
-            for pid in "${taches[@]}"; do
-                kill -0 "$pid" 2>/dev/null && en_cours+=("$pid")
-            done
-            taches=("${en_cours[@]}")
-        fi
-        approuver_element "$repertoire_travail/a${#retenues[@]}" "$url" &
-        taches+=("$!")
+        est_variable "$url" || retenues+=("$url")
     done
-    (( ${#taches[@]} > 0 )) && wait "${taches[@]}" 2>/dev/null
+    (( ${#retenues[@]} > 0 )) && telecharger_lot < <(printf '%s\n' "${retenues[@]}")
+    calculer_empreintes
 
     nb=0
     echecs=()
     for (( i = 1; i <= ${#retenues[@]}; i++ )); do
-        ligne=""
-        [[ -r "$repertoire_travail/a${i}/resultat" ]] && ligne=$(< "$repertoire_travail/a${i}/resultat")
-        case "$ligne" in
-            E\ *) echo "${ligne#E } ${retenues[i - 1]}" >> "$fichier_temp"; nb=$((nb + 1)) ;;
-            X\ *) echecs+=("${ligne#X }") ;;
-            *)    echecs+=("$(libelle "${retenues[i - 1]}") (non téléchargée)") ;;
-        esac
+        code="${reponses[$i]%%|*}"
+        if [[ "$code" == "200" && -n "${empreintes[$i]:-}" ]]; then
+            echo "${empreintes[$i]} ${retenues[i - 1]}" >> "$fichier_temp"
+            nb=$((nb + 1))
+        else
+            echecs+=("$(libelle "${retenues[i - 1]}") (HTTP ${code:-000})")
+        fi
     done
 
     if (( ${#echecs[@]} > 0 )); then
@@ -238,70 +244,44 @@ fi
 date_reference=$(head -1 "$fichier_reference" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:]{8}')
 
 debut=$(date +%s.%N)
-nb_total=0
 alteres=()
 injoignables=()
 
-# Vérifie un élément ; écrit dans <dossier>/resultat : vide si conforme,
-# sinon « A <message> » (altéré) ou « I <message> » (injoignable)
-verifier_element() {
-    local dossier="$1" empreinte_attendue="$2" url="$3"
-    local type="ressource" nom resultat code cible empreinte_obtenue preuve
-    [[ "$url" == "$url_page" ]] && type="page"
-    nom=$(libelle "$url")
-    mkdir -p "$dossier"
-    resultat=$(telecharger "$url" "$dossier/contenu")
-    code="${resultat%%|*}"
-    cible="${resultat#*|}"
-    case "$code" in
-        200)
-            empreinte_obtenue=$(empreinte "$dossier/contenu" "$type")
-            if [[ "$empreinte_obtenue" != "$empreinte_attendue" ]]; then
-                echo "A ${nom} : contenu modifié (${empreinte_attendue:0:12} → ${empreinte_obtenue:0:12})" > "$dossier/resultat"
-                preuve="${repertoire_preuves}/$(printf '%s' "$nom" | tr -c 'A-Za-z0-9._-' '_')_${empreinte_obtenue:0:12}"
-                if mkdir -p "$repertoire_preuves" 2>/dev/null && ! ls "${preuve}"_* >/dev/null 2>&1; then
-                    cp "$dossier/contenu" "${preuve}_$(date +%Y%m%d_%H%M%S)" 2>/dev/null || true
-                fi
-            fi
-            ;;
-        3??)    echo "A ${nom} : redirigé (HTTP ${code}) vers ${cible:-?}" > "$dossier/resultat" ;;
-        4??)    echo "A ${nom} : disparu (HTTP ${code})" > "$dossier/resultat" ;;
-        *)      echo "I ${nom} : injoignable (HTTP ${code:-000})" > "$dossier/resultat" ;;
-    esac
-    rm -f "$dossier/contenu"
-}
-
-# Attente par PID seulement : un « wait » nu attendrait aussi la substitution
-# de processus du filtre d'emojis, qui ne se termine qu'avec le script
-taches=()
+attendues=()
+adresses=()
 while read -r empreinte_attendue url; do
     [[ -z "$empreinte_attendue" || "$empreinte_attendue" == \#* ]] && continue
-    nb_total=$((nb_total + 1))
-    if (( ${#taches[@]} >= paralleles )); then
-        wait -n "${taches[@]}" 2>/dev/null || true
-        en_cours=()
-        for pid in "${taches[@]}"; do
-            kill -0 "$pid" 2>/dev/null && en_cours+=("$pid")
-        done
-        taches=("${en_cours[@]}")
-    fi
-    verifier_element "$repertoire_travail/e${nb_total}" "$empreinte_attendue" "$url" &
-    taches+=("$!")
+    attendues+=("$empreinte_attendue")
+    adresses+=("$url")
 done < "$fichier_reference"
-(( ${#taches[@]} > 0 )) && wait "${taches[@]}" 2>/dev/null
+nb_total=${#adresses[@]}
 (( nb_total == 0 )) && { echo "UNKNOWN - Référence vide pour ${url_page} : la réapprouver avec -A"; exit $UNKNOWN; }
+
+telecharger_lot < <(printf '%s\n' "${adresses[@]}")
+calculer_empreintes
 
 # Lecture dans l'ordre de la référence, pour un message stable d'un contrôle à l'autre
 for (( i = 1; i <= nb_total; i++ )); do
-    ligne=""
-    [[ -r "$repertoire_travail/e${i}/resultat" ]] && ligne=$(< "$repertoire_travail/e${i}/resultat")
-    case "$ligne" in
-        A\ *) alteres+=("${ligne#A }") ;;
-        I\ *) injoignables+=("${ligne#I }") ;;
-        "")
-            # Élément sans dossier : le sous-shell n'a pas tourné, on ne conclut pas
-            [[ -d "$repertoire_travail/e${i}" ]] || injoignables+=("élément ${i} : non vérifié")
-            ;;
+    url=${adresses[i - 1]}
+    empreinte_attendue=${attendues[i - 1]}
+    nom="page"
+    [[ "$url" != "$url_page" ]] && nom="${url#"$origine"/}"
+    code="${reponses[$i]%%|*}"
+    cible="${reponses[$i]#*|}"
+    case "$code" in
+        200)
+            empreinte_obtenue=${empreintes[$i]:-}
+            [[ "$url" == "$url_page" ]] && empreinte_obtenue=$(empreinte "$repertoire_travail/$i" page)
+            [[ "$empreinte_obtenue" == "$empreinte_attendue" ]] && continue
+            if [[ -z "$empreinte_obtenue" ]]; then injoignables+=("${nom} : fichier non relu"); continue; fi
+            alteres+=("${nom} : contenu modifié (${empreinte_attendue:0:12} → ${empreinte_obtenue:0:12})")
+            preuve="${repertoire_preuves}/$(printf '%s' "$nom" | tr -c 'A-Za-z0-9._-' '_')_${empreinte_obtenue:0:12}"
+            if mkdir -p "$repertoire_preuves" 2>/dev/null && ! ls "${preuve}"_* >/dev/null 2>&1; then
+                cp "$repertoire_travail/$i" "${preuve}_$(date +%Y%m%d_%H%M%S)" 2>/dev/null || true
+            fi ;;
+        3??) alteres+=("${nom} : redirigé (HTTP ${code}) vers ${cible:-?}") ;;
+        4??) alteres+=("${nom} : disparu (HTTP ${code})") ;;
+        *)   injoignables+=("${nom} : injoignable (HTTP ${code:-000})") ;;
     esac
 done
 
