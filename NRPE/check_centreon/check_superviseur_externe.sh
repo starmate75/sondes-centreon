@@ -37,6 +37,28 @@
 # Les horloges des deux machines doivent être synchronisées (NTP) : l'âge du
 # fichier est calculé avec l'heure locale.
 # =============================================================================
+# MISE EN PLACE
+#
+#   Le fichier lu n'existe pas dans Centreon : battement_supervision.sh l'écrit
+#   chaque minute sur le serveur central. Les deux scripts vont ensemble.
+#
+#   Sur le serveur Centreon, publier le battement :
+#   sudo install -o root -g root -m 755 battement_supervision.sh /usr/local/sbin/
+#   echo '* * * * * root /usr/local/sbin/battement_supervision.sh' | sudo tee /etc/cron.d/battement-supervision
+#
+#   Sur l'autre machine, vérifier qu'il est lisible :
+#   curl http://<ip_centreon>/etat_supervision.txt
+#
+#   Y copier la sonde dans /usr/local/bin/, puis la programmer toutes les
+#   5 minutes, avec un mail qui ne passe pas par Centreon. Sous Linux, ligne
+#   à mettre dans /etc/cron.d/superviseur-externe :
+#   */5 * * * * root s=$(/usr/local/bin/check_superviseur_externe.sh http://<ip_centreon>/etat_supervision.txt -N -e /var/tmp/superviseur.etat) || echo "$s" | mail -s "Supervision Centreon" <adresse>
+#
+#   Sur un NAS Synology, tâche planifiée DSM (voir les exemples).
+#
+#   Essai sans rien arrêter, le battement étant jugé trop vieux aussitôt :
+#   ./check_superviseur_externe.sh http://<ip_centreon>/etat_supervision.txt -a 0 -d 0 -e /tmp/essai.etat
+# =============================================================================
 # EXEMPLES D'UTILISATION :
 #
 #   Tâche planifiée DSM toutes les 5 minutes, en root :
