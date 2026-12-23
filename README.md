@@ -54,29 +54,29 @@ Le premier niveau est le mode d'exécution, le second le domaine supervisé.
 | `check_domotique` — Domotique | 8 | Philips Hue et Google Home. |
 | `check_energie` — Énergie | 3 | Tempo, prix de gros de l'électricité et intensité carbone du réseau français. |
 | `check_environnement` — Environnement et open data | 30 | Météo-France, Vigicrues, Géorisques, qualité de l'air : l'open data public mis sous surveillance. |
-| `check_fichier` — Fichiers | 8 | Âge, présence, nombre, taille, dépôts git. |
+| `check_fichier` — Fichiers | 10 | Âge, présence, nombre, taille, dépôts git. |
 | `check_finance` — Finance | 2 | Cours et marché immobilier, sur les données ouvertes. |
 | `check_generique` — Sondes génériques | 7 | API REST, Prometheus, motifs de journaux, OID SNMP : une sonde pour tout le reste. |
 | `check_kubernetes` — Kubernetes | 66 | Nœuds, API, etcd, certificats, versions, capacité et état interne. |
 | `check_kvm` — QEMU/KVM | 36 | Hôte KVM, démons libvirt, domaines, stockage, réseaux, Open vSwitch, QEMU et images qcow2. |
 | `check_materiel` — Matériel | 21 | IPMI, Redfish, RAID, mémoire ECC, PCI Express, onduleurs, GPU, Raspberry Pi, imprimantes. |
 | `check_mediatheque` — Médiathèque | 3 | La chaîne *arr, Prowlarr et Android TV, supervisées de bout en bout. |
-| `check_messagerie` — Messagerie | 17 | SMTP et IMAP de bout en bout, SPF/DKIM/DMARC, listes noires, Rspamd, Zimbra. |
+| `check_messagerie` — Messagerie | 19 | SMTP et IMAP de bout en bout, SPF/DKIM/DMARC, listes noires, Rspamd, Zimbra. |
 | `check_nas` — NAS Synology | 10 | Cluster, conteneurs, tâches planifiées, exposition et tentatives de connexion. |
 | `check_observabilite` — Observabilité | 33 | Les autres outils de supervision et de journalisation. |
-| `check_paquets` — Paquets et mises à jour | 20 | APT, DNF, Flatpak, Snap, dépôts et signatures, paquets cassés ou modifiés, noyaux. |
+| `check_paquets` — Paquets et mises à jour | 21 | APT, DNF, Flatpak, Snap, dépôts et signatures, paquets cassés ou modifiés, noyaux. |
 | `check_processus` — Processus et services | 13 | Processus, services systemd, cron, zombies. |
-| `check_reseau` — Liaisons et interfaces | 59 | Agrégats, VLAN, MTU, optiques, débit, qualité de liaison et pile TCP d'un serveur Linux. |
+| `check_reseau` — Liaisons et interfaces | 62 | Agrégats, VLAN, MTU, optiques, débit, qualité de liaison et pile TCP d'un serveur Linux. |
 | `check_saas` — Twilio, Telegram et Tailscale | 37 | SMS, robots et réseau privé : solde, livraison des messages, clés expirées. |
-| `check_sauvegarde` — Sauvegardes | 39 | Fraîcheur, taille, rétention, chiffrement, copies, et la seule preuve qui compte : la restauration. |
+| `check_sauvegarde` — Sauvegardes | 41 | Fraîcheur, taille, rétention, chiffrement, copies, et la seule preuve qui compte : la restauration. |
 | `check_scale` — Scale Computing HC3 | 40 | Une gamme complète écrite sur l'API d'un hyperviseur hyperconvergé. |
-| `check_securite` — Durcissement et accès | 52 | Bastion SSH, TLS, sudoers, démarrage sécurisé, exposition et vulnérabilités. |
+| `check_securite` — Durcissement et accès | 61 | Bastion SSH, TLS, sudoers, démarrage sécurisé, exposition et vulnérabilités. |
 | `check_sewan` — Téléphonie Sewan | 48 | Une supervision complète bâtie sur l'API GraphQL d'un opérateur de téléphonie. |
-| `check_stockage` — Disques et baies | 35 | Disques, inodes, SMART, Ceph, multipath, baies NetApp et Pure, projections de saturation. |
-| `check_systeme` — Système | 39 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, plantages, démarrage, journaux. |
+| `check_stockage` — Disques et baies | 38 | Disques, inodes, SMART, Ceph, multipath, baies NetApp et Pure, projections de saturation. |
+| `check_systeme` — Système | 48 | Le socle Linux : charge, mémoire, PSI, systemd, noyau, plantages, démarrage, journaux. |
 | `check_telephonie` — Téléphonie | 3 | Asterisk, SIP et STUN/TURN. |
 | `check_transport` — Transports | 8 | Trains, bus GTFS temps réel, routes nationales, prix des carburants. |
-| `check_virtualisation` — Virtualisation | 25 | Les autres hyperviseurs. |
+| `check_virtualisation` — Virtualisation | 28 | Les autres hyperviseurs. |
 | `check_web` — Sites web | 26 | Certificats, domaines, URL, plan du site, WebSocket et intégrité. |
 
 ## Utilisation
