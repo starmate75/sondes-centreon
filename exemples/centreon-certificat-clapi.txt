@@ -1,0 +1,12 @@
+CMD;ADD;check_certificat;check;$USER1$/check_certificat.sh -H $_SERVICECIBLE$ -p $_SERVICEPORT$ -w $_SERVICEWARNING$ -c $_SERVICECRITICAL$
+STPL;ADD;Certificat-TLS;Certificat-TLS;generic-active-service
+STPL;setparam;Certificat-TLS;check_command;check_certificat
+STPL;setparam;Certificat-TLS;service_normal_check_interval;720
+STPL;setparam;Certificat-TLS;service_retry_check_interval;5
+STPL;setparam;Certificat-TLS;service_max_check_attempts;3
+STPL;setmacro;Certificat-TLS;PORT;443
+STPL;setmacro;Certificat-TLS;WARNING;30
+STPL;setmacro;Certificat-TLS;CRITICAL;7
+HOST;ADD;srv-web01;Serveur web;192.0.2.10;generic-active-host;Central;
+SERVICE;ADD;srv-web01;Certificat-www;Certificat-TLS
+SERVICE;setmacro;srv-web01;Certificat-www;CIBLE;www.exemple.com

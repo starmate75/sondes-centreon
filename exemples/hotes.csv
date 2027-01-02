@@ -1,0 +1,5 @@
+nom;ip;type
+srv-web01;192.0.2.10;LINUX
+srv-web02;192.0.2.11;LINUX
+srv-ad01;192.0.2.20;WINDOWS
+sw-etage1;192.0.2.30;RESEAU

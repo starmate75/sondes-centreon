@@ -1,0 +1,10 @@
+# Règles communes à toute la bibliothèque : shellcheck -S warning <sonde>
+
+# Variables remplies par leur nom (printf -v, local -n) dans une fonction de
+# lecture : ShellCheck ne voit pas l'affectation
+disable=SC2154
+# Constantes d'état et champs d'un « read » présents dans toutes les sondes, même
+# quand l'une d'elles ne s'en sert pas
+disable=SC2034
+# Fichier d'identifiants choisi à l'exécution, absent du dépôt
+disable=SC1090,SC1091
